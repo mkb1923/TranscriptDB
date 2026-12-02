@@ -1,0 +1,21 @@
+body { background: #f5f6f8; padding-bottom: 3rem; }
+h1 { font-size: 1.5rem; }
+h1 small { font-size: .9rem; color: var(--bs-secondary-color); font-weight: 400; }
+h2 { font-size: 1.1rem; margin-top: 1.75rem; }
+.card h2 { margin-top: 0; }
+.table { --bs-table-bg: #fff; }
+.table th { font-size: .8rem; text-transform: none; color: #495057; background: #f0f2f5; white-space: nowrap; }
+.table td.num, .table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.kpi { background: #fff; border: 1px solid var(--bs-border-color); border-radius: .75rem; padding: .85rem 1rem; height: 100%; }
+.kpi .label { font-size: .8rem; color: var(--bs-secondary-color); }
+.kpi .value { font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bar-row { display: grid; grid-template-columns: minmax(110px, 30%) 1fr 3.5rem; gap: .6rem; align-items: center; margin: .35rem 0; font-size: .875rem; }
+.bar-row b { text-align: right; font-variant-numeric: tabular-nums; }
+.bar { height: .7rem; background: #e9ecef; border-radius: 1rem; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--bs-primary); border-radius: 1rem; }
+.bar.compare > i.cls { background: #adb5bd; }
+input.score { width: 5.5rem; text-align: right; }
+.grade-grid td, .grade-grid th { white-space: nowrap; }
+.security-note { position: fixed; bottom: 0; left: 0; right: 0; background: #fff3cd; color: #664d03; font-size: .8rem; padding: .35rem 1rem; border-top: 1px solid #ffe69c; z-index: 1030; }
+.nav-tabs .nav-link { color: #495057; }
+.login-card { max-width: 420px; margin: 3rem auto; }

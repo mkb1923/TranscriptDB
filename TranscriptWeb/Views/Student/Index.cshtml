@@ -1,0 +1,22 @@
+@model List<StudentListRow>
+@{ ViewData["Title"] = L["NavStudents"]; }
+<h1>@L["NavStudents"]</h1>
+<div class="table-responsive">
+<table class="table table-sm table-hover align-middle border">
+    <thead><tr><th>@L["StudentNumber"]</th><th>@L["Name"]</th><th>@L["Program"]</th><th>@L["Status"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var s in Model)
+    {
+        <tr>
+            <td>@s.StudentNumber</td><td>@s.FirstName @s.LastName</td><td>@s.ProgramCode</td>
+            <td><span class="badge @Fmt.Badge(s.AcademicStatus)">@L["Status_" + s.AcademicStatus]</span></td>
+            <td class="text-nowrap">
+                <a class="btn btn-sm btn-outline-primary" asp-action="Dashboard" asp-route-id="@s.StudentId">@L["TabDashboard"]</a>
+                <a class="btn btn-sm btn-outline-primary" asp-action="Transcript" asp-route-id="@s.StudentId">@L["TabTranscript"]</a>
+                <a class="btn btn-sm btn-outline-primary" asp-action="Registration" asp-route-id="@s.StudentId">@L["TabRegistration"]</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>

@@ -1,0 +1,54 @@
+@model AdminStudentsViewModel
+@{ ViewData["Title"] = L["NavAdminStudents"]; }
+<h1>@L["NavAdminStudents"]</h1>
+
+<div class="card mb-3"><div class="card-body">
+    <h2>@L["NewStudent"]</h2>
+    <p class="text-secondary small">@L["NewStudentNote"]</p>
+    <form method="post" asp-action="CreateStudent" class="row g-2">
+        <div class="col-sm-4"><label class="form-label">@L["Username"]</label><input name="username" class="form-control" maxlength="50" required autocomplete="off"></div>
+        <div class="col-sm-4"><label class="form-label">@L["Email"]</label><input name="email" type="email" class="form-control" maxlength="255" required></div>
+        <div class="col-sm-4"><label class="form-label">@L["InitialPassword"]</label><input name="password" type="password" class="form-control" minlength="8" required autocomplete="new-password"></div>
+        <div class="col-sm-3"><label class="form-label">@L["StudentNumber"]</label><input name="studentNumber" class="form-control" maxlength="20" required></div>
+        <div class="col-sm-3"><label class="form-label">@L["FirstName"]</label><input name="firstName" class="form-control" maxlength="100" required></div>
+        <div class="col-sm-3"><label class="form-label">@L["LastName"]</label><input name="lastName" class="form-control" maxlength="100" required></div>
+        <div class="col-sm-3"><label class="form-label">@L["DateOfBirth"]</label><input name="dateOfBirth" type="date" class="form-control"></div>
+        <div class="col-sm-6"><label class="form-label">@L["Program"]</label>
+            <select name="programId" class="form-select">@foreach (var p in Model.Programs) { <option value="@p.Id">@p.Code · @p.Name</option> }</select></div>
+        <div class="col-sm-6"><label class="form-label">@L["AdmissionSemester"]</label>
+            <select name="admissionSemesterId" class="form-select">@foreach (var s in Model.Semesters) { <option value="@s.SemesterId">@s.YearLabel @L["Term_" + s.TermName]</option> }</select></div>
+        <div class="col-12"><button class="btn btn-primary">@L["Create"]</button></div>
+    </form>
+</div></div>
+
+<div class="table-responsive">
+<table class="table table-sm table-hover align-middle border">
+    <thead><tr><th>@L["StudentNumber"]</th><th>@L["Name"]</th><th>@L["Program"]</th><th>@L["AcademicStatus"]</th><th>@L["Account"]</th><th>@L["ResetPassword"]</th></tr></thead>
+    <tbody>
+    @foreach (var s in Model.Students)
+    {
+        <tr>
+            <td>@s.StudentNumber</td>
+            <td><a asp-controller="Student" asp-action="Dashboard" asp-route-id="@s.StudentId">@s.FirstName @s.LastName</a></td>
+            <td>@s.ProgramCode</td>
+            <td><span class="badge @Fmt.Badge(s.AcademicStatus)">@L["Status_" + s.AcademicStatus]</span></td>
+            <td>
+                <form method="post" asp-action="SetAccountStatus" class="d-inline-flex gap-1">
+                    <input type="hidden" name="studentId" value="@s.StudentId">
+                    <select name="status" class="form-select form-select-sm w-auto">@foreach (var st in new[] { "Active", "Locked", "Closed" }) { <option value="@st">@L["Acc_" + st]</option> }</select>
+                    <button class="btn btn-sm btn-outline-secondary">@L["Set"]</button>
+                </form>
+            </td>
+            <td>
+                <form method="post" asp-action="ResetPassword" class="d-inline-flex gap-1">
+                    <input type="hidden" name="studentId" value="@s.StudentId">
+                    <input name="password" type="password" class="form-control form-control-sm" style="width:10rem" minlength="8" required autocomplete="new-password" placeholder="@L["NewPassword"]">
+                    <button class="btn btn-sm btn-outline-secondary">@L["Set"]</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
+<p class="text-secondary small">@L["AccountStatusReadMissing"]</p>

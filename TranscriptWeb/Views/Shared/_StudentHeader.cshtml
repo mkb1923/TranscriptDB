@@ -1,0 +1,16 @@
+@model StudentInfo
+@{
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    string Active(string a) => a == action ? "nav-link active" : "nav-link";
+}
+<div class="mb-3">
+    <h1>@Model.FullName <small>@Model.StudentNumber · @Model.ProgramCode · <span class="badge @Fmt.Badge(Model.AcademicStatus)">@L["Status_" + Model.AcademicStatus]</span></small></h1>
+    <ul class="nav nav-tabs flex-nowrap overflow-auto">
+        <li class="nav-item"><a class="@Active("Dashboard")" asp-controller="Student" asp-action="Dashboard" asp-route-id="@Model.StudentId">@L["TabDashboard"]</a></li>
+        <li class="nav-item"><a class="@Active("Transcript")" asp-controller="Student" asp-action="Transcript" asp-route-id="@Model.StudentId">@L["TabTranscript"]</a></li>
+        <li class="nav-item"><a class="@Active("Statistics")" asp-controller="Student" asp-action="Statistics" asp-route-id="@Model.StudentId">@L["TabStatistics"]</a></li>
+        <li class="nav-item"><a class="@Active("Attendance")" asp-controller="Student" asp-action="Attendance" asp-route-id="@Model.StudentId">@L["TabAttendance"]</a></li>
+        <li class="nav-item"><a class="@Active("Registration")" asp-controller="Student" asp-action="Registration" asp-route-id="@Model.StudentId">@L["TabRegistration"]</a></li>
+        <li class="nav-item"><a class="@Active("TargetGpa")" asp-controller="Student" asp-action="TargetGpa" asp-route-id="@Model.StudentId">@L["TabTargetGpa"]</a></li>
+    </ul>
+</div>

@@ -1,0 +1,166 @@
+@model OfferingDetailViewModel
+@using TranscriptWeb.Controllers
+@{
+    var o = Model.Offering;
+    ViewData["Title"] = o.CourseCode;
+    // Actions are shown only where they can succeed (the server and the procedures still check every request):
+    //  * grade entry, assessments, sessions, attendance, correction requests: the assigned Instructor only;
+    //  * finalize: assigned Instructor or Registrar, and only while Registered students remain;
+    //  * new assessments / sessions: not on a Finished or Cancelled offering.
+    var closed = o.OfferingStatus is "Finished" or "Cancelled";
+    var hasRegistered = Model.Roster.Any(r => r.EnrollmentStatus == "Registered");
+    var canFinalize = (Model.Assigned || User.IsInRole(Roles.Registrar)) && hasRegistered && !closed && o.OfferingStatus != "Planned";
+}
+<h1>@o.CourseCode @o.CourseName <small>@L["Section"] @o.SectionCode · @o.YearLabel @L["Term_" + o.TermName] · <span class="badge @Fmt.Badge(o.OfferingStatus)">@L["Off_" + o.OfferingStatus]</span></small></h1>
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-lg"><div class="kpi"><div class="label">@L["Credits"]</div><div class="value">@Fmt.N(o.CreditsAtOffering, 1)</div></div></div>
+    <div class="col-6 col-lg"><div class="kpi"><div class="label">@L["GradingScheme"]</div><div class="value fs-6 pt-2">@o.SchemeName v@(o.VersionNumber)</div></div></div>
+    <div class="col-6 col-lg"><div class="kpi"><div class="label">@L["ClassAverage"]</div><div class="value">@Fmt.N(o.ClassAverage)</div></div></div>
+    <div class="col-6 col-lg"><div class="kpi"><div class="label">@L["Difficulty"]</div><div class="value fs-6 pt-2">@o.Difficulty</div></div></div>
+    <div class="col-6 col-lg"><div class="kpi"><div class="label">@L["TotalWeight"]</div><div class="value @(Model.TotalWeight == 100 ? "" : "text-danger")">@Fmt.N(Model.TotalWeight, 0)%</div></div></div>
+</div>
+@if (!Model.Assigned) { <div class="alert alert-info">@L["ReadOnlyOffering"]</div> }
+
+<h2>@L["GradeSheet"]</h2>
+<p class="text-secondary small">@L["GradeSheetNote"]</p>
+@if (Model.Assigned)
+{
+    @:<form method="post" action="@Url.Action("SaveScores", new { id = o.OfferingId })">
+    @Html.AntiForgeryToken()
+}
+    <div class="table-responsive">
+    <table class="table table-sm align-middle border grade-grid">
+        <thead><tr><th>@L["StudentNumber"]</th><th>@L["Name"]</th><th>@L["Status"]</th>
+            @foreach (var a in Model.Assessments)
+            {
+                <th class="num">@a.AssessmentName<br><small class="fw-normal text-secondary">@Fmt.N(a.WeightPercent, 0)% · /@Fmt.N(a.MaxScore, 0)</small></th>
+            }
+            <th class="num">@L["FinalScore"]</th><th>@L["Letter"]</th><th class="num">@L["Absences"]</th></tr></thead>
+        <tbody>
+        @foreach (var s in Model.Roster)
+        {
+            Model.Finals.TryGetValue(s.EnrollmentId, out var f);
+            Model.Attendance.TryGetValue(s.EnrollmentId, out var att);
+            <tr>
+                <td>@s.StudentNumber</td><td>@s.FirstName @s.LastName</td>
+                <td><span class="badge @Fmt.Badge(s.EnrollmentStatus)">@L["Enr_" + s.EnrollmentStatus]</span></td>
+                @foreach (var a in Model.Assessments)
+                {
+                    <td class="num">
+                        @if (Model.Scores.TryGetValue((s.EnrollmentId, a.AssessmentId), out var sc)) { @Fmt.N(sc) }
+                        else if (Model.Assigned && s.EnrollmentStatus == "Registered")
+                        {
+                            <input class="form-control form-control-sm score d-inline-block" name="score_@(s.EnrollmentId)_@(a.AssessmentId)" inputmode="decimal" aria-label="@a.AssessmentName @s.StudentNumber">
+                        }
+                        else { <span>–</span> }
+                    </td>
+                }
+                <td class="num">@Fmt.N(f?.FinalScore)</td><td>@(f?.LetterGrade ?? "–")</td>
+                <td class="num">@if (att is not null) { <span class="@(att.LimitExceeded == 1 ? "text-danger fw-semibold" : "")">@att.UsedAbsences / @att.MaxAllowedAbsences</span> } else { <span>–</span> }</td>
+            </tr>
+        }
+        @if (Model.Roster.Count == 0) { <tr><td colspan="@(6 + Model.Assessments.Count)" class="text-secondary">@L["NoStudents"]</td></tr> }
+        </tbody>
+    </table>
+    </div>
+@if (Model.Assigned)
+{
+    if (hasRegistered) { <button class="btn btn-primary">@L["SaveScores"]</button> }
+    @:</form>
+}
+
+@if (canFinalize)
+{
+    <form method="post" asp-action="Finalize" asp-route-id="@o.OfferingId" class="mt-2" onsubmit="return confirm(this.dataset.msg)" data-msg="@L["ConfirmFinalize"]">
+        <button class="btn btn-outline-primary">@L["FinalizeOffering"]</button>
+    </form>
+}
+
+@if (Model.Assigned)
+{
+    <div class="row g-3 mt-1">
+        @if (!closed)
+        {
+        <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+            <h2>@L["AddAssessment"]</h2>
+            <form method="post" asp-action="AddAssessment" asp-route-id="@o.OfferingId" class="row g-2">
+                <div class="col-sm-6"><label class="form-label">@L["Name"]</label><input name="assessmentName" class="form-control" maxlength="100" required></div>
+                <div class="col-sm-6"><label class="form-label">@L["Type"]</label>
+                    <select name="assessmentType" class="form-select">@foreach (var t in InstructorController.AssessmentTypes) { <option value="@t">@L["Asm_" + t]</option> }</select></div>
+                <div class="col-sm-4"><label class="form-label">@L["WeightPercent"]</label><input name="weightPercent" class="form-control" inputmode="decimal" required></div>
+                <div class="col-sm-4"><label class="form-label">@L["MaxScore"]</label><input name="maxScore" class="form-control" inputmode="decimal" value="100" required></div>
+                <div class="col-sm-4"><label class="form-label">@L["Date"]</label><input name="assessmentDate" type="date" class="form-control"></div>
+                <div class="col-12"><button class="btn btn-primary">@L["Add"]</button></div>
+            </form>
+        </div></div></div>
+        }
+
+        <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+            <h2>@L["CorrectionRequest"]</h2>
+            <form method="post" asp-action="RequestCorrection" asp-route-id="@o.OfferingId" class="row g-2">
+                <div class="col-12"><label class="form-label">@L["Student"]</label>
+                    <select name="enrollmentId" class="form-select" required>@foreach (var s in Model.Roster) { <option value="@s.EnrollmentId">@s.StudentNumber @s.FirstName @s.LastName</option> }</select></div>
+                <div class="col-sm-6"><label class="form-label">@L["Type"]</label>
+                    <select name="requestType" class="form-select"><option value="Score">@L["Req_Score"]</option><option value="FinalGrade">@L["Req_FinalGrade"]</option></select></div>
+                <div class="col-sm-6"><label class="form-label">@L["AssessmentForScore"]</label>
+                    <select name="assessmentId" class="form-select">@foreach (var a in Model.Assessments) { <option value="@a.AssessmentId">@a.AssessmentName</option> }</select></div>
+                <div class="col-sm-4"><label class="form-label">@L["ProposedScore"]</label><input name="proposed" class="form-control" inputmode="decimal" required></div>
+                <div class="col-sm-8"><label class="form-label">@L["Reason"]</label><input name="reason" class="form-control" maxlength="255" required></div>
+                <div class="col-12"><button class="btn btn-primary">@L["SubmitRequest"]</button></div>
+            </form>
+        </div></div></div>
+
+        @if (!closed)
+        {
+        <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+            <h2>@L["AddSession"]</h2>
+            <form method="post" asp-action="AddSession" asp-route-id="@o.OfferingId" class="row g-2">
+                <div class="col-sm-4"><label class="form-label">@L["Date"]</label><input name="sessionDate" type="date" class="form-control" min="@o.StartDate.ToString("yyyy-MM-dd")" max="@o.EndDate.ToString("yyyy-MM-dd")" required></div>
+                <div class="col-sm-4"><label class="form-label">@L["StartTime"]</label><input name="startTime" type="time" class="form-control" required></div>
+                <div class="col-sm-4"><label class="form-label">@L["EndTime"]</label><input name="endTime" type="time" class="form-control" required></div>
+                <div class="col-12"><label class="form-label">@L["Topic"]</label><input name="sessionTopic" class="form-control" maxlength="150"></div>
+                <div class="col-12"><button class="btn btn-primary">@L["Add"]</button></div>
+            </form>
+        </div></div></div>
+        }
+
+        <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+            <h2>@L["RecordAttendance"]</h2>
+            @if (Model.Sessions.Count == 0) { <p class="text-secondary mb-0">@L["AddSessionFirst"]</p> }
+            else
+            {
+                <form method="post" asp-action="RecordAttendance" asp-route-id="@o.OfferingId">
+                    <label class="form-label">@L["Session"]</label>
+                    <select name="sessionId" class="form-select mb-2">@foreach (var se in Model.Sessions) { <option value="@se.SessionId">@Fmt.D(se.SessionDate) @(se.StartTime.ToString("hh\\:mm")) @se.SessionTopic</option> }</select>
+                    <p class="text-secondary small">@L["AttendanceReadMissing"]</p>
+                    <table class="table table-sm">
+                        @foreach (var s in Model.Roster.Where(r => r.EnrollmentStatus != "Dropped"))
+                        {
+                            <tr><td>@s.FirstName @s.LastName</td>
+                                <td><select name="att_@(s.EnrollmentId)" class="form-select form-select-sm"><option value="">–</option>@foreach (var st in InstructorController.AttendanceStatuses) { <option value="@st">@L["Att_" + st]</option> }</select></td></tr>
+                        }
+                    </table>
+                    <button class="btn btn-primary">@L["SaveAttendance"]</button>
+                </form>
+            }
+        </div></div></div>
+    </div>
+}
+
+<h2>@L["CorrectionRequests"]</h2>
+<div class="table-responsive">
+<table class="table table-sm align-middle border">
+    <thead><tr><th>#</th><th>@L["Type"]</th><th>@L["Student"]</th><th>@L["Assessment"]</th><th class="num">@L["Proposed"]</th><th>@L["Reason"]</th><th>@L["Status"]</th><th>@L["Date"]</th><th>@L["DecisionNote"]</th></tr></thead>
+    <tbody>
+    @foreach (var r in Model.Requests)
+    {
+        <tr><td>@r.RequestId</td><td>@L["Req_" + r.RequestType]</td><td>@r.StudentNumber</td><td>@(r.AssessmentName ?? "–")</td>
+            <td class="num">@Fmt.N(r.Proposed)</td><td>@r.RequestReason</td>
+            <td><span class="badge @Fmt.Badge(r.RequestStatus)">@L["ReqStatus_" + r.RequestStatus]</span></td>
+            <td>@Fmt.Dt(r.RequestedAt)</td><td>@r.DecisionNote</td></tr>
+    }
+    @if (Model.Requests.Count == 0) { <tr><td colspan="9" class="text-secondary">@L["NoRequests"]</td></tr> }
+    </tbody>
+</table>
+</div>

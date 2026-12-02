@@ -1,0 +1,20 @@
+@model List<OfferingRow>
+@{ ViewData["Title"] = L["NavInstructor"]; bool mine = ViewBag.MineOnly == true; }
+<h1>@(mine ? L["MyOfferings"] : L["AllOfferings"])</h1>
+<div class="table-responsive">
+<table class="table table-sm table-hover align-middle border">
+    <thead><tr><th>@L["Term"]</th><th>@L["Code"]</th><th>@L["Course"]</th><th>@L["Section"]</th><th>@L["Status"]</th><th class="num">@L["RegisteredCount"]</th><th class="num">@L["GradedCount"]</th><th class="num">@L["ClassAverage"]</th><th>@L["Difficulty"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var r in Model)
+    {
+        <tr>
+            <td>@r.YearLabel @L["Term_" + r.TermName]</td><td>@r.CourseCode</td><td>@r.CourseName</td><td>@r.SectionCode</td>
+            <td><span class="badge @Fmt.Badge(r.OfferingStatus)">@L["Off_" + r.OfferingStatus]</span></td>
+            <td class="num">@r.Registered</td><td class="num">@(r.GradedStudents ?? 0)</td><td class="num">@Fmt.N(r.ClassAverage)</td><td>@r.Difficulty</td>
+            <td><a class="btn btn-sm @(r.Assigned ? "btn-primary" : "btn-outline-secondary")" asp-action="Offering" asp-route-id="@r.OfferingId">@(r.Assigned ? L["Manage"] : L["View"])</a></td>
+        </tr>
+    }
+    @if (Model.Count == 0) { <tr><td colspan="10" class="text-secondary">@L["NoAssignedOfferings"]</td></tr> }
+    </tbody>
+</table>
+</div>

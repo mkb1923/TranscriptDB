@@ -1,0 +1,60 @@
+@model CorrectionsViewModel
+@{ ViewData["Title"] = L["NavCorrections"]; var canDecide = User.IsInRole(Roles.Registrar); }
+<h1>@L["NavCorrections"]</h1>
+
+<h2>@L["PendingRequests"] <span class="badge bg-warning text-dark">@Model.Pending.Count</span></h2>
+@foreach (var r in Model.Pending)
+{
+    <div class="card mb-3"><div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+            <strong>#@r.RequestId · @r.CourseCode-@r.SectionCode (@r.YearLabel @L["Term_" + r.TermName])</strong>
+            <span>@r.StudentNumber @r.FirstName @r.LastName</span>
+        </div>
+        <p class="mb-1">
+            @if (r.RequestType == "Score")
+            {
+                <span><b>@r.AssessmentName</b>: @L["Current"] @Fmt.N(r.CurrentScore) → @L["Proposed"] <b>@Fmt.N(r.ProposedScore)</b> / @Fmt.N(r.MaxScore, 0)</span>
+            }
+            else
+            {
+                <span><b>@L["FinalScore"]</b>: @L["Current"] @Fmt.N(r.CurrentFinalScore) (@(r.CurrentLetter ?? "–")) → @L["Proposed"] <b>@Fmt.N(r.ProposedFinalScore)</b></span>
+            }
+        </p>
+        <p class="text-secondary small mb-2">@L["Reason"]: @r.RequestReason · @L["RequestedBy"]: @(r.RequestedByName ?? "#" + r.RequestedByUserId) · @Fmt.Dt(r.RequestedAt)</p>
+        @if (canDecide)
+        {
+            if (r.RequestedByUserId == Model.Me)
+            {
+                <div class="alert alert-info py-2 mb-0">@L["CannotDecideOwn"]</div>
+            }
+            else
+            {
+                <form method="post" asp-action="Decide" class="d-flex flex-wrap gap-2">
+                    <input type="hidden" name="requestId" value="@r.RequestId">
+                    <input name="decisionNote" class="form-control form-control-sm" style="max-width:24rem" maxlength="255" placeholder="@L["DecisionNoteOptional"]">
+                    <button name="decision" value="Approved" class="btn btn-sm btn-success">@L["Approve"]</button>
+                    <button name="decision" value="Rejected" class="btn btn-sm btn-outline-danger">@L["Reject"]</button>
+                </form>
+            }
+        }
+    </div></div>
+}
+@if (Model.Pending.Count == 0) { <p class="text-secondary">@L["NoPendingRequests"]</p> }
+
+<h2>@L["DecidedRequests"]</h2>
+<div class="table-responsive">
+<table class="table table-sm align-middle border">
+    <thead><tr><th>#</th><th>@L["Course"]</th><th>@L["Student"]</th><th>@L["Type"]</th><th class="num">@L["Proposed"]</th><th>@L["Reason"]</th><th>@L["Decision"]</th><th>@L["DecidedAt"]</th><th>@L["DecisionNote"]</th></tr></thead>
+    <tbody>
+    @foreach (var r in Model.Decided)
+    {
+        <tr><td>@r.RequestId</td><td>@r.CourseCode @r.YearLabel @L["Term_" + r.TermName]</td><td>@r.StudentNumber</td>
+            <td>@L["Req_" + r.RequestType]@(r.AssessmentName is null ? "" : " · " + r.AssessmentName)</td>
+            <td class="num">@Fmt.N(r.Proposed)</td><td>@r.RequestReason</td>
+            <td><span class="badge @Fmt.Badge(r.RequestStatus)">@L["ReqStatus_" + r.RequestStatus]</span></td>
+            <td>@Fmt.Dt(r.DecidedAt)</td><td>@r.DecisionNote</td></tr>
+    }
+    @if (Model.Decided.Count == 0) { <tr><td colspan="9" class="text-secondary">@L["NoData"]</td></tr> }
+    </tbody>
+</table>
+</div>

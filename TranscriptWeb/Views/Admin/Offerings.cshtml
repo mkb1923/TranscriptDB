@@ -1,0 +1,91 @@
+@model AdminOfferingsViewModel
+@{ ViewData["Title"] = L["NavAdminOfferings"]; }
+<h1>@L["NavAdminOfferings"]</h1>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-7"><div class="card h-100"><div class="card-body">
+        <h2>@L["NewOffering"]</h2>
+        <form method="post" asp-action="CreateOffering" class="row g-2">
+            <div class="col-sm-6"><label class="form-label">@L["Course"]</label>
+                <select name="courseId" class="form-select">@foreach (var c in Model.Courses) { <option value="@c.CourseId">@c.CourseCode · @c.CourseName</option> }</select></div>
+            <div class="col-sm-4"><label class="form-label">@L["Term"]</label>
+                <select name="semesterId" class="form-select">@foreach (var s in Model.Semesters) { <option value="@s.SemesterId">@s.YearLabel @L["Term_" + s.TermName]</option> }</select></div>
+            <div class="col-sm-2"><label class="form-label">@L["Section"]</label><input name="sectionCode" class="form-control" value="A" maxlength="5" required></div>
+            <div class="col-sm-5"><label class="form-label">@L["GradingScheme"]</label>
+                <select name="gradingSchemeId" class="form-select">@foreach (var g in Model.Schemes) { <option value="@g.Id">@g.Name @g.Code</option> }</select></div>
+            <div class="col-sm-3"><label class="form-label">@L["Capacity"]</label><input name="capacity" type="number" min="1" class="form-control"></div>
+            <div class="col-sm-4"><label class="form-label">@L["MaxAbsences"]</label><input name="maxAllowedAbsences" type="number" min="0" class="form-control" required></div>
+            <div class="col-sm-6"><label class="form-label">@L["RegistrationOpens"]</label><input name="registrationOpensAt" type="datetime-local" class="form-control" required></div>
+            <div class="col-sm-6"><label class="form-label">@L["RegistrationCloses"]</label><input name="registrationClosesAt" type="datetime-local" class="form-control" required></div>
+            <div class="col-12 form-check ms-1"><input type="checkbox" class="form-check-input" name="excusedCountsAsAbsence" value="true" id="exc"><label class="form-check-label" for="exc">@L["ExcusedCountsAsAbsence"]</label></div>
+            <div class="col-12"><button class="btn btn-primary">@L["Create"]</button> <span class="text-secondary small ms-2">@L["OfferingCreatedPlanned"]</span></div>
+        </form>
+    </div></div></div>
+    <div class="col-lg-5"><div class="card h-100"><div class="card-body">
+        <h2>@L["AssignInstructor"]</h2>
+        <form method="post" asp-action="AssignInstructor" class="row g-2">
+            <div class="col-12"><label class="form-label">@L["Offering"]</label>
+                <select name="offeringId" class="form-select">@foreach (var o in Model.Offerings) { <option value="@o.OfferingId">@o.CourseCode-@o.SectionCode · @o.YearLabel @L["Term_" + o.TermName]</option> }</select></div>
+            <div class="col-sm-7"><label class="form-label">@L["Instructor"]</label>
+                <select name="instructorId" class="form-select">@foreach (var i in Model.Instructors) { <option value="@i.Id">@i.Name</option> }</select></div>
+            <div class="col-sm-5"><label class="form-label">@L["TeachingRole"]</label>
+                <select name="teachingRole" class="form-select">@foreach (var r in new[] { "Lecturer", "Assistant", "Coordinator" }) { <option value="@r">@L["Teach_" + r]</option> }</select></div>
+            <div class="col-12"><button class="btn btn-primary">@L["Assign"]</button></div>
+        </form>
+    </div></div></div>
+</div>
+
+<div class="table-responsive">
+<table class="table table-sm table-hover align-middle border">
+    <thead><tr><th>@L["Term"]</th><th>@L["Code"]</th><th>@L["Course"]</th><th>@L["Section"]</th><th>@L["GradingScheme"]</th><th class="num">@L["Capacity"]</th><th>@L["RegistrationWindow"]</th><th>@L["Status"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var o in Model.Offerings)
+    {
+        <tr>
+            <td>@o.YearLabel @L["Term_" + o.TermName]</td><td>@o.CourseCode</td><td>@o.CourseName</td><td>@o.SectionCode</td>
+            <td>@o.SchemeName v@(o.VersionNumber)</td>
+            <td class="num">@(o.Capacity is int cap ? $"{o.Enrolled} / {cap}" : o.Enrolled.ToString())</td>
+            <td class="small">@Fmt.Dt(o.RegistrationOpensAt) – @Fmt.Dt(o.RegistrationClosesAt)</td>
+            <td><span class="badge @Fmt.Badge(o.OfferingStatus)">@L["Off_" + o.OfferingStatus]</span></td>
+            <td>
+                @{ var targets = TranscriptWeb.Data.OfferingStatusRules.Targets(o.OfferingStatus, o.Enrolled); }
+                @if (targets.Count > 0)
+                {
+                    @* Only allowed transitions are listed; the server checks the same rules (Data/OfferingStatusRules.cs).
+                       Finishing / cancelling an offering with students needs an explicit OK, sent as confirmed=true. *@
+                    <form method="post" asp-action="SetOfferingStatus" class="d-inline-flex gap-1" onsubmit="return confirmStatus(this)">
+                        <input type="hidden" name="offeringId" value="@o.OfferingId">
+                        <input type="hidden" name="confirmed" value="false">
+                        <select name="newStatus" class="form-select form-select-sm w-auto" aria-label="@L["Status"]" required>
+                            <option value="" selected disabled>@L["ChooseNewStatus"]</option>
+                            @foreach (var st in targets)
+                            {
+                                var ask = TranscriptWeb.Data.OfferingStatusRules.NeedsConfirmation(st, o.Enrolled);
+                                <option value="@st" data-confirm="@(ask ? L["ConfirmStatusWithStudents", L["Off_" + st].Value, o.Enrolled, o.Registered].Value : null)">@L["Off_" + st]</option>
+                            }
+                        </select>
+                        <button class="btn btn-sm btn-outline-secondary">@L["Set"]</button>
+                    </form>
+                }
+                else
+                {
+                    <span class="text-secondary small">@L["StatusFinalShort"]</span>
+                }
+                <a class="btn btn-sm btn-link" asp-controller="Instructor" asp-action="Offering" asp-route-id="@o.OfferingId">@L["View"]</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
+<script>
+    // An explicit OK is required before finishing / cancelling an offering that has students; without it nothing is sent.
+    function confirmStatus(form) {
+        var opt = form.newStatus.options[form.newStatus.selectedIndex];
+        var msg = opt && opt.getAttribute('data-confirm');
+        if (!msg) { form.confirmed.value = 'false'; return true; }
+        if (!window.confirm(msg)) { form.confirmed.value = 'false'; return false; }
+        form.confirmed.value = 'true';
+        return true;
+    }
+</script>

@@ -1,0 +1,55 @@
+@model StudentDashboardViewModel
+@{ ViewData["Title"] = L["TabDashboard"]; var c = Model.Cumulative; }
+<partial name="_StudentHeader" model="Model.Student" />
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-lg-3"><div class="kpi"><div class="label">@L["CumulativeGpa"]</div><div class="value">@Fmt.N(c?.CumulativeGpa)</div></div></div>
+    <div class="col-6 col-lg-3"><div class="kpi"><div class="label">@L["LastSemesterGpa"]</div><div class="value">@Fmt.N(Model.Semesters.LastOrDefault()?.SemesterGpa)</div></div></div>
+    <div class="col-6 col-lg-3"><div class="kpi"><div class="label">@L["CompletedRequiredCredits"]</div><div class="value">@Fmt.N(Model.CompletedCredits, 1) <small class="fs-6 text-secondary">/ @Fmt.N(Model.Student.RequiredCredits, 1)</small></div></div></div>
+    <div class="col-6 col-lg-3"><div class="kpi"><div class="label">@L["RepeatPolicy"]</div><div class="value">@(c?.RepeatPolicy ?? "–")</div></div></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card h-100"><div class="card-body">
+            <h2>@L["SemesterGpaTrend"]</h2>
+            @foreach (var s in Model.Semesters)
+            {
+                <div class="bar-row"><span>@s.YearLabel @L["Term_" + s.TermName]</span><div class="bar"><i style="width:@Fmt.Pct(s.SemesterGpa, 4)%"></i></div><b>@Fmt.N(s.SemesterGpa)</b></div>
+            }
+            @if (Model.Semesters.Count == 0) { <p class="text-secondary mb-0">@L["NoData"]</p> }
+        </div></div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100"><div class="card-body">
+            <h2>@L["CurrentCourses"]</h2>
+            @if (Model.Current.Count == 0) { <p class="text-secondary mb-0">@L["NoActiveEnrollments"]</p> }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var e in Model.Current)
+                    {
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span><b>@e.CourseCode</b> @e.CourseName <span class="text-secondary">(@e.SectionCode)</span></span>
+                            <span class="text-secondary">@e.YearLabel @L["Term_" + e.TermName] · @Fmt.N(e.CreditsAtOffering, 1) @L["CreditsShort"]</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </div></div>
+    </div>
+    <div class="col-12">
+        <div class="card"><div class="card-body">
+            <h2>@L["AttendanceStatus"]</h2>
+            @{ var warn = Model.Attendance.Where(a => a.LimitExceeded == 1 || a.RemainingAbsences <= 1).ToList(); }
+            @if (warn.Count == 0) { <p class="text-secondary mb-0">@L["AttendanceAllGood"]</p> }
+            @foreach (var a in warn)
+            {
+                <div class="alert @(a.LimitExceeded == 1 ? "alert-danger" : "alert-warning") py-2 mb-2">
+                    <b>@a.CourseCode-@a.SectionCode</b>: @L["AbsenceSummary", a.UsedAbsences, a.MaxAllowedAbsences, a.RemainingAbsences]
+                </div>
+            }
+            <a asp-action="Attendance" asp-route-id="@Model.Student.StudentId">@L["ShowAll"]</a>
+        </div></div>
+    </div>
+</div>

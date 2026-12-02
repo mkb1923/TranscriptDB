@@ -1,0 +1,54 @@
+@model AdminCoursesViewModel
+@{ ViewData["Title"] = L["NavAdminCourses"]; }
+<h1>@L["NavAdminCourses"]</h1>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-7"><div class="card h-100"><div class="card-body">
+        <h2>@L["NewCourse"]</h2>
+        <form method="post" asp-action="CreateCourse" class="row g-2">
+            <div class="col-sm-4"><label class="form-label">@L["Department"]</label>
+                <select name="departmentId" class="form-select">@foreach (var d in Model.Departments) { <option value="@d.Id">@d.Code · @d.Name</option> }</select></div>
+            <div class="col-sm-3"><label class="form-label">@L["Code"]</label><input name="courseCode" class="form-control" maxlength="12" required></div>
+            <div class="col-sm-5"><label class="form-label">@L["Course"]</label><input name="courseName" class="form-control" maxlength="150" required></div>
+            <div class="col-sm-3"><label class="form-label">@L["Credits"]</label><input name="credits" class="form-control" inputmode="decimal" required></div>
+            <div class="col-12"><button class="btn btn-primary">@L["Create"]</button></div>
+        </form>
+    </div></div></div>
+    <div class="col-lg-5"><div class="card h-100"><div class="card-body">
+        <h2>@L["Prerequisites"]</h2>
+        <form method="post" class="row g-2">
+            <div class="col-6"><label class="form-label">@L["Course"]</label>
+                <select name="courseId" class="form-select">@foreach (var c in Model.Courses) { <option value="@c.CourseId">@c.CourseCode</option> }</select></div>
+            <div class="col-6"><label class="form-label">@L["Prerequisite"]</label>
+                <select name="prerequisiteCourseId" class="form-select">@foreach (var c in Model.Courses) { <option value="@c.CourseId">@c.CourseCode</option> }</select></div>
+            <div class="col-12 d-flex gap-2">
+                <button class="btn btn-primary" asp-action="AddPrerequisite">@L["Add"]</button>
+                <button class="btn btn-outline-danger" asp-action="RemovePrerequisite">@L["Remove"]</button>
+            </div>
+        </form>
+        <p class="text-secondary small mt-2 mb-0">@L["PrereqCycleNote"]</p>
+    </div></div></div>
+</div>
+
+<div class="table-responsive">
+<table class="table table-sm table-hover align-middle border">
+    <thead><tr><th>@L["Code"]</th><th>@L["Course"]</th><th>@L["Department"]</th><th class="num">@L["Credits"]</th><th>@L["Prerequisites"]</th><th>@L["Status"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var c in Model.Courses)
+    {
+        <tr>
+            <td><a asp-controller="Courses" asp-action="Details" asp-route-id="@c.CourseId">@c.CourseCode</a></td>
+            <td>@c.CourseName</td><td>@c.DepartmentCode</td><td class="num">@Fmt.N(c.Credits, 1)</td><td>@(c.Prerequisites ?? "–")</td>
+            <td>@if (c.IsActive) { <span class="badge bg-success-subtle text-success-emphasis">@L["Active"]</span> } else { <span class="badge bg-secondary">@L["Inactive"]</span> }</td>
+            <td>
+                <form method="post" asp-action="SetCourseActive">
+                    <input type="hidden" name="courseId" value="@c.CourseId"><input type="hidden" name="isActive" value="@(c.IsActive ? "false" : "true")">
+                    <button class="btn btn-sm btn-outline-secondary">@(c.IsActive ? L["Deactivate"] : L["Activate"])</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
+<p class="text-secondary small">@L["CourseNoDeleteNote"]</p>

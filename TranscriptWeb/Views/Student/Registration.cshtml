@@ -1,0 +1,76 @@
+@model RegistrationViewModel
+@{ ViewData["Title"] = L["TabRegistration"]; var id = Model.Student.StudentId; }
+<partial name="_StudentHeader" model="Model.Student" />
+
+<h2>@L["CurrentCourses"]</h2>
+<div class="table-responsive">
+<table class="table table-sm align-middle border">
+    <thead><tr><th>@L["Code"]</th><th>@L["Course"]</th><th>@L["Section"]</th><th>@L["Term"]</th><th class="num">@L["Credits"]</th><th>@L["EnrolledAt"]</th><th>@L["DropDeadline"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var e in Model.Current)
+    {
+        <tr>
+            <td>@e.CourseCode</td><td>@e.CourseName</td><td>@e.SectionCode</td><td>@e.YearLabel @L["Term_" + e.TermName]</td>
+            <td class="num">@Fmt.N(e.CreditsAtOffering, 1)</td><td>@Fmt.Dt(e.EnrolledAt)</td><td>@Fmt.Dt(e.RegistrationClosesAt)</td>
+            <td class="text-nowrap">
+                @* usp_DropEnrollment: student or Registrar; a student only until the drop deadline (Registrar any time). *@
+                @if (Model.CanRegister && (Model.IsRegistrar || e.RegistrationClosesAt > DateTime.UtcNow))
+                {
+                <form method="post" asp-action="Drop" class="d-inline" onsubmit="return confirm(this.dataset.msg)" data-msg="@L["ConfirmDrop"]">
+                    <input type="hidden" name="id" value="@id"><input type="hidden" name="enrollmentId" value="@e.EnrollmentId">
+                    <button class="btn btn-sm btn-outline-danger">@L["Drop"]</button>
+                </form>
+                }
+                @if (Model.IsRegistrar)
+                {
+                    <form method="post" asp-action="Withdraw" class="d-inline" onsubmit="return confirm(this.dataset.msg)" data-msg="@L["ConfirmWithdraw"]">
+                        <input type="hidden" name="id" value="@id"><input type="hidden" name="enrollmentId" value="@e.EnrollmentId">
+                        <button class="btn btn-sm btn-outline-secondary">@L["Withdraw"]</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    @if (Model.Current.Count == 0) { <tr><td colspan="8" class="text-secondary">@L["NoActiveEnrollments"]</td></tr> }
+    </tbody>
+</table>
+</div>
+
+<h2>@L["OpenOfferings"]</h2>
+<p class="text-secondary small">@L["RegistrationRulesNote"]</p>
+<div class="table-responsive">
+<table class="table table-sm align-middle border">
+    <thead><tr><th>@L["Code"]</th><th>@L["Course"]</th><th>@L["Section"]</th><th>@L["Term"]</th><th class="num">@L["Credits"]</th><th class="num">@L["Capacity"]</th><th>@L["Prerequisites"]</th><th>@L["Eligible"]</th><th>@L["RegistrationWindow"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var o in Model.Offerings)
+    {
+        <tr>
+            <td><a asp-controller="Courses" asp-action="Details" asp-route-id="@o.CourseId">@o.CourseCode</a></td>
+            <td>@o.CourseName</td><td>@o.SectionCode</td><td>@o.YearLabel @L["Term_" + o.TermName]</td>
+            <td class="num">@Fmt.N(o.CreditsAtOffering, 1)</td>
+            <td class="num">@(o.Capacity is int cap ? $"{o.Enrolled} / {cap}" : o.Enrolled.ToString())</td>
+            <td>@(o.Prerequisites ?? "–")</td>
+            <td>@if (o.Eligible == 1) { <span class="badge bg-success">@L["Yes"]</span> }
+                else if (o.Passed == 1) { <span class="badge bg-info text-dark" title="@L["PassedRepeatHint"]">@L["PassedRepeat"]</span> }
+                else { <span class="badge bg-warning text-dark" title="@L["EligibleHint"]">@L["No"]</span> }</td>
+            <td>@if (o.WindowOpen == 1) { <span class="badge bg-success">@L["Open"]</span> } else { <span class="badge bg-danger">@L["Closed"]</span> }
+                <div class="small text-secondary">@Fmt.Dt(o.RegistrationClosesAt)</div></td>
+            <td class="text-nowrap">
+                @if (Model.CanRegister)
+                {
+                <form method="post" asp-action="Register" class="d-inline">
+                    <input type="hidden" name="id" value="@id"><input type="hidden" name="offeringId" value="@o.OfferingId">
+                    @if (Model.IsRegistrar)
+                    {
+                        <label class="form-check-label small me-1"><input type="checkbox" class="form-check-input" name="overrideWindow" value="true"> @L["OverrideWindow"]</label>
+                    }
+                    <button class="btn btn-sm btn-primary">@L["Register"]</button>
+                </form>
+                }
+            </td>
+        </tr>
+    }
+    @if (Model.Offerings.Count == 0) { <tr><td colspan="10" class="text-secondary">@L["NoOpenOfferings"]</td></tr> }
+    </tbody>
+</table>
+</div>

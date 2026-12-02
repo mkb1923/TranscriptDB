@@ -1,0 +1,43 @@
+@model GraduationViewModel
+@{ ViewData["Title"] = L["NavGraduation"]; var canAct = User.IsInRole(Roles.Registrar); }
+<h1>@L["GraduationReview"]</h1>
+<p class="text-secondary small">@L["GraduationNote"]</p>
+<div class="table-responsive">
+<table class="table table-sm align-middle border">
+    <thead><tr><th>@L["StudentNumber"]</th><th>@L["Name"]</th><th>@L["Program"]</th><th>@L["Status"]</th><th class="num">@L["CompletedRequired"]</th><th class="num">@L["Gpa"]</th><th class="num">@L["InProgress"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var r in Model.Rows)
+    {
+        <tr>
+            <td>@r.StudentNumber</td>
+            <td><a asp-controller="Student" asp-action="Transcript" asp-route-id="@r.StudentId">@r.FirstName @r.LastName</a></td>
+            <td>@r.ProgramCode</td>
+            <td><span class="badge @Fmt.Badge(r.AcademicStatus)">@L["Status_" + r.AcademicStatus]</span></td>
+            <td class="num @(r.CompletedCredits >= r.RequiredCredits ? "text-success fw-semibold" : "")">@Fmt.N(r.CompletedCredits, 1) / @Fmt.N(r.RequiredCredits, 1)</td>
+            <td class="num">@Fmt.N(r.CumulativeGpa)</td><td class="num">@r.InProgressEnrollments</td>
+            <td class="text-nowrap">
+                @if (canAct && r.AcademicStatus != "Graduated")
+                {
+                    if (r.AcademicStatus == "Active")
+                    {
+                        // Courses still in progress or credits short: warn in the confirmation (the procedure decides).
+                        var warn = r.InProgressEnrollments > 0 || r.CompletedCredits < r.RequiredCredits;
+                        <form method="post" asp-action="Graduate" class="d-inline-flex gap-1 mb-1" onsubmit="return confirm(this.dataset.msg)" data-msg="@(warn ? L["ConfirmGraduateWarn"] : L["ConfirmGraduate"])">
+                            @if (warn) { <span class="badge bg-warning text-dark align-self-center" title="@L["ConfirmGraduateWarn"]">!</span> }
+                            <input type="hidden" name="studentId" value="@r.StudentId">
+                            <select name="semesterId" class="form-select form-select-sm w-auto">@foreach (var s in Model.Semesters) { <option value="@s.SemesterId">@s.YearLabel @L["Term_" + s.TermName]</option> }</select>
+                            <button class="btn btn-sm btn-primary">@L["Graduate"]</button>
+                        </form>
+                    }
+                    <form method="post" asp-action="SetStatus" class="d-inline-flex gap-1">
+                        <input type="hidden" name="studentId" value="@r.StudentId">
+                        <select name="newStatus" class="form-select form-select-sm w-auto">@foreach (var st in new[] { "Active", "Suspended", "Withdrawn" }) { <option value="@st" selected="@(st == r.AcademicStatus)">@L["Status_" + st]</option> }</select>
+                        <button class="btn btn-sm btn-outline-secondary">@L["SetStatus"]</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>

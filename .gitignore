@@ -1,0 +1,64 @@
+# ---------------------------------------------------------------
+# TranscriptDB + TranscriptWeb - files that must stay out of Git
+# ---------------------------------------------------------------
+
+# .NET build output and IDE state
+bin/
+obj/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.rsuser
+TestResults/
+
+# Local settings and secrets (Windows Authentication is used; nothing secret belongs in the repo)
+appsettings.Local.json
+appsettings.*.Local.json
+*.local.json
+*.local.txt
+secrets.json
+.env
+.env.*
+*.pfx
+*.p12
+*.pem
+*.key
+.claude/settings.local.json
+
+# Demo passwords / credential notes (passwords are never stored in files; this is a safety net)
+*password*.txt
+*passwords*
+*parola*
+*sifre*
+*şifre*
+
+# Local backups made during development
+_backup_*/
+*_backup_*/
+
+# Logs (run_all.ps1 output contains the server name and full data dumps)
+logs/
+*.log
+
+# Old Flask MVP (web/): virtual environment, caches, local settings and the generated secret key
+.venv/
+venv/
+__pycache__/
+*.pyc
+web/instance/settings.toml
+web/instance/secret_key
+
+# SQL Server files that must never be committed
+*.bak
+*.mdf
+*.ldf
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Entire old Flask prototype
+/web/

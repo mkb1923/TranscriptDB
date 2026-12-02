@@ -1,0 +1,32 @@
+@model List<SettingRow>
+@{ ViewData["Title"] = L["NavAdminSettings"]; }
+<h1>@L["NavAdminSettings"]</h1>
+<div class="table-responsive">
+<table class="table table-sm align-middle border">
+    <thead><tr><th>@L["Key"]</th><th>@L["Value"]</th><th>@L["Type"]</th><th>@L["Description"]</th><th>@L["UpdatedAt"]</th></tr></thead>
+    <tbody>
+    @foreach (var r in Model)
+    {
+        <tr>
+            <td><code>@r.SettingKey</code></td>
+            <td>
+                <form method="post" asp-action="SaveSetting" class="d-inline-flex gap-1">
+                    <input type="hidden" name="settingKey" value="@r.SettingKey">
+                    @if (r.SettingKey == "repeat_policy")
+                    {
+                        <select name="settingValue" class="form-select form-select-sm w-auto">@foreach (var p in new[] { "LATEST", "BEST", "ALL" }) { <option value="@p" selected="@(p == r.SettingValue)">@p</option> }</select>
+                    }
+                    else
+                    {
+                        <input name="settingValue" value="@r.SettingValue" class="form-control form-control-sm" style="width:8rem">
+                    }
+                    <button class="btn btn-sm btn-primary">@L["Save"]</button>
+                </form>
+            </td>
+            <td>@r.ValueType</td><td>@r.Description</td><td>@Fmt.Dt(r.UpdatedAt)</td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
+<p class="text-secondary small">@L["RepeatPolicyNote"]</p>
