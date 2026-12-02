@@ -465,6 +465,77 @@ SET @chk_detail = CONCAT(@fo, ' ', @fn, ' ', @fl);
 EXEC #check 'T95', N'Cem COME101: v1 60.00 kept, v2 70.00 CC current with the stated reason', @chk_ok, @chk_detail;
 GO
 /* =========================================================================================================
+   F2. Regression tests for the 2026-12-02 fixes
+   ========================================================================================================= */
+-- (a) a later approved SCORE correction must not silently overwrite an approved FINAL-GRADE correction (Cem COME101 F25, see T94/T95)
+DECLARE @chk_ok BIT, @chk_detail NVARCHAR(400);
+DECLARE @uA INT = (SELECT val FROM #id WHERE name = 'u_instr_a');
+DECLARE @eCem INT = (SELECT val FROM #id WHERE name = 'e_cem_F25_COME101'), @oCem INT = (SELECT val FROM #id WHERE name = 'o_F25_COME101_A');
+DECLARE @aCem INT = (SELECT assessment_id FROM dbo.Assessments WHERE offering_id = @oCem AND assessment_name = N'Midterm');
+DECLARE @sBefore DECIMAL(6,2) = (SELECT score FROM dbo.Assessment_Results WHERE enrollment_id = @eCem AND assessment_id = @aCem AND is_current = 1);
+DECLARE @fBefore INT = (SELECT final_grade_id FROM dbo.Final_Grades WHERE enrollment_id = @eCem AND is_current = 1);
+DECLARE @nRes INT = (SELECT COUNT(*) FROM dbo.Assessment_Results WHERE enrollment_id = @eCem), @nFin INT = (SELECT COUNT(*) FROM dbo.Final_Grades WHERE enrollment_id = @eCem);
+DECLARE @rq4 INT, @newScore DECIMAL(6,2) = CASE WHEN @sBefore >= 99 THEN @sBefore - 1 ELSE @sBefore + 1 END;
+EXEC dbo.usp_SubmitCorrectionRequest @uA, 'Score', @eCem, @aCem, @newScore, NULL, N'Midterm re-marked after the final-grade decision', @rq4 OUTPUT;
+INSERT #id(name, val) VALUES ('rq_cem_score', @rq4);
+EXEC #expect_error 'T112', N'Approving a score correction after an approved final-grade correction is refused (50166)', N'EXEC dbo.usp_DecideCorrectionRequest {u_registrar1}, {rq_cem_score}, ''Approved'', NULL;', 50166;
+DECLARE @sAfter DECIMAL(6,2) = (SELECT score FROM dbo.Assessment_Results WHERE enrollment_id = @eCem AND assessment_id = @aCem AND is_current = 1);
+DECLARE @fAfter INT, @fScore DECIMAL(5,2);
+SELECT @fAfter = final_grade_id, @fScore = final_score FROM dbo.Final_Grades WHERE enrollment_id = @eCem AND is_current = 1;
+DECLARE @st4 VARCHAR(10) = (SELECT request_status FROM dbo.Grade_Correction_Requests WHERE request_id = @rq4);
+SET @chk_ok = CASE WHEN @sAfter = @sBefore AND @fAfter = @fBefore AND @fScore = 70.00 AND @st4 = 'Pending'
+                    AND (SELECT COUNT(*) FROM dbo.Assessment_Results WHERE enrollment_id = @eCem) = @nRes
+                    AND (SELECT COUNT(*) FROM dbo.Final_Grades WHERE enrollment_id = @eCem) = @nFin THEN 1 ELSE 0 END;
+SET @chk_detail = CONCAT(@sBefore, '->', @sAfter, ' final ', @fScore, ' ', @st4);
+EXEC #check 'T113', N'...nothing written: score, current final grade (70.00 CC), row counts unchanged, request still Pending', @chk_ok, @chk_detail;
+EXEC #expect_ok 'T114', N'The Registrar can still reject that score request', N'EXEC dbo.usp_DecideCorrectionRequest {u_registrar1}, {rq_cem_score}, ''Rejected'', N''Final grade was set by an approved correction'';';
+
+-- (b) cancelling an offering drops its Registered enrollments; other states are untouched; the change is atomic
+DECLARE @admin INT = (SELECT val FROM #id WHERE name = 'u_admin'), @uReg INT = (SELECT val FROM #id WHERE name = 'u_registrar1');
+DECLARE @ib INT = (SELECT val FROM #id WHERE name = 'i_b'), @sch INT = (SELECT TOP 1 grading_scheme_id FROM dbo.Grading_Schemes WHERE scheme_status = 'Published');
+DECLARE @cM INT = (SELECT val FROM #id WHERE name = 'c_MATH101'), @sF26 INT = (SELECT val FROM #id WHERE name = 's_F26');
+DECLARE @w1 DATETIME2 = DATEADD(DAY, -1, SYSUTCDATETIME()), @w2 DATETIME2 = DATEADD(DAY, 30, SYSUTCDATETIME()), @oX INT;
+EXEC dbo.usp_CreateOffering @admin, @cM, @sF26, 'X', @sch, 10, @w1, @w2, 4, 0, @oX OUTPUT;
+EXEC dbo.usp_AssignInstructor @admin, @oX, @ib, 'Lecturer';
+EXEC dbo.usp_SetOfferingStatus @admin, @oX, 'Open';
+INSERT #id(name, val) VALUES ('o_F26_MATH101_X', @oX);
+DECLARE @sb INT = (SELECT val FROM #id WHERE name = 'st_burak');
+EXEC dbo.usp_RegisterStudent @uReg, @sb, @oX, 1;
+DECLARE @sc INT = (SELECT val FROM #id WHERE name = 'st_cem');
+EXEC dbo.usp_RegisterStudent @uReg, @sc, @oX, 1;
+DECLARE @eBx INT = (SELECT enrollment_id FROM dbo.Enrollments WHERE offering_id = @oX AND student_id = @sb);
+DECLARE @eCx INT = (SELECT enrollment_id FROM dbo.Enrollments WHERE offering_id = @oX AND student_id = @sc);
+EXEC dbo.usp_WithdrawEnrollment @uReg, @eCx;
+EXEC #expect_error 'T115', N'A non-Administrator cannot cancel; enrollments stay Registered', N'EXEC dbo.usp_SetOfferingStatus {u_registrar1}, {o_F26_MATH101_X}, ''Cancelled'';', 50001;
+EXEC #expect_ok 'T116', N'Administrator cancels an offering that has a Registered and a Withdrawn enrollment', N'EXEC dbo.usp_SetOfferingStatus {u_admin}, {o_F26_MATH101_X}, ''Cancelled'';';
+DECLARE @stO VARCHAR(10) = (SELECT offering_status FROM dbo.Course_Offerings WHERE offering_id = @oX);
+DECLARE @stB VARCHAR(10) = (SELECT enrollment_status FROM dbo.Enrollments WHERE enrollment_id = @eBx);
+DECLARE @stC VARCHAR(10) = (SELECT enrollment_status FROM dbo.Enrollments WHERE enrollment_id = @eCx);
+SET @chk_ok = CASE WHEN @stO = 'Cancelled' AND @stB = 'Dropped' AND @stC = 'Withdrawn'
+                    AND NOT EXISTS (SELECT 1 FROM dbo.Enrollments WHERE offering_id = @oX AND enrollment_status = 'Registered') THEN 1 ELSE 0 END;
+SET @chk_detail = CONCAT(@stO, ' burak=', @stB, ' cem=', @stC);
+EXEC #check 'T117', N'After cancel: offering Cancelled, Registered -> Dropped, Withdrawn unchanged, no Registered left', @chk_ok, @chk_detail;
+EXEC #expect_error 'T118', N'A dropped student cannot re-register in the cancelled offering', N'EXEC dbo.usp_RegisterStudent {u_registrar1}, {st_burak}, {o_F26_MATH101_X}, 1;', 50047;
+
+-- (c) a Finished offering can still be finalized for students left Registered (the web app now offers it)
+DECLARE @oY INT, @aY INT, @ibU INT = (SELECT val FROM #id WHERE name = 'u_instr_b'), @sg INT = (SELECT val FROM #id WHERE name = 'st_gokhan');
+EXEC dbo.usp_CreateOffering @admin, @cM, @sF26, 'Y', @sch, 10, @w1, @w2, 4, 0, @oY OUTPUT;
+EXEC dbo.usp_AssignInstructor @admin, @oY, @ib, 'Lecturer';
+EXEC dbo.usp_SetOfferingStatus @admin, @oY, 'Open';
+EXEC dbo.usp_CreateAssessment @ibU, @oY, N'Final', 'Final', 100.00, 100.00, NULL, @aY OUTPUT;
+EXEC dbo.usp_RegisterStudent @uReg, @sg, @oY, 1;
+DECLARE @eGy INT = (SELECT enrollment_id FROM dbo.Enrollments WHERE offering_id = @oY AND student_id = @sg);
+EXEC dbo.usp_RecordAssessmentResult @ibU, @eGy, @aY, 88;
+EXEC dbo.usp_SetOfferingStatus @admin, @oY, 'Finished';
+INSERT #id(name, val) VALUES ('o_F26_MATH101_Y', @oY);
+EXEC #expect_ok 'T119', N'The assigned instructor finalizes a Finished offering with a Registered student', N'EXEC dbo.usp_FinalizeOffering {u_instr_b}, {o_F26_MATH101_Y};';
+DECLARE @stG VARCHAR(10) = (SELECT enrollment_status FROM dbo.Enrollments WHERE enrollment_id = @eGy);
+DECLARE @fG DECIMAL(5,2) = (SELECT final_score FROM dbo.Final_Grades WHERE enrollment_id = @eGy AND is_current = 1);
+SET @chk_ok = CASE WHEN @stG = 'Completed' AND @fG = 88.00 THEN 1 ELSE 0 END;
+SET @chk_detail = CONCAT(@stG, ' ', @fG);
+EXEC #check 'T120', N'...the student is Completed with final score 88.00', @chk_ok, @chk_detail;
+GO
+/* =========================================================================================================
    G. No hard deletes (INSTEAD OF DELETE triggers); row counts must not change
    ========================================================================================================= */
 CREATE TABLE #cnt (tbl SYSNAME, before_n INT);

@@ -6,7 +6,8 @@
    The Windows login running the app must be allowed to impersonate it. A sysadmin / db_owner already is;
    for a non-admin Windows login also run:  GRANT IMPERSONATE ON USER::transcript_app TO [DOMAIN\user];
 
-   Run once:  sqlcmd -S localhost -E -I -b -i Tools\create_app_user.sql                                */
+   Run after every database (re)build - run_all.ps1 drops TranscriptDB and this user with it:
+       sqlcmd -S localhost -E -C -I -b -i Tools\create_app_user.sql        (named instance: -S .\SQLEXPRESS)   */
 USE TranscriptDB;
 GO
 IF DATABASE_PRINCIPAL_ID(N'transcript_app') IS NULL

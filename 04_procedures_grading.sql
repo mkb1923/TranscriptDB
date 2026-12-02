@@ -190,6 +190,13 @@ BEGIN
             BEGIN
                 IF NOT EXISTS (SELECT 1 FROM dbo.Assessment_Results WHERE result_id = @cur_res AND is_current = 1)
                     THROW 50165, 'The score was superseded since the request; submit a new request.', 1;
+                -- FIX (2026-12-02): an approved score correction recalculates the final grade from the scores. If the
+                -- current final grade was set by an approved FinalGrade correction, that recalculation would silently
+                -- overwrite the Registrar's decision, so the approval is refused and nothing is written.
+                IF EXISTS (SELECT 1 FROM dbo.Grade_Correction_Requests g
+                           JOIN dbo.Final_Grades f ON f.final_grade_id = g.applied_final_grade_id AND f.is_current = 1
+                           WHERE g.enrollment_id = @enr AND g.request_type = 'FinalGrade' AND g.request_status = 'Approved')
+                    THROW 50166, 'The current final grade was set by an approved final-grade correction; a score correction would overwrite it. Reject this request and, if needed, submit a new final-grade correction.', 1;
                 UPDATE dbo.Assessment_Results SET is_current = 0 WHERE result_id = @cur_res;
                 INSERT dbo.Assessment_Results(enrollment_id, assessment_id, score, entered_by_user_id, is_current, change_reason)
                 VALUES (@enr, @asm, @p_score, @requester, 1, @reason);

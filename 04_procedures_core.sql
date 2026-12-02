@@ -319,7 +319,18 @@ BEGIN
     IF @new_status NOT IN ('Planned','Open','Closed','Finished','Cancelled') THROW 50031, 'Invalid status.', 1;
     IF @new_status = 'Open' AND NOT EXISTS (SELECT 1 FROM dbo.Offering_Instructors WHERE offering_id = @offering_id)
         THROW 50032, 'At least one instructor is required before opening.', 1;
-    UPDATE dbo.Course_Offerings SET offering_status = @new_status WHERE offering_id = @offering_id;
+    -- FIX (2026-12-02): cancelling an offering also ends its Registered enrollments (-> Dropped: no transcript line,
+    -- no capacity, no re-registration because the offering is no longer Open). Completed / Withdrawn enrollments
+    -- and all grades stay as they are. Both changes happen in one transaction.
+    BEGIN TRY
+        BEGIN TRAN;
+        UPDATE dbo.Course_Offerings SET offering_status = @new_status WHERE offering_id = @offering_id;
+        IF @new_status = 'Cancelled'
+            UPDATE dbo.Enrollments SET enrollment_status = 'Dropped'
+            WHERE offering_id = @offering_id AND enrollment_status = 'Registered';
+        COMMIT;
+    END TRY
+    BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK; THROW; END CATCH
 END;
 GO
 /* ---------------- registration ---------------- */

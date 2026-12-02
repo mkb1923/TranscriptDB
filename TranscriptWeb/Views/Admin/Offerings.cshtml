@@ -61,7 +61,7 @@
                             @foreach (var st in targets)
                             {
                                 var ask = TranscriptWeb.Data.OfferingStatusRules.NeedsConfirmation(st, o.Enrolled);
-                                <option value="@st" data-confirm="@(ask ? L["ConfirmStatusWithStudents", L["Off_" + st].Value, o.Enrolled, o.Registered].Value : null)">@L["Off_" + st]</option>
+                                <option value="@st" data-confirm="@(ask ? L[st == "Cancelled" ? "ConfirmCancelWithStudents" : "ConfirmFinishWithStudents", o.Enrolled, o.Registered].Value : null)">@L["Off_" + st]</option>
                             }
                         </select>
                         <button class="btn btn-sm btn-outline-secondary">@L["Set"]</button>

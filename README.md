@@ -5,6 +5,10 @@ SQL Server database **TranscriptDB** (`00`–`09` scripts in this folder) and th
 
 ## Status
 - The scripts were run on SQL Server 2022 on 2026-12-02 with `run_all.ps1`; `09_tests.sql` reported **all 111 checks passed**.
+- Later on 2026-12-02, `usp_DecideCorrectionRequest` (an approved final-grade correction can no longer be overwritten
+  by a later score correction, error 50166) and `usp_SetOfferingStatus` (cancelling an offering sets its Registered
+  enrollments to Dropped) were changed, and checks T112–T120 were added to `09_tests.sql` (120 checks in total).
+  See "Fix pass 2" below.
 - The comments at the top of `00_create_database.sql` and the "Fix pass" section below still say "not executed";
   they describe the state when the scripts were written and are kept unchanged.
 
@@ -29,16 +33,42 @@ Use `sqlcmd -I` (QUOTED_IDENTIFIER ON) - filtered indexes need it.
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\run_all.ps1          # localhost, Windows Authentication
    ```
-2. **Create the restricted application user** (once; no login, member of `app_service`):
+2. **Create the restricted application user** (no login, member of `app_service`):
    ```powershell
    sqlcmd -S localhost -E -C -I -b -i TranscriptWeb\Tools\create_app_user.sql
    ```
-3. **Set demo passwords** (the demo data has placeholder verifiers; the password is typed at a hidden prompt and never stored in a file):
+   > **Run this again after every `run_all.ps1` / `run_all.sh`.** The user `transcript_app` lives inside TranscriptDB,
+   > so dropping the database deletes it too. Without it the web app does not start (it cannot switch to
+   > `transcript_app`). Steps 2 and 3 are needed after each rebuild.
+3. **Set demo passwords** (the demo data has placeholder verifiers; the password is typed at a hidden prompt and never
+   stored in a file). Also needed after every rebuild, because the rebuilt demo data has placeholders again:
    ```powershell
    cd TranscriptWeb
    dotnet run -- set-password admin
    ```
 4. **Run the web app:** `dotnet run --launch-profile http` → http://localhost:5080. Details: `TranscriptWeb/README.md`.
+
+### SQL Server Express or another named instance
+Replace `localhost` with the instance name (`.\SQLEXPRESS` = instance SQLEXPRESS on this computer) everywhere:
+```powershell
+powershell -ExecutionPolicy Bypass -File .\run_all.ps1 -Server .\SQLEXPRESS
+sqlcmd -S .\SQLEXPRESS -E -C -I -b -i TranscriptWeb\Tools\create_app_user.sql
+```
+The web app and its `set-password` command read the same connection string, `ConnectionStrings:TranscriptDb`.
+Set it once, in one of these ways (no password is involved; Windows Authentication):
+- **user-secrets** (per user, outside the repository; recommended):
+  ```powershell
+  cd TranscriptWeb
+  dotnet user-secrets set "ConnectionStrings:TranscriptDb" "Server=.\SQLEXPRESS;Database=TranscriptDB;Integrated Security=True;TrustServerCertificate=True;Application Name=TranscriptWeb"
+  ```
+- **environment variable** for the current terminal:
+  ```powershell
+  $env:ConnectionStrings__TranscriptDb = "Server=.\SQLEXPRESS;Database=TranscriptDB;Integrated Security=True;TrustServerCertificate=True;Application Name=TranscriptWeb"
+  ```
+- **`appsettings.json`**: change `Server=localhost` to `Server=.\\SQLEXPRESS` (in JSON the backslash is written twice).
+
+If the connection fails, check that the instance is running (`Get-Service 'MSSQL$SQLEXPRESS'`) and that the name is right
+(`sqlcmd -L` lists instances). The SQL Server Browser service is only needed when connecting from another computer.
 
 ## Run order
 `00_create_database` -> `01_schema` (25 tables) -> `02_indexes` -> `03_functions_views` -> `04_procedures_core` ->
@@ -98,3 +128,15 @@ No audit report file was found in the folder, so these fixes come from a fresh s
   `usp_CreateInstructor`, `usp_UnassignInstructor` (the application role has no direct DML).
 - Missing triggers: no-delete triggers also on Attendance_Records, Class_Sessions, Instructors, Programs, Departments,
   Roles; `trg_GCR_Guard` also freezes the referenced current_result_id / current_final_grade_id.
+
+## Fix pass 2 (2026-12-02)
+- `04_procedures_grading.sql` / `usp_DecideCorrectionRequest`: approving a **score** correction recalculates the final
+  grade. If the current final grade was set by an approved **final-grade** correction, the approval is now refused
+  (error 50166) and nothing is written, instead of silently replacing the Registrar's decision. Tests T112–T114.
+- `04_procedures_core.sql` / `usp_SetOfferingStatus`: setting an offering to **Cancelled** also sets its Registered
+  enrollments to **Dropped** in the same transaction. Completed / Withdrawn enrollments and all grades are unchanged.
+  Tests T115–T118.
+- A **Finished** offering can still be finalized for students left Registered (the database always allowed it; the web
+  app now shows the button). Tests T119–T120.
+- An existing database does not need `run_all`: the two procedures can be updated in place with their
+  `CREATE OR ALTER PROCEDURE` blocks (no table or data change). Do this only on purpose, after a backup.

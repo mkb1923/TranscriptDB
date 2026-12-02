@@ -5,11 +5,13 @@
     ViewData["Title"] = o.CourseCode;
     // Actions are shown only where they can succeed (the server and the procedures still check every request):
     //  * grade entry, assessments, sessions, attendance, correction requests: the assigned Instructor only;
-    //  * finalize: assigned Instructor or Registrar, and only while Registered students remain;
+    //  * finalize: assigned Instructor or Registrar, while Registered students remain, and - like
+    //    dbo.usp_FinalizeEnrollment - not on a Planned or Cancelled offering. A Finished offering can still be
+    //    finalized, so students left Registered when an Administrator set it to Finished can get their grades;
     //  * new assessments / sessions: not on a Finished or Cancelled offering.
     var closed = o.OfferingStatus is "Finished" or "Cancelled";
     var hasRegistered = Model.Roster.Any(r => r.EnrollmentStatus == "Registered");
-    var canFinalize = (Model.Assigned || User.IsInRole(Roles.Registrar)) && hasRegistered && !closed && o.OfferingStatus != "Planned";
+    var canFinalize = (Model.Assigned || User.IsInRole(Roles.Registrar)) && hasRegistered && o.OfferingStatus is not ("Planned" or "Cancelled");
 }
 <h1>@o.CourseCode @o.CourseName <small>@L["Section"] @o.SectionCode · @o.YearLabel @L["Term_" + o.TermName] · <span class="badge @Fmt.Badge(o.OfferingStatus)">@L["Off_" + o.OfferingStatus]</span></small></h1>
 

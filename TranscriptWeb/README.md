@@ -6,7 +6,10 @@ alter or drop the database, and the SQL files in the parent folder are untouched
 ## Run
 
 Requirements: .NET 8 SDK, SQL Server with TranscriptDB already created (see the root `README.md`; note that
-`run_all.ps1` **drops and recreates** the database), and `Tools/create_app_user.sql` run once.
+`run_all.ps1` **drops and recreates** the database), and `Tools/create_app_user.sql` run against that database.
+**After every `run_all.ps1` / `run_all.sh`, run `Tools/create_app_user.sql` and `set-password` again**: dropping the
+database also deletes the `transcript_app` user and the passwords. For SQL Server Express (`.\SQLEXPRESS`) see
+"SQL Server Express or another named instance" in the root `README.md`.
 
 ```powershell
 cd TranscriptWeb          # from the repository root
