@@ -1,9 +1,10 @@
 # Student Transcript and Academic Management Database - Phase 2 (SQL Server / T-SQL)
 
 SQL Server database **TranscriptDB** (`00`–`09` scripts in this folder) and the web application **TranscriptWeb**
-(ASP.NET Core 8 MVC, folder `TranscriptWeb/`). `web/` holds an older Flask prototype that TranscriptWeb replaces.
+(ASP.NET Core 8 MVC, folder `TranscriptWeb/`). The current project presentation is
+`presentation/TranscriptDB_Phase2_Project_Presentation_Audit_Live.pptx`.
 
-## Status (2026-12-02, after commit 4554643)
+## Status (2026-12-02, as of commit 77c90f2)
 
 **Tested in a separate test database (`TranscriptDB_Verify`, SQL Server 2022)**
 - The full script set `00`–`09` of this repository was run into a fresh `TranscriptDB_Verify` database:
@@ -16,9 +17,9 @@ SQL Server database **TranscriptDB** (`00`–`09` scripts in this folder) and th
 - Of the "Fix pass 2" changes, only two procedures were updated in place with `CREATE OR ALTER`:
   `usp_DecideCorrectionRequest` and `usp_SetOfferingStatus`. Before that, a full copy-only backup was taken.
   Afterwards their definitions were checked read-only: identical to the tested version.
-- Permissions in the live database are unchanged (same as a snapshot taken before the update).
-- No table, data, user, role or permission was changed, and `09_tests.sql` was **not** run against the live database
-  (it changes data; it is meant for a fresh load only).
+- That procedure update changed no table, data, user, role or permission (checked against a snapshot taken before it).
+- Audit logging (`08b_audit_logging.sql`) was applied to the live database on 2026-12-02; see the audit section below.
+- `09_tests.sql` was **not** run against the live database (it changes data; it is meant for a fresh load only).
 
 **Web application (TranscriptWeb)**
 - Builds with .NET 8 SDK: **0 errors, 0 warnings**. It was started locally at http://localhost:5080 and serves the login page.
@@ -29,11 +30,17 @@ SQL Server database **TranscriptDB** (`00`–`09` scripts in this folder) and th
 - The header comment of `00_create_database.sql` still says "not executed"; it describes the state when the scripts
   were first written and is out of date.
 
-**Automated audit logging (added 2026-12-02, test database only)**
-- `08b_audit_logging.sql` and checks T121–T134 were run in a fresh `TranscriptDB_Verify` (`00`–`09` incl. `08b`):
-  **all 134 checks passed** (T01–T120 unchanged). The `Db.cs` session-context change was tested against
-  `TranscriptDB_Verify` with a separate test program (6/6 passed). The web app builds with 0 errors, 0 warnings.
-- **Not applied to the live TranscriptDB** and the running web app was not restarted with it. See "Audit logging" below.
+**Automated audit logging (added 2026-12-02)**
+- Test database: `08b_audit_logging.sql` and checks T121–T134 were run in a fresh `TranscriptDB_Verify` (`00`–`09` incl.
+  `08b`): **all 134 checks passed** (T01–T120 unchanged). The `Db.cs` session-context change was tested against
+  `TranscriptDB_Verify` with a separate test program (6/6 passed, incl. 20 parallel connections). The web app builds with
+  0 errors, 0 warnings.
+- Live database: **applied to the live TranscriptDB on 2026-12-02** (sqlcmd exit code 0), after a fresh copy-only backup.
+  Checked read-only afterwards: 26 tables (25 `dbo` + `audit.Audit_Log`), 47 procedures, 10 views, 38 triggers; the five
+  audit triggers are enabled; `dbo.usp_GetAuditLog` works for an Administrator and refuses other roles; the only permission
+  change is the DENY on schema `audit` for `app_service`, which cannot read or write the log.
+- **Not yet observed on live:** no audit row has been seen after a real action on the live system yet (the log had 0 rows
+  at the last check). The web app was restarted with the `Db.cs` change.
 
 ## Requirements
 | Component | Version | Used for |
@@ -151,7 +158,7 @@ offering can be finalized. The two-session concurrency test is manual (end of `0
 
 ## Web application
 `TranscriptWeb/` (ASP.NET Core 8 MVC) is the current web application; see `TranscriptWeb/README.md`.
-`web/` is an earlier Flask/pyodbc prototype, kept for reference and superseded by TranscriptWeb.
+An earlier Flask/pyodbc prototype (`web/`) was superseded by TranscriptWeb; it is not part of the repository or the delivery.
 
 ## Fix pass (2026-12-02) - static review
 No audit report file was found in the folder, so these fixes come from a fresh static review. Originals are in `_backup_<timestamp>/`.
