@@ -3,14 +3,31 @@
 SQL Server database **TranscriptDB** (`00`–`09` scripts in this folder) and the web application **TranscriptWeb**
 (ASP.NET Core 8 MVC, folder `TranscriptWeb/`). `web/` holds an older Flask prototype that TranscriptWeb replaces.
 
-## Status
-- The scripts were run on SQL Server 2022 on 2026-12-02 with `run_all.ps1`; `09_tests.sql` reported **all 111 checks passed**.
-- Later on 2026-12-02, `usp_DecideCorrectionRequest` (an approved final-grade correction can no longer be overwritten
-  by a later score correction, error 50166) and `usp_SetOfferingStatus` (cancelling an offering sets its Registered
-  enrollments to Dropped) were changed, and checks T112–T120 were added to `09_tests.sql` (120 checks in total).
-  See "Fix pass 2" below.
-- The comments at the top of `00_create_database.sql` and the "Fix pass" section below still say "not executed";
-  they describe the state when the scripts were written and are kept unchanged.
+## Status (2026-12-02, after commit 4554643)
+
+**Tested in a separate test database (`TranscriptDB_Verify`, SQL Server 2022)**
+- The full script set `00`–`09` of this repository was run into a fresh `TranscriptDB_Verify` database:
+  `00`–`08` without errors, and `09_tests.sql` reported **all 120 checks passed**, including the new regression checks
+  **T112–T120** for the fixes in "Fix pass 2" below.
+- All SQL fixes and tests in this repository are verified there. That database is a test copy only.
+
+**Done on the live `TranscriptDB` database**
+- The live database was originally built with `run_all.ps1` (its `09_tests.sql` run then had 111 checks, all passed).
+- Of the "Fix pass 2" changes, only two procedures were updated in place with `CREATE OR ALTER`:
+  `usp_DecideCorrectionRequest` and `usp_SetOfferingStatus`. Before that, a full copy-only backup was taken.
+  Afterwards their definitions were checked read-only: identical to the tested version.
+- Permissions in the live database are unchanged (same as a snapshot taken before the update).
+- No table, data, user, role or permission was changed, and `09_tests.sql` was **not** run against the live database
+  (it changes data; it is meant for a fresh load only).
+
+**Web application (TranscriptWeb)**
+- Builds with .NET 8 SDK: **0 errors, 0 warnings**. It was started locally at http://localhost:5080 and serves the login page.
+- Tested: the offering status transition rules (offline rule tests, all passed).
+- **Not tested in the browser:** the "Finalize" button for a **Finished** offering (Fix pass 2). No live offering is
+  Finished with Registered students left, so no page shows the button; no test data was created for it.
+  The database side of this case is covered by T119–T120.
+- The header comment of `00_create_database.sql` still says "not executed"; it describes the state when the scripts
+  were first written and is out of date.
 
 ## Requirements
 | Component | Version | Used for |
@@ -102,19 +119,22 @@ Columns whose name/type the report does not state are marked `-- [NAME]` in `01_
 scores (Midterm 40% + Final 60%); repeated courses (Ayse, Burak) that make the three repeat policies differ; attendance for one offering
 with `excused_counts_as_absence = 0` and one with `= 1`; F26 offerings left Open for registration tests; Mert graduated.
 
-## Tests (09) - 111 checks
+## Tests (09) - 120 checks
 Cover: schema size; exact scores and letters; class averages and difficulty (incl. 70.00 boundary and "Not classified");
 LATEST/BEST/ALL cumulative GPA; endpoint progression; attendance for both flag values; graduated student login/view;
 graduation Registrar-only and review figures; prerequisite cycle; capacity, A9, window, role and re-entry rules;
 scheme immutability; application-role permissions; missing score blocks finalization; correction approval/rejection/self-approval
-with full history; immutability of old versions; no hard deletes. The two-session concurrency test is manual (end of `09_tests.sql`).
+with full history; immutability of old versions; no hard deletes; and (T112–T120) the Fix pass 2 regressions: a score
+correction cannot overwrite an approved final-grade correction, cancelling drops Registered enrollments, a Finished
+offering can be finalized. The two-session concurrency test is manual (end of `09_tests.sql`).
 
 ## Web application
 `TranscriptWeb/` (ASP.NET Core 8 MVC) is the current web application; see `TranscriptWeb/README.md`.
 `web/` is an earlier Flask/pyodbc prototype, kept for reference and superseded by TranscriptWeb.
 
-## Fix pass (2026-12-02) - static review, still NOT executed
+## Fix pass (2026-12-02) - static review
 No audit report file was found in the folder, so these fixes come from a fresh static review. Originals are in `_backup_<timestamp>/`.
+They were written before any run; the scripts have since been run on SQL Server 2022 and all checks passed (see Status).
 - `09_tests.sql`: 38 `EXEC #check` calls passed expressions (CASE, CONCAT, function calls, subqueries) as procedure
   arguments - a T-SQL syntax error that stopped every batch. Each now assigns `@chk_ok` / `@chk_detail` first. A final
   batch raises an error when any check fails, so `sqlcmd -b` / `run_all.ps1` report a failing run. New checks T110, T111.
@@ -140,3 +160,6 @@ No audit report file was found in the folder, so these fixes come from a fresh s
   app now shows the button). Tests T119–T120.
 - An existing database does not need `run_all`: the two procedures can be updated in place with their
   `CREATE OR ALTER PROCEDURE` blocks (no table or data change). Do this only on purpose, after a backup.
+  This is how the live TranscriptDB was updated on 2026-12-02 (see Status).
+- Verified: all 120 checks in `TranscriptDB_Verify`; on the live database only the two procedure updates (read-only
+  definition and permission checks). The web button for Finished offerings was not checked in a browser (see Status).
