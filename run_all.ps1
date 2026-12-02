@@ -18,7 +18,7 @@
   .\run_all.ps1                                   # localhost, Windows auth, clean rebuild
   .\run_all.ps1 -Server ".\SQLEXPRESS"            # named instance
   .\run_all.ps1 -Server localhost -SqlUser sa     # SQL auth, password is prompted
-  .\run_all.ps1 -NoRebuild -From 09_tests         # re-run only the tests (only valid on a fresh 00..08 load)
+  .\run_all.ps1 -NoRebuild -From 09_tests         # re-run only the tests (only valid on a fresh 00..08b load)
 #>
 [CmdletBinding()]
 param(
@@ -35,7 +35,7 @@ Set-Location -LiteralPath $PSScriptRoot
 $scripts = @(
     "00_create_database", "01_schema", "02_indexes", "03_functions_views",
     "04_procedures_core", "04_procedures_grading", "04_procedures_reports",
-    "05_triggers", "06_security", "07_seed_config", "08_demo_data", "09_tests"
+    "05_triggers", "06_security", "07_seed_config", "08_demo_data", "08b_audit_logging", "09_tests"
 )
 
 if (-not (Get-Command sqlcmd -ErrorAction SilentlyContinue)) {

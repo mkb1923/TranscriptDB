@@ -29,6 +29,12 @@ SQL Server database **TranscriptDB** (`00`–`09` scripts in this folder) and th
 - The header comment of `00_create_database.sql` still says "not executed"; it describes the state when the scripts
   were first written and is out of date.
 
+**Automated audit logging (added 2026-12-02, test database only)**
+- `08b_audit_logging.sql` and checks T121–T134 were run in a fresh `TranscriptDB_Verify` (`00`–`09` incl. `08b`):
+  **all 134 checks passed** (T01–T120 unchanged). The `Db.cs` session-context change was tested against
+  `TranscriptDB_Verify` with a separate test program (6/6 passed). The web app builds with 0 errors, 0 warnings.
+- **Not applied to the live TranscriptDB** and the running web app was not restarted with it. See "Audit logging" below.
+
 ## Requirements
 | Component | Version | Used for |
 |---|---|---|
@@ -90,7 +96,7 @@ If the connection fails, check that the instance is running (`Get-Service 'MSSQL
 ## Run order
 `00_create_database` -> `01_schema` (25 tables) -> `02_indexes` -> `03_functions_views` -> `04_procedures_core` ->
 `04_procedures_grading` -> `04_procedures_reports` -> `05_triggers` -> `06_security` -> `07_seed_config` ->
-`08_demo_data` -> `09_tests`. `run_all.ps1` (Windows/PowerShell) and `run_all.sh` do a clean rebuild (drop TranscriptDB) and stop at the
+`08_demo_data` -> `08b_audit_logging` -> `09_tests`. `run_all.ps1` (Windows/PowerShell) and `run_all.sh` do a clean rebuild (drop TranscriptDB) and stop at the
 first error. Run the tests once per fresh load. Use `sqlcmd -f 65001` (UTF-8) - `08_demo_data.sql` contains Turkish characters.
 
     powershell -ExecutionPolicy Bypass -File .\run_all.ps1                       # Windows auth, localhost
@@ -119,7 +125,7 @@ Columns whose name/type the report does not state are marked `-- [NAME]` in `01_
 scores (Midterm 40% + Final 60%); repeated courses (Ayse, Burak) that make the three repeat policies differ; attendance for one offering
 with `excused_counts_as_absence = 0` and one with `= 1`; F26 offerings left Open for registration tests; Mert graduated.
 
-## Tests (09) - 120 checks
+## Tests (09) - 134 checks (T121–T134: audit logging, need `08b_audit_logging.sql`)
 Cover: schema size; exact scores and letters; class averages and difficulty (incl. 70.00 boundary and "Not classified");
 LATEST/BEST/ALL cumulative GPA; endpoint progression; attendance for both flag values; graduated student login/view;
 graduation Registrar-only and review figures; prerequisite cycle; capacity, A9, window, role and re-entry rules;
@@ -127,6 +133,21 @@ scheme immutability; application-role permissions; missing score blocks finaliza
 with full history; immutability of old versions; no hard deletes; and (T112–T120) the Fix pass 2 regressions: a score
 correction cannot overwrite an approved final-grade correction, cancelling drops Registered enrollments, a Finished
 offering can be finalized. The two-session concurrency test is manual (end of `09_tests.sql`).
+
+## Audit logging (`08b_audit_logging.sql`)
+- `audit.Audit_Log` (own schema `audit`, so `dbo` keeps its 25 tables): one row per changed row with time (UTC), table,
+  operation (INSERT/UPDATE/DELETE), row key, `actor_user_id`, SQL login, database user, old and new values (JSON).
+- Written automatically by AFTER triggers on `Enrollments`, `Course_Offerings`, `Grade_Correction_Requests`,
+  `User_Roles` and `Users` (account creation and account status only). No password, password hash, e-mail or login time
+  is ever logged. Only committed changes remain (a rolled-back change leaves no row).
+- Who: the web app sets `SESSION_CONTEXT('actor_user_id')` to the signed-in user on every connection it opens, read-only
+  (`TranscriptWeb/Data/Db.cs`). Changes made outside the web app have `actor_user_id` NULL but keep the SQL login.
+- The log cannot be changed or deleted (error 50340, also for sysadmin). `app_service` has no right on schema `audit`;
+  Administrators read it with `dbo.usp_GetAuditLog`.
+- Not covered yet: grades and corrections' scores (`Assessment_Results`, `Final_Grades` keep their own version history),
+  attendance, instructor assignment, student status/graduation, prerequisites, settings, courses and grading schemes,
+  failed logins; there is no web page for the log.
+- Run order: `08_demo_data` -> `08b_audit_logging` -> `09_tests` (`run_all.ps1` / `run_all.sh`).
 
 ## Web application
 `TranscriptWeb/` (ASP.NET Core 8 MVC) is the current web application; see `TranscriptWeb/README.md`.

@@ -18,6 +18,7 @@ if (args.Length > 0 && args[0] == "set-password")
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddHttpContextAccessor();   // Db sets the signed-in user's id as SESSION_CONTEXT (audit logging)
 builder.Services.AddSingleton<Db>();
 builder.Services.AddSingleton<IStringLocalizerFactory, JsonStringLocalizerFactory>();
 builder.Services.AddLocalization();

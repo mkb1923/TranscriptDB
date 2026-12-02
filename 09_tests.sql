@@ -536,6 +536,145 @@ SET @chk_detail = CONCAT(@stG, ' ', @fG);
 EXEC #check 'T120', N'...the student is Completed with final score 88.00', @chk_ok, @chk_detail;
 GO
 /* =========================================================================================================
+   F3. Automated audit logging (08b_audit_logging.sql)
+   The web application sets SESSION_CONTEXT('actor_user_id') on every connection (read-only there). Here it is set
+   without read_only, because this one session acts as several users; it is cleared at the end of the batch.
+   ========================================================================================================= */
+DECLARE @chk_ok BIT, @chk_detail NVARCHAR(400);
+DECLARE @admin INT = (SELECT val FROM #id WHERE name = 'u_admin'), @uReg INT = (SELECT val FROM #id WHERE name = 'u_registrar1');
+DECLARE @ib INT = (SELECT val FROM #id WHERE name = 'i_b'), @sch INT = (SELECT TOP 1 grading_scheme_id FROM dbo.Grading_Schemes WHERE scheme_status = 'Published');
+DECLARE @cM INT = (SELECT val FROM #id WHERE name = 'c_MATH101'), @sF26 INT = (SELECT val FROM #id WHERE name = 's_F26');
+DECLARE @sb INT = (SELECT val FROM #id WHERE name = 'st_burak'), @sf INT = (SELECT val FROM #id WHERE name = 'st_fatma');
+DECLARE @uF INT = (SELECT val FROM #id WHERE name = 'u_fatma');
+DECLARE @w1 DATETIME2 = DATEADD(DAY, -1, SYSUTCDATETIME()), @w2 DATETIME2 = DATEADD(DAY, 30, SYSUTCDATETIME()), @oW INT;
+DECLARE @nil INT = NULL;
+
+-- T121 structure and rights: own schema (dbo still has 25 tables, see T01); the application role cannot touch the log
+DECLARE @nDbo INT = (SELECT COUNT(*) FROM sys.tables WHERE schema_id = SCHEMA_ID('dbo'));
+SET @chk_ok = CASE WHEN OBJECT_ID(N'audit.Audit_Log', N'U') IS NOT NULL AND @nDbo = 25
+                    AND (SELECT COUNT(*) FROM sys.triggers WHERE name LIKE N'trg[_]Audit[_]%' AND parent_class = 1) = 6 THEN 1 ELSE 0 END;
+SET @chk_detail = CONCAT(N'dbo tables=', @nDbo, N' audit triggers=', (SELECT COUNT(*) FROM sys.triggers WHERE name LIKE N'trg[_]Audit[_]%' AND parent_class = 1));
+EXEC #check 'T121', N'Audit: audit.Audit_Log exists in its own schema, 5 audited tables + immutability trigger, dbo still 25 tables', @chk_ok, @chk_detail;
+IF DATABASE_PRINCIPAL_ID(N'audit_test') IS NOT NULL DROP USER audit_test;
+CREATE USER audit_test WITHOUT LOGIN;
+ALTER ROLE app_service ADD MEMBER audit_test;
+DECLARE @a1 INT, @a2 INT, @a3 INT, @a4 INT, @cntX BIGINT;
+EXECUTE AS USER = 'audit_test';
+BEGIN TRY SELECT @cntX = COUNT(*) FROM audit.Audit_Log; END TRY BEGIN CATCH SET @a1 = ERROR_NUMBER(); END CATCH
+BEGIN TRY INSERT audit.Audit_Log(table_name, operation, row_key) VALUES (N'x', 'INSERT', N'x'); END TRY BEGIN CATCH SET @a2 = ERROR_NUMBER(); END CATCH
+BEGIN TRY UPDATE audit.Audit_Log SET row_key = N'x'; END TRY BEGIN CATCH SET @a3 = ERROR_NUMBER(); END CATCH
+BEGIN TRY DELETE audit.Audit_Log; END TRY BEGIN CATCH SET @a4 = ERROR_NUMBER(); END CATCH
+REVERT;
+SET @chk_ok = CASE WHEN @a1 = 229 AND @a2 = 229 AND @a3 = 229 AND @a4 = 229 THEN 1 ELSE 0 END;
+SET @chk_detail = CONCAT(@a1, ' ', @a2, ' ', @a3, ' ', @a4);
+EXEC #check 'T122', N'Audit: app_service cannot SELECT / INSERT / UPDATE / DELETE the audit log directly (229)', @chk_ok, @chk_detail;
+
+-- setup (no actor set: the setup rows must carry actor NULL)
+EXEC sys.sp_set_session_context @key = N'actor_user_id', @value = @nil;
+EXEC dbo.usp_CreateOffering @admin, @cM, @sF26, 'W', @sch, 10, @w1, @w2, 4, 0, @oW OUTPUT;
+EXEC dbo.usp_AssignInstructor @admin, @oW, @ib, 'Lecturer';
+EXEC dbo.usp_SetOfferingStatus @admin, @oW, 'Open';
+INSERT #id(name, val) VALUES ('o_F26_MATH101_W', @oW);
+
+-- T123 INSERT through the application role, actor = Registrar
+DECLARE @before BIGINT = (SELECT MAX(audit_id) FROM audit.Audit_Log);
+EXEC sys.sp_set_session_context @key = N'actor_user_id', @value = @uReg;
+EXECUTE AS USER = 'audit_test';
+EXEC dbo.usp_RegisterStudent @uReg, @sb, @oW, 1;
+EXEC dbo.usp_RegisterStudent @uReg, @sf, @oW, 1;
+REVERT;
+DECLARE @eB INT = (SELECT enrollment_id FROM dbo.Enrollments WHERE offering_id = @oW AND student_id = @sb);
+DECLARE @eF INT = (SELECT enrollment_id FROM dbo.Enrollments WHERE offering_id = @oW AND student_id = @sf);
+SET @chk_ok = CASE WHEN (SELECT COUNT(*) FROM audit.Audit_Log WHERE audit_id > @before) = 2
+                    AND EXISTS (SELECT 1 FROM audit.Audit_Log WHERE audit_id > @before AND table_name = N'Enrollments' AND operation = 'INSERT'
+                                AND row_key = CAST(@eF AS NVARCHAR(100)) AND actor_user_id = @uReg AND db_user = N'audit_test'
+                                AND old_values IS NULL AND JSON_VALUE(new_values, '$.enrollment_status') = 'Registered'
+                                AND JSON_VALUE(new_values, '$.student_id') = CAST(@sf AS NVARCHAR(20))) THEN 1 ELSE 0 END;
+SET @chk_detail = CONCAT(N'rows=', (SELECT COUNT(*) FROM audit.Audit_Log WHERE audit_id > @before));
+EXEC #check 'T123', N'Audit INSERT: a registration through app_service logs 1 row per enrollment with actor (Registrar), db user and new values', @chk_ok, @chk_detail;
+
+-- T124 UPDATE: withdraw (Registrar), old and new status
+SET @before = (SELECT MAX(audit_id) FROM audit.Audit_Log);
+EXEC dbo.usp_WithdrawEnrollment @uReg, @eF;
+SET @chk_ok = CASE WHEN (SELECT COUNT(*) FROM audit.Audit_Log WHERE audit_id > @before) = 1
+                    AND EXISTS (SELECT 1 FROM audit.Audit_Log WHERE audit_id > @before AND table_name = N'Enrollments' AND operation = 'UPDATE'
+                                AND row_key = CAST(@eF AS NVARCHAR(100)) AND actor_user_id = @uReg
+                                AND JSON_VALUE(old_values, '$.enrollment_status') = 'Registered'
+                                AND JSON_VALUE(new_values, '$.enrollment_status') = 'Withdrawn') THEN 1 ELSE 0 END;
+SET @chk_detail = CONCAT(N'rows=', (SELECT COUNT(*) FROM audit.Audit_Log WHERE audit_id > @before));
+EXEC #check 'T124', N'Audit UPDATE: withdrawal logs old status Registered and new status Withdrawn with the Registrar as actor', @chk_ok, @chk_detail;
+
+-- T125 UPDATE (multi-table): Administrator cancels -> offering row + Registered->Dropped row, same actor, nothing for Withdrawn
+SET @before = (SELECT MAX(audit_id) FROM audit.Audit_Log);
+EXEC sys.sp_set_session_context @key = N'actor_user_id', @value = @admin;
+EXEC dbo.usp_SetOfferingStatus @admin, @oW, 'Cancelled';
+SET @chk_ok = CASE WHEN (SELECT COUNT(*) FROM audit.Audit_Log WHERE audit_id > @before) = 2
+                    AND NOT EXISTS (SELECT 1 FROM audit.Audit_Log WHERE audit_id > @before AND ISNULL(actor_user_id, -1) <> @admin)
+                    AND EXISTS (SELECT 1 FROM audit.Audit_Log WHERE audit_id > @before AND table_name = N'Course_Offerings' AND operation = 'UPDATE'
+                                AND row_key = CAST(@oW AS NVARCHAR(100)) AND JSON_VALUE(old_values, '$.offering_status') = 'Open'
+                                AND JSON_VALUE(new_values, '$.offering_status') = 'Cancelled')
+                    AND EXISTS (SELECT 1 FROM audit.Audit_Log WHERE audit_id > @before AND table_name = N'Enrollments' AND operation = 'UPDATE'
+                                AND row_key = CAST(@eB AS NVARCHAR(100)) AND JSON_VALUE(new_values, '$.enrollment_status') = 'Dropped') THEN 1 ELSE 0 END;
+SET @chk_detail = CONCAT(N'rows=', (SELECT COUNT(*) FROM audit.Audit_Log WHERE audit_id > @before));
+EXEC #check 'T125', N'Audit UPDATE: cancelling logs Open->Cancelled and the Registered->Dropped enrollment, both with the Administrator as actor', @chk_ok, @chk_detail;
+
+-- T126 DELETE: role granted then revoked -> INSERT row, then DELETE row with the old values
+SET @before = (SELECT MAX(audit_id) FROM audit.Audit_Log);
+EXEC dbo.usp_AssignRole @admin, @uF, N'Instructor';
+EXEC dbo.usp_RevokeRole @admin, @uF, N'Instructor';
+DECLARE @rI INT = (SELECT role_id FROM dbo.Roles WHERE role_name = N'Instructor');
+DECLARE @urKey NVARCHAR(100) = CONCAT(@uF, N':', @rI);
+SET @chk_ok = CASE WHEN EXISTS (SELECT 1 FROM audit.Audit_Log WHERE audit_id > @before AND table_name = N'User_Roles' AND operation = 'INSERT' AND row_key = @urKey AND actor_user_id = @admin)
+                    AND EXISTS (SELECT 1 FROM audit.Audit_Log WHERE audit_id > @before AND table_name = N'User_Roles' AND operation = 'DELETE' AND row_key = @urKey
+                                AND actor_user_id = @admin AND new_values IS NULL AND JSON_VALUE(old_values, '$.role_id') = CAST(@rI AS NVARCHAR(20)))
+                    AND NOT EXISTS (SELECT 1 FROM dbo.User_Roles WHERE user_id = @uF AND role_id = @rI) THEN 1 ELSE 0 END;
+SET @chk_detail = CONCAT(N'key=', @urKey, N' rows=', (SELECT COUNT(*) FROM audit.Audit_Log WHERE audit_id > @before));
+EXEC #check 'T126', N'Audit DELETE: revoking a role logs a DELETE row with the old values (after the INSERT row of the grant)', @chk_ok, @chk_detail;
+
+-- T127 identity: account status change by the Administrator is attributed to them; without a session value the actor is NULL
+SET @before = (SELECT MAX(audit_id) FROM audit.Audit_Log);
+EXEC dbo.usp_SetAccountStatus @admin, @uF, 'Locked';
+EXEC sys.sp_set_session_context @key = N'actor_user_id', @value = @nil;
+EXEC dbo.usp_SetAccountStatus @admin, @uF, 'Active';
+SET @chk_ok = CASE WHEN EXISTS (SELECT 1 FROM audit.Audit_Log WHERE audit_id > @before AND table_name = N'Users' AND operation = 'UPDATE'
+                                AND row_key = CAST(@uF AS NVARCHAR(100)) AND actor_user_id = @admin
+                                AND JSON_VALUE(old_values, '$.account_status') = 'Active' AND JSON_VALUE(new_values, '$.account_status') = 'Locked')
+                    AND EXISTS (SELECT 1 FROM audit.Audit_Log WHERE audit_id > @before AND table_name = N'Users' AND operation = 'UPDATE'
+                                AND row_key = CAST(@uF AS NVARCHAR(100)) AND actor_user_id IS NULL AND db_login = ORIGINAL_LOGIN()
+                                AND JSON_VALUE(new_values, '$.account_status') = 'Active') THEN 1 ELSE 0 END;
+SET @chk_detail = CONCAT(N'rows=', (SELECT COUNT(*) FROM audit.Audit_Log WHERE audit_id > @before));
+EXEC #check 'T127', N'Audit identity: actor = session user (Administrator); with no session user the actor is NULL and the SQL login is stored', @chk_ok, @chk_detail;
+
+-- T128 no authentication data: a password change writes no audit row, and no row contains a password field
+SET @before = (SELECT MAX(audit_id) FROM audit.Audit_Log);
+DECLARE @newHash VARBINARY(256) = 0x0102030405060708090A;
+DECLARE @oldHash VARBINARY(256) = (SELECT password_hash FROM dbo.Users WHERE user_id = @uF);
+EXEC dbo.usp_SetPasswordHash @admin, @uF, @newHash;
+EXEC dbo.usp_SetPasswordHash @admin, @uF, @oldHash;
+SET @chk_ok = CASE WHEN (SELECT COUNT(*) FROM audit.Audit_Log WHERE audit_id > @before) = 0
+                    AND NOT EXISTS (SELECT 1 FROM audit.Audit_Log WHERE ISNULL(old_values, N'') LIKE N'%password%' OR ISNULL(new_values, N'') LIKE N'%password%'
+                                                              OR ISNULL(old_values, N'') LIKE N'%email%' OR ISNULL(new_values, N'') LIKE N'%email%') THEN 1 ELSE 0 END;
+SET @chk_detail = CONCAT(N'new rows=', (SELECT COUNT(*) FROM audit.Audit_Log WHERE audit_id > @before));
+EXEC #check 'T128', N'Audit: password changes are not logged and no audit row contains password, hash or e-mail data', @chk_ok, @chk_detail;
+
+-- T129 / T130 a rolled-back change leaves no audit row; audit rows cannot be changed or deleted (even by sysadmin)
+DECLARE @n0 BIGINT = (SELECT COUNT(*) FROM audit.Audit_Log);
+INSERT #id(name, val) VALUES ('e_fatma_F26_MATH101_W', @eF);
+EXEC #expect_error 'T129', N'Audit: an illegal direct change (Withdrawn -> Registered) is rolled back by the guard trigger...', N'UPDATE dbo.Enrollments SET enrollment_status = ''Registered'' WHERE enrollment_id = {e_fatma_F26_MATH101_W};', 50309;
+EXEC #expect_error 'T130', N'Audit: UPDATE of an audit row is refused (50340)', N'UPDATE audit.Audit_Log SET row_key = N''tampered'';', 50340;
+EXEC #expect_error 'T131', N'Audit: DELETE of audit rows is refused (50340)', N'DELETE audit.Audit_Log;', 50340;
+SET @chk_ok = CASE WHEN (SELECT COUNT(*) FROM audit.Audit_Log) = @n0 AND NOT EXISTS (SELECT 1 FROM audit.Audit_Log WHERE row_key = N'tampered') THEN 1 ELSE 0 END;
+SET @chk_detail = CONCAT(@n0, N' -> ', (SELECT COUNT(*) FROM audit.Audit_Log));
+EXEC #check 'T132', N'...the log is unchanged: no row from the rolled-back change, nothing changed or deleted', @chk_ok, @chk_detail;
+
+-- T133 reading the log is Administrator-only
+EXEC #expect_ok 'T133', N'Audit: the Administrator can read the log (usp_GetAuditLog)', N'EXEC dbo.usp_GetAuditLog {u_admin}, N''Enrollments'', NULL, NULL, NULL, 10;';
+EXEC #expect_error 'T134', N'Audit: a Registrar cannot read the log (50001)', N'EXEC dbo.usp_GetAuditLog {u_registrar1};', 50001;
+
+EXEC sys.sp_set_session_context @key = N'actor_user_id', @value = @nil;
+DROP USER audit_test;
+GO
+/* =========================================================================================================
    G. No hard deletes (INSTEAD OF DELETE triggers); row counts must not change
    ========================================================================================================= */
 CREATE TABLE #cnt (tbl SYSNAME, before_n INT);

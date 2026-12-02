@@ -25,9 +25,11 @@ public sealed partial class Db
 {
     private readonly string _connectionString;
     private readonly string? _impersonateUser;
+    private readonly IHttpContextAccessor? _http;
 
-    public Db(IConfiguration config)
+    public Db(IConfiguration config, IHttpContextAccessor? http = null)
     {
+        _http = http;
         _connectionString = config.GetConnectionString("TranscriptDb")
             ?? throw new InvalidOperationException("ConnectionStrings:TranscriptDb is not configured.");
         var user = config["Database:ImpersonateUser"];
@@ -63,6 +65,19 @@ public sealed partial class Db
     {
         var conn = new SqlConnection(_connectionString);
         await conn.OpenAsync();
+        // Audit logging (08b_audit_logging.sql): the audit triggers read the signed-in user's id from SESSION_CONTEXT.
+        // It is set on EVERY connection right after it is opened, from the current request's user, and marked read-only
+        // so nothing later on this session can change it. No value is set when nobody is signed in (login page, startup
+        // check, cookie re-check), so the log stores NULL there instead of a wrong user. Pooling is off when impersonating;
+        // even with pooling, SQL Server clears SESSION_CONTEXT when a pooled connection is reset for reuse.
+        var actor = ActorUserId();
+        if (actor is not null)
+        {
+            await using var ctx = new SqlCommand(
+                "EXEC sys.sp_set_session_context @key = N'actor_user_id', @value = @actor, @read_only = 1;", conn);
+            ctx.Parameters.Add(new SqlParameter("@actor", SqlDbType.Int) { Value = actor.Value });
+            await ctx.ExecuteNonQueryAsync();
+        }
         if (_impersonateUser is not null)
         {
             // Not parameterized: inside sp_executesql the context would revert at the end of that scope.
@@ -72,6 +87,14 @@ public sealed partial class Db
             await cmd.ExecuteNonQueryAsync();
         }
         return conn;
+    }
+
+    /// <summary>The signed-in user's id from the current request (ClaimTypes.NameIdentifier), or null.</summary>
+    private int? ActorUserId()
+    {
+        var user = _http?.HttpContext?.User;
+        if (user?.Identity?.IsAuthenticated != true) return null;
+        return int.TryParse(user.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var id) ? id : null;
     }
 
     public async Task<List<T>> QueryAsync<T>(string sql, object? args = null, CommandType type = CommandType.Text)
