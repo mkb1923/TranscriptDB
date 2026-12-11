@@ -1,48 +1,16 @@
-@model TranscriptViewModel
-@{ ViewData["Title"] = L["TabTranscript"]; var c = Model.Cumulative; }
-<partial name="_StudentHeader" model="Model.Student" />
-
-@if (c is not null)
-{
-    <div class="row g-3 mb-3">
-        <div class="col-6 col-lg-3"><div class="kpi"><div class="label">@L["CumulativeGpa"]</div><div class="value">@Fmt.N(c.CumulativeGpa)</div></div></div>
-        <div class="col-6 col-lg-3"><div class="kpi"><div class="label">@L["CountedCredits"]</div><div class="value">@Fmt.N(c.CountedCredits, 1)</div></div></div>
-        <div class="col-6 col-lg-3"><div class="kpi"><div class="label">@L["QualityPoints"]</div><div class="value">@Fmt.N(c.QualityPoints)</div></div></div>
-        <div class="col-6 col-lg-3"><div class="kpi"><div class="label">@L["RepeatPolicy"]</div><div class="value">@c.RepeatPolicy</div></div></div>
+@model TranscriptVm
+@{ ViewData["Title"] = L["Transcript"]; ViewData["Crumb"] = L["Role_Student"]; var s = Model.Student; }
+<div class="head">
+    <div><div class="eyebrow">@L["UnofficialTranscript"]</div><h1>@L["Transcript"]</h1><p class="sub">@s.FullName · @s.StudentNumber · @s.ProgramName</p></div>
+    <div class="actions">
+        <a class="btn" asp-action="Documents"><svg class="i"><use href="#i-stamp" /></svg>@L["RequestOfficial"]</a>
+        <a class="btn primary" asp-action="TranscriptPdf"><svg class="i"><use href="#i-download" /></svg>@L["DownloadPdf"]</a>
     </div>
-}
-
-<h2>@L["Courses"]</h2>
-<div class="table-responsive">
-<table class="table table-sm table-hover align-middle border">
-    <thead><tr><th>@L["Year"]</th><th>@L["Term"]</th><th>@L["Code"]</th><th>@L["Course"]</th><th class="num">@L["Credits"]</th><th>@L["Status"]</th><th class="num">@L["Attempt"]</th><th class="num">@L["Score"]</th><th>@L["Letter"]</th><th class="num">@L["GradePoint"]</th></tr></thead>
-    <tbody>
-    @foreach (var r in Model.Courses)
-    {
-        <tr>
-            <td>@r.YearLabel</td><td>@L["Term_" + r.TermName]</td><td>@r.CourseCode</td><td>@r.CourseName</td>
-            <td class="num">@Fmt.N(r.CreditsAtOffering, 1)</td>
-            <td><span class="badge @Fmt.Badge(r.EnrollmentStatus)">@L["Enr_" + r.EnrollmentStatus]</span></td>
-            <td class="num">@r.AttemptNumber</td><td class="num">@Fmt.N(r.FinalScore)</td>
-            <td>@(r.LetterGrade ?? "–")</td><td class="num">@Fmt.N(r.GradePoint)</td>
-        </tr>
-    }
-    @if (Model.Courses.Count == 0) { <tr><td colspan="10" class="text-secondary">@L["NoData"]</td></tr> }
-    </tbody>
-</table>
 </div>
-
-<h2>@L["SemesterSummaries"]</h2>
-<div class="table-responsive">
-<table class="table table-sm align-middle border">
-    <thead><tr><th>@L["Year"]</th><th>@L["Term"]</th><th class="num">@L["Credits"]</th><th class="num">@L["SemesterAverage"]</th><th class="num">@L["SemesterGpa"]</th></tr></thead>
-    <tbody>
-    @foreach (var s in Model.Semesters)
-    {
-        <tr><td>@s.YearLabel</td><td>@L["Term_" + s.TermName]</td><td class="num">@Fmt.N(s.Credits, 1)</td><td class="num">@Fmt.N(s.SemesterAverage)</td><td class="num">@Fmt.N(s.SemesterGpa)</td></tr>
-    }
-    @if (Model.Semesters.Count == 0) { <tr><td colspan="5" class="text-secondary">@L["NoData"]</td></tr> }
-    </tbody>
-</table>
+<div class="grid g4 reveal">
+    <div class="card kpi accent"><div class="label">CGPA</div><div class="value num">@Fmt.N(Model.Cumulative?.CumulativeGpa)</div><div class="foot-note">@L["RepeatPolicy"]: @Model.Cumulative?.RepeatPolicy</div></div>
+    <div class="card kpi"><div class="label">@L["CountedCredits"]</div><div class="value num">@Fmt.N(Model.Cumulative?.CountedCredits, 0)</div><div class="foot-note">@L["QualityPoints"]: @Fmt.N(Model.Cumulative?.QualityPoints)</div></div>
+    <div class="card kpi"><div class="label">@L["CompletedCredits"]</div><div class="value num">@Fmt.N(Model.Graduation?.CompletedCredits, 0)<small>/ @Fmt.N(s.RequiredCredits, 0)</small></div></div>
+    <div class="card kpi"><div class="label">@L["Semesters"]</div><div class="value num">@Model.Semesters.Count</div><div class="foot-note">@L["Admission"]: @s.AdmissionTerm</div></div>
 </div>
-<p class="text-secondary small">@L["TranscriptNote"]</p>
+<partial name="_TranscriptTable" model="Model" />

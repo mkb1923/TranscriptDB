@@ -1,22 +1,125 @@
-@model List<StudentListRow>
-@{ ViewData["Title"] = L["NavStudents"]; }
-<h1>@L["NavStudents"]</h1>
-<div class="table-responsive">
-<table class="table table-sm table-hover align-middle border">
-    <thead><tr><th>@L["StudentNumber"]</th><th>@L["Name"]</th><th>@L["Program"]</th><th>@L["Status"]</th><th></th></tr></thead>
-    <tbody>
-    @foreach (var s in Model)
-    {
-        <tr>
-            <td>@s.StudentNumber</td><td>@s.FirstName @s.LastName</td><td>@s.ProgramCode</td>
-            <td><span class="badge @Fmt.Badge(s.AcademicStatus)">@L["Status_" + s.AcademicStatus]</span></td>
-            <td class="text-nowrap">
-                <a class="btn btn-sm btn-outline-primary" asp-action="Dashboard" asp-route-id="@s.StudentId">@L["TabDashboard"]</a>
-                <a class="btn btn-sm btn-outline-primary" asp-action="Transcript" asp-route-id="@s.StudentId">@L["TabTranscript"]</a>
-                <a class="btn btn-sm btn-outline-primary" asp-action="Registration" asp-route-id="@s.StudentId">@L["TabRegistration"]</a>
-            </td>
-        </tr>
-    }
-    </tbody>
-</table>
+@model StudentDashboardVm
+@{
+    var s = Model.Student;
+    ViewData["Title"] = L["Dashboard"]; ViewData["Crumb"] = L["Role_Student"]; ViewData["Semester"] = Fmt.SemLabel(Model.SemesterLabel, L);
+    var today = DateTime.Today;
+    var dow = ((int)today.DayOfWeek + 6) % 7 + 1;
+    var upcoming = Model.Scores.Where(x => x.ExamDate >= today).OrderBy(x => x.ExamDate).ThenBy(x => x.StartTime).Take(4).ToList();
+    var regCredits = Model.Courses.Where(c => c.EnrollmentStatus == "Registered").Sum(c => c.CreditsAtOffering);
+    var alerts = Model.Attendance.Count(a => a.RemainingAbsences <= 1);
+    var g = Model.Graduation;
+    decimal? Standing(int eid) { decimal w = 0, sum = 0; foreach (var x in Model.Scores.Where(x => x.EnrollmentId == eid && x.Score != null)) { w += x.WeightPercent; sum += x.Score!.Value / x.MaxScore * x.WeightPercent; } return w == 0 ? null : Math.Round(sum / w * 100, 1); }
+    var trend = new {
+        labels = Model.Semesters.Select(x => Fmt.Term(x.YearLabel, x.TermName, L)).ToArray(),
+        min = 0, max = 4, dec = 2,
+        series = new object[] {
+            new { name = L["SemesterGpa"].Value, values = Model.Semesters.Select(x => x.SemesterGpa).ToArray(), color = "c3" },
+            new { name = "CGPA", values = Model.CgpaTrend.Select(x => x.CumulativeGpa).ToArray(), color = "c1", area = true } } };
+    var letters = new { items = Model.Letters.OrderByDescending(x => x.LetterGrade == "FF" ? -1 : 1).ThenBy(x => x.LetterGrade).Select((x, i) => new { label = x.LetterGrade, value = x.Attempts, color = x.LetterGrade switch { "AA" => "c4", "BA" => "c5", "BB" => "c3", "CB" => "c7", "CC" => "c2", "DC" => "c1", _ => "c6" } }), center = new { value = Model.Letters.Sum(x => x.Attempts).ToString(), label = L["Courses"].Value } };
+    var ring = new { value = g?.CompletedCredits ?? 0, max = s.RequiredCredits, text = g is null ? "–" : $"{(int)Math.Round((g.CompletedCredits / Math.Max(1, s.RequiredCredits)) * 100)}%", label = L["OfProgram"].Value, color = "c1" };
+}
+<div class="head">
+    <div>
+        <div class="eyebrow">@s.ProgramCode · @s.StudentNumber</div>
+        <h1>@L["Hello"] <em>@s.FirstName</em></h1>
+        <p class="sub">@s.ProgramName · @s.FacultyName · <span class="badge @Fmt.Badge(s.AcademicStatus)">@L["St_" + s.AcademicStatus]</span></p>
+    </div>
+    <div class="actions">
+        <a class="btn" asp-action="TranscriptPdf"><svg class="i"><use href="#i-download" /></svg>@L["TranscriptPdf"]</a>
+        <a class="btn primary" asp-action="Simulator"><svg class="i"><use href="#i-target" /></svg>@L["GpaSimulator"]</a>
+    </div>
+</div>
+
+<div class="grid g4 reveal">
+    <div class="card kpi accent">
+        <div class="label"><svg class="i"><use href="#i-spark" /></svg>@L["Cgpa"]</div>
+        <div class="value num"><span data-count="@(Model.Cumulative?.CumulativeGpa?.ToString(System.Globalization.CultureInfo.InvariantCulture))" data-dec="2">@Fmt.N(Model.Cumulative?.CumulativeGpa)</span><small>/ 4.00</small></div>
+        <div class="foot-note">@L["RepeatPolicy"]: @(Model.Cumulative?.RepeatPolicy ?? "–")</div>
+    </div>
+    <div class="card kpi">
+        <div class="label"><svg class="i"><use href="#i-cap" /></svg>@L["CompletedCredits"]</div>
+        <div class="value num">@Fmt.N(g?.CompletedCredits, 0)<small>/ @Fmt.N(s.RequiredCredits, 0) @L["ECTS"]</small></div>
+        <div class="bar" style="margin-top:10px"><span style="width:@Fmt.Pct(g?.CompletedCredits, s.RequiredCredits)%"></span></div>
+    </div>
+    <div class="card kpi">
+        <div class="label"><svg class="i"><use href="#i-book" /></svg>@L["ThisSemester"]</div>
+        <div class="value num">@Model.Courses.Count(c => c.EnrollmentStatus == "Registered")<small>@L["Courses"] · @Fmt.N(regCredits, 0) @L["ECTS"]</small></div>
+        <div class="foot-note">@Fmt.SemLabel(Model.SemesterLabel, L)</div>
+    </div>
+    <div class="card kpi">
+        <div class="label"><svg class="i"><use href="#i-alert" /></svg>@L["AttendanceAlerts"]</div>
+        <div class="value num">@alerts<small>@L["Courses"]</small></div>
+        <div class="foot-note">@(alerts == 0 ? L["AttendanceAllGood"] : L["AttendanceNearLimit"])</div>
+    </div>
+</div>
+
+<div class="grid g-main mt">
+    <div class="stack">
+        <div class="card">
+            <div class="card-h"><h2>@L["AcademicProgress"]</h2><a class="btn sm ghost" asp-action="Performance">@L["Details"] →</a></div>
+            <script type="application/json" id="trend">@Fmt.Json(trend)</script>
+            <div class="chart" data-chart="line" data-src="trend" data-height="250" data-empty="@L["NoGradesYet"]"></div>
+        </div>
+        <div class="card">
+            <div class="card-h"><h2>@L["CurrentCourses"]</h2><a class="btn sm ghost" asp-action="Exams">@L["ExamCalendar"] →</a></div>
+            @if (Model.Courses.Count == 0) { <div class="empty"><svg class="i"><use href="#i-book" /></svg><p>@L["NoCurrentCourses"]</p><a class="btn primary" asp-action="Registration">@L["CourseSelection"]</a></div> }
+            else
+            {
+                <div class="table-wrap"><table class="t">
+                    <thead><tr><th>@L["Course"]</th><th>@L["Instructor"]</th><th class="r">@L["ECTS"]</th><th>@L["StandingSoFar"]</th><th>@L["Status"]</th></tr></thead>
+                    <tbody>
+                    @foreach (var c in Model.Courses)
+                    {
+                        var st = Standing(c.EnrollmentId);
+                        <tr>
+                            <td><b>@c.CourseCode</b><br /><small>@c.CourseName</small></td>
+                            <td><small>@c.Instructors</small></td>
+                            <td class="r num">@Fmt.N(c.CreditsAtOffering, 0)</td>
+                            <td style="min-width:140px">@if (st is null) { <small class="muted">@L["NoScoresYet"]</small> } else { <div class="meter-row" style="margin:0"><small class="num">%@Fmt.N(st, 1)</small><span></span><div class="bar @(st < 60 ? "err" : st < 70 ? "warn" : "ok")"><span style="width:@Fmt.Pct(st, 100)%"></span></div></div> }</td>
+                            <td><span class="badge @Fmt.Badge(c.EnrollmentStatus)">@L["En_" + c.EnrollmentStatus]</span></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table></div>
+            }
+        </div>
+    </div>
+    <div class="stack">
+        <div class="card">
+            <div class="card-h"><h2>@L["GraduationProgress"]</h2><a class="btn sm ghost" asp-action="Graduation">→</a></div>
+            <script type="application/json" id="ring">@Fmt.Json(ring)</script>
+            <div class="chart" data-chart="ring" data-src="ring" data-height="170"></div>
+            @if (g is not null)
+            {
+                <ul class="list" style="margin-top:10px;font-size:13.5px">
+                    <li><span>@L["MissingRequired"]</span><b class="when num">@g.MissingRequired</b></li>
+                    <li><span>@L["MinGpaRule"] (≥ @Fmt.N(g.MinGpa))</span><span class="when">@if ((g.CumulativeGpa ?? 0) >= g.MinGpa) { <span class="badge b-ok">@L["Met"]</span> } else { <span class="badge b-err">@L["NotMet"]</span> }</span></li>
+                </ul>
+            }
+        </div>
+        <div class="card">
+            <div class="card-h"><h2>@L["UpcomingExams"]</h2></div>
+            @if (upcoming.Count == 0) { <p class="muted">@L["NoUpcomingExams"]</p> }
+            <ul class="list">
+                @foreach (var x in upcoming)
+                {
+                    <li>
+                        <div class="date-tile"><span>@x.ExamDate!.Value.ToString("MMM")</span><b>@x.ExamDate.Value.Day</b></div>
+                        <div><b>@x.CourseCode</b> · @x.AssessmentName<br /><small><svg class="i" style="width:14px;height:14px"><use href="#i-clock" /></svg> @x.StartTime–@x.EndTime · <svg class="i" style="width:14px;height:14px"><use href="#i-pin" /></svg> @x.Room</small></div>
+                        <span class="when">%@Fmt.N(x.WeightPercent, 0)</span>
+                    </li>
+                }
+            </ul>
+        </div>
+        <div class="card">
+            <div class="card-h"><h2>@L["Notifications"]</h2><a class="btn sm ghost" asp-controller="Notifications" asp-action="Index">@L["All"] →</a></div>
+            @if (Model.Notifications.Count == 0) { <p class="muted">@L["NoNotifications"]</p> }
+            <ul class="list">@foreach (var n in Model.Notifications) { <li class="@(n.ReadAt is null ? "unread" : "")"><partial name="_Notification" model="n" /></li> }</ul>
+        </div>
+        <div class="card">
+            <div class="card-h"><h2>@L["GradeDistribution"]</h2></div>
+            <script type="application/json" id="letters">@Fmt.Json(letters)</script>
+            <div class="chart" data-chart="donut" data-src="letters" data-height="190" data-empty="@L["NoGradesYet"]"></div>
+        </div>
+    </div>
 </div>

@@ -1,0 +1,33 @@
+@model TermsVm
+@{ ViewData["Title"] = L["AcademicTerms"]; ViewData["Crumb"] = L["Role_Administrator"]; }
+<div class="head"><div><div class="eyebrow">@L["Role_Administrator"]</div><h1>@L["AcademicTerms"]</h1><p class="sub">@L["TermsSub"]</p></div></div>
+<div class="grid g-main reveal">
+    <div class="card pad0"><div class="table-wrap"><table class="t"><thead><tr><th>@L["Semester"]</th><th>@L["Dates"]</th><th class="r">@L["Offerings"]</th><th class="r">@L["Enrollments"]</th><th>@L["Role"]</th><th></th></tr></thead><tbody>
+    @foreach (var s in Model.Semesters)
+    {
+        <tr><td><b>@Fmt.Term(s.YearLabel, s.TermName, L)</b></td><td><small>@Fmt.D(s.StartDate) – @Fmt.D(s.EndDate)</small></td><td class="r num">@s.Offerings</td><td class="r num">@s.Enrollments</td>
+            <td>@if (s.SemesterId == Model.EffectiveCurrent) { <span class="badge b-ok">@L["CurrentTerm"]</span> } @if (s.SemesterId == Model.RegistrationSetting) { <span class="badge b-warn">@L["RegistrationTerm"]</span> } @if (!s.IsActive) { <span class="badge b-err">@L["Passive"]</span> }</td>
+            <td class="r"><form method="post" asp-action="SemesterActive"><input type="hidden" name="id" value="@s.SemesterId" /><input type="hidden" name="active" value="@(!s.IsActive)" /><button class="btn sm ghost">@(s.IsActive ? L["Deactivate"] : L["Activate"])</button></form></td></tr>
+    }
+    </tbody></table></div></div>
+    <div class="stack">
+        <div class="card"><div class="card-h"><h2>@L["TermSettings"]</h2></div>
+            @foreach (var (key, val, label) in new[] { ("current_semester_id", Model.CurrentSetting, L["CurrentTerm"].Value), ("registration_semester_id", Model.RegistrationSetting, L["RegistrationTerm"].Value) })
+            {
+                <form method="post" asp-action="TermSetting" class="field" data-confirm="@L["ConfirmTermSetting"]"><input type="hidden" name="key" value="@key" /><label>@label</label>
+                    <div class="toolbar" style="margin:0"><select name="value" style="flex:1" aria-label="@label"><option value="0">@L["Automatic"]</option>@foreach (var s in Model.Semesters) { <option value="@s.SemesterId" selected="@(s.SemesterId == val)">@Fmt.Term(s.YearLabel, s.TermName, L)</option> }</select><button class="btn">@L["Save"]</button></div></form>
+            }
+            <p class="muted" style="font-size:12.5px">@L["TermSettingNote"]</p></div>
+        <div class="card"><div class="card-h"><h2>@L["NewSemester"]</h2></div>
+            <form method="post" asp-action="CreateSemester">
+                <div class="form-row"><div class="field"><label for="y">@L["AcademicYear"]</label><select id="y" name="yearId">@foreach (var y in Model.Years) { <option value="@y.Id">@y.Text</option> }</select></div>
+                    <div class="field"><label for="t">@L["Term"]</label><select id="t" name="term"><option value="Fall">@L["Term_Fall"]</option><option value="Spring">@L["Term_Spring"]</option><option value="Summer">@L["Term_Summer"]</option></select></div></div>
+                <div class="form-row"><div class="field"><label for="ss">@L["Start"]</label><input id="ss" type="date" name="start" required /></div><div class="field"><label for="se">@L["End"]</label><input id="se" type="date" name="end" required /></div></div>
+                <button class="btn primary block">@L["Create"]</button></form></div>
+        <div class="card"><div class="card-h"><h2>@L["NewAcademicYear"]</h2></div>
+            <form method="post" asp-action="CreateYear">
+                <div class="field"><label for="yl">@L["Label"]</label><input id="yl" name="label" required placeholder="2027-2028" pattern="[0-9]{4}-[0-9]{4}" /></div>
+                <div class="form-row"><div class="field"><label for="ys">@L["Start"]</label><input id="ys" type="date" name="start" required /></div><div class="field"><label for="ye">@L["End"]</label><input id="ye" type="date" name="end" required /></div></div>
+                <button class="btn primary block">@L["Create"]</button></form></div>
+    </div>
+</div>

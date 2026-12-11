@@ -1,0 +1,28 @@
+@model List<TranscriptRequestRow>
+@{ ViewData["Title"] = L["Documents"]; ViewData["Crumb"] = L["Role_Student"]; var pending = Model.Any(r => r.RequestStatus == "Pending"); }
+<div class="head"><div><div class="eyebrow">@L["Role_Student"]</div><h1>@L["Documents"]</h1><p class="sub">@L["DocumentsSub"]</p></div></div>
+<div class="grid g2 reveal">
+    <div class="card"><div class="card-h"><h2><svg class="i"><use href="#i-doc" /></svg>@L["UnofficialTranscript"]</h2></div>
+        <p class="muted">@L["UnofficialDesc"]</p>
+        <div class="actions mt"><a class="btn primary" asp-action="TranscriptPdf"><svg class="i"><use href="#i-download" /></svg>@L["DownloadPdf"]</a><a class="btn ghost" asp-action="Transcript">@L["ViewOnline"]</a></div></div>
+    <div class="card"><div class="card-h"><h2><svg class="i"><use href="#i-stamp" /></svg>@L["OfficialTranscript"]</h2></div>
+        <p class="muted">@L["OfficialDesc"]</p>
+        <form method="post" asp-action="RequestTranscript" class="mt">
+            <div class="field"><label for="purpose">@L["Purpose"]</label><input type="text" id="purpose" name="purpose" maxlength="200" required placeholder="@L["PurposeHint"]" /></div>
+            <button class="btn primary" @(pending ? "disabled" : "")>@L["RequestOfficial"]</button> @if (pending) { <small class="muted">@L["AlreadyPending"]</small> }
+        </form></div>
+</div>
+<div class="card mt"><div class="card-h"><h2>@L["MyTranscriptRequests"]</h2></div>
+    @if (Model.Count == 0) { <p class="muted">@L["NoRequests"]</p> }
+    else
+    {
+        <div class="table-wrap"><table class="t"><thead><tr><th>@L["RequestedAt"]</th><th>@L["Purpose"]</th><th>@L["Status"]</th><th>@L["VerificationCode"]</th><th></th></tr></thead><tbody>
+        @foreach (var r in Model)
+        {
+            <tr><td>@Fmt.Dt(r.RequestedAt)</td><td>@r.Purpose</td><td><span class="badge @Fmt.Badge(r.RequestStatus)">@L["Tr_" + r.RequestStatus]</span>@if (r.DecisionNote is not null) { <br /><small>@r.DecisionNote</small> }</td>
+                <td class="mono">@r.VerificationCode</td>
+                <td class="r">@if (r.RequestStatus == "Issued") { <a class="btn sm primary" asp-action="Official" asp-route-id="@r.RequestId"><svg class="i"><use href="#i-download" /></svg>PDF</a> }</td></tr>
+        }
+        </tbody></table></div>
+    }
+</div>

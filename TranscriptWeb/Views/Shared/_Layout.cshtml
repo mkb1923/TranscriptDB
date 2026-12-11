@@ -1,104 +1,118 @@
-@using System.Globalization
-@inject TranscriptWeb.Data.Db Db
 @{
-    var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en" ? "en" : "tr";
-    var signedIn = User.Identity?.IsAuthenticated == true;
-    var sid = User.StudentId();
-    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+    var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en" ? "en" : "tr";
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var act = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    string On(string c, string a) => c == ctrl && a == act ? "on" : "";
+    var name = User.Identity?.Name ?? "";
+    var roles = Roles.All.Where(r => User.IsInRole(r)).ToList();
 }
-<!doctype html>
-<html lang="@lang">
+<!DOCTYPE html>
+<html lang="@lang" data-theme="light">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
     <title>@ViewData["Title"] · TranscriptDB</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
+    <script src="~/js/theme-init.js" asp-append-version="true"></script>
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
 </head>
 <body>
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
-    <div class="container-xl">
-        <a class="navbar-brand fw-semibold" asp-controller="Home" asp-action="Index">TranscriptDB</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Menu">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="nav">
-            <ul class="navbar-nav me-auto">
-                @if (signedIn)
-                {
-                    if (User.IsInRole(Roles.Student) && sid is int s)
-                    {
-                        <li class="nav-item"><a class="nav-link" asp-controller="Student" asp-action="Dashboard" asp-route-id="@s">@L["NavMyDashboard"]</a></li>
-                    }
-                    <li class="nav-item"><a class="nav-link" asp-controller="Courses" asp-action="Index">@L["NavCourses"]</a></li>
-                    if (User.IsInRole(Roles.Instructor) || User.IsInRole(Roles.Registrar) || User.IsInRole(Roles.Administrator))
-                    {
-                        <li class="nav-item"><a class="nav-link" asp-controller="Instructor" asp-action="Index">@L["NavInstructor"]</a></li>
-                    }
-                    if (User.IsInRole(Roles.Registrar) || User.IsInRole(Roles.Administrator))
-                    {
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">@L["NavRegistrar"]</a>
-                            <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" asp-controller="Student" asp-action="Index">@L["NavStudents"]</a></li>
-                                <li><a class="dropdown-item" asp-controller="Registrar" asp-action="Corrections">@L["NavCorrections"]</a></li>
-                                <li><a class="dropdown-item" asp-controller="Registrar" asp-action="Graduation">@L["NavGraduation"]</a></li>
-                            </ul>
-                        </li>
-                    }
-                    if (User.IsInRole(Roles.Administrator))
-                    {
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">@L["NavAdmin"]</a>
-                            <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" asp-controller="Admin" asp-action="Students">@L["NavAdminStudents"]</a></li>
-                                <li><a class="dropdown-item" asp-controller="Admin" asp-action="Courses">@L["NavAdminCourses"]</a></li>
-                                <li><a class="dropdown-item" asp-controller="Admin" asp-action="Offerings">@L["NavAdminOfferings"]</a></li>
-                                <li><a class="dropdown-item" asp-controller="Admin" asp-action="Settings">@L["NavAdminSettings"]</a></li>
-                            </ul>
-                        </li>
-                    }
-                }
-            </ul>
-            <div class="d-flex flex-wrap align-items-center gap-2">
-                <form method="post" asp-controller="Account" asp-action="Language" class="d-flex">
-                    <input type="hidden" name="returnUrl" value="@returnUrl">
-                    <div class="btn-group btn-group-sm" role="group" aria-label="Language">
-                        <button name="culture" value="tr-TR" class="btn @(lang == "tr" ? "btn-light" : "btn-outline-light")">TR</button>
-                        <button name="culture" value="en-US" class="btn @(lang == "en" ? "btn-light" : "btn-outline-light")">EN</button>
-                    </div>
-                </form>
-                @if (signedIn)
-                {
-                    <div class="dropdown">
-                        <button class="btn btn-sm btn-outline-light dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">@User.Identity!.Name</button>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                            <li><a class="dropdown-item" asp-controller="Account" asp-action="Password">@L["ChangePassword"]</a></li>
-                            <li>
-                                <form method="post" asp-controller="Account" asp-action="Logout">
-                                    <button class="dropdown-item">@L["Logout"]</button>
-                                </form>
-                            </li>
-                        </ul>
-                    </div>
-                }
+<partial name="_Icons" />
+<a class="skip" href="#main">@L["SkipToContent"]</a>
+<div class="shell">
+    <aside class="side" aria-label="@L["MainNavigation"]">
+        <a class="brand" asp-controller="Home" asp-action="Index">
+            <span class="brand-mark">T</span>
+            <span><b>TranscriptDB</b><small>@L["BrandTagline"]</small></span>
+        </a>
+        <nav class="nav">
+            @if (User.IsInRole(Roles.Student))
+            {
+                <div class="nav-group">@L["Role_Student"]</div>
+                <a class="@On("Student","Index")" asp-controller="Student" asp-action="Index"><svg class="i"><use href="#i-home" /></svg>@L["Dashboard"]</a>
+                <a class="@On("Student","Transcript")" asp-controller="Student" asp-action="Transcript"><svg class="i"><use href="#i-doc" /></svg>@L["Transcript"]</a>
+                <a class="@On("Student","Performance")" asp-controller="Student" asp-action="Performance"><svg class="i"><use href="#i-chart" /></svg>@L["Performance"]</a>
+                <a class="@On("Student","Simulator")" asp-controller="Student" asp-action="Simulator"><svg class="i"><use href="#i-target" /></svg>@L["GpaSimulator"]</a>
+                <a class="@On("Student","Registration")" asp-controller="Student" asp-action="Registration"><svg class="i"><use href="#i-plus" /></svg>@L["CourseSelection"]</a>
+                <a class="@On("Student","Schedule")" asp-controller="Student" asp-action="Schedule"><svg class="i"><use href="#i-calendar" /></svg>@L["WeeklySchedule"]</a>
+                <a class="@On("Student","Exams")" asp-controller="Student" asp-action="Exams"><svg class="i"><use href="#i-pen" /></svg>@L["ExamCalendar"]</a>
+                <a class="@On("Student","Attendance")" asp-controller="Student" asp-action="Attendance"><svg class="i"><use href="#i-check" /></svg>@L["Attendance"]</a>
+                <a class="@On("Student","Graduation")" asp-controller="Student" asp-action="Graduation"><svg class="i"><use href="#i-cap" /></svg>@L["GraduationProgress"]</a>
+                <a class="@On("Student","Documents")" asp-controller="Student" asp-action="Documents"><svg class="i"><use href="#i-stamp" /></svg>@L["OfficialDocuments"]</a>
+            }
+            @if (User.IsInRole(Roles.Instructor))
+            {
+                <div class="nav-group">@L["Role_Instructor"]</div>
+                <a class="@(ctrl == "Instructor" ? "on" : "")" asp-controller="Instructor" asp-action="Index"><svg class="i"><use href="#i-book" /></svg>@L["MyCourses"]</a>
+            }
+            @if (User.IsInRole(Roles.Registrar))
+            {
+                <div class="nav-group">@L["Role_Registrar"]</div>
+                <a class="@On("Registrar","Index")" asp-controller="Registrar" asp-action="Index"><svg class="i"><use href="#i-home" /></svg>@L["Dashboard"]</a>
+                <a class="@(ctrl == "Registrar" && (act is "Students" or "Student" or "NewStudent") ? "on" : "")" asp-controller="Registrar" asp-action="Students"><svg class="i"><use href="#i-users" /></svg>@L["Students"]</a>
+                <a class="@On("Registrar","Registrations")" asp-controller="Registrar" asp-action="Registrations"><svg class="i"><use href="#i-check" /></svg>@L["RegistrationApprovals"]</a>
+                <a class="@On("Registrar","Corrections")" asp-controller="Registrar" asp-action="Corrections"><svg class="i"><use href="#i-pen" /></svg>@L["GradeCorrections"]</a>
+                <a class="@On("Registrar","Graduation")" asp-controller="Registrar" asp-action="Graduation"><svg class="i"><use href="#i-cap" /></svg>@L["Graduation"]</a>
+                <a class="@On("Registrar","Transcripts")" asp-controller="Registrar" asp-action="Transcripts"><svg class="i"><use href="#i-stamp" /></svg>@L["OfficialTranscripts"]</a>
+            }
+            @if (User.IsInRole(Roles.Administrator))
+            {
+                <div class="nav-group">@L["Role_Administrator"]</div>
+                <a class="@On("Admin","Index")" asp-controller="Admin" asp-action="Index"><svg class="i"><use href="#i-chart" /></svg>@L["Overview"]</a>
+                <a class="@On("Admin","Users")" asp-controller="Admin" asp-action="Users"><svg class="i"><use href="#i-users" /></svg>@L["UsersRoles"]</a>
+                <a class="@(ctrl == "Admin" && (act is "Structure" or "Program") ? "on" : "")" asp-controller="Admin" asp-action="Structure"><svg class="i"><use href="#i-building" /></svg>@L["AcademicStructure"]</a>
+                <a class="@On("Admin","Terms")" asp-controller="Admin" asp-action="Terms"><svg class="i"><use href="#i-calendar" /></svg>@L["AcademicTerms"]</a>
+                <a class="@On("Admin","Offerings")" asp-controller="Admin" asp-action="Offerings"><svg class="i"><use href="#i-book" /></svg>@L["Offerings"]</a>
+                <a class="@On("Admin","Settings")" asp-controller="Admin" asp-action="Settings"><svg class="i"><use href="#i-gear" /></svg>@L["SystemSettings"]</a>
+                <a class="@On("Admin","Security")" asp-controller="Admin" asp-action="Security"><svg class="i"><use href="#i-shield" /></svg>@L["AuditSecurity"]</a>
+            }
+            <div class="nav-group">@L["Account"]</div>
+            <a class="@On("Notifications","Index")" asp-controller="Notifications" asp-action="Index"><svg class="i"><use href="#i-bell" /></svg>@L["Notifications"]</a>
+            <a class="@On("Account","Password")" asp-controller="Account" asp-action="Password"><svg class="i"><use href="#i-key" /></svg>@L["ChangePassword"]</a>
+        </nav>
+        <div class="side-foot">
+            <div class="side-user">
+                <span class="avatar">@Fmt.Initials(name)</span>
+                <span><b>@name</b>@string.Join(" · ", roles.Select(r => L["Role_" + r].Value))</span>
             </div>
+            <form method="post" asp-controller="Account" asp-action="Logout">
+                <button class="btn sm ghost block" type="submit" style="color:var(--sidebar-ink)"><svg class="i"><use href="#i-out" /></svg>@L["Logout"]</button>
+            </form>
         </div>
+    </aside>
+    <div class="main">
+        <header class="top">
+            <button class="icon-btn menu-btn" type="button" data-menu aria-label="@L["Menu"]"><svg class="i"><use href="#i-menu" /></svg></button>
+            <div class="crumbs">@ViewData["Crumb"]</div>
+            <div class="spacer"></div>
+            @if (ViewData["Semester"] is string sem) { <span class="chip"><svg class="i"><use href="#i-calendar" /></svg>@sem</span> }
+            <form method="post" asp-controller="Account" asp-action="Language" class="lang" aria-label="@L["Language"]">
+                <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                <button name="culture" value="tr-TR" aria-pressed="@(lang == "tr" ? "true" : "false")">TR</button>
+                <button name="culture" value="en-US" aria-pressed="@(lang == "en" ? "true" : "false")">EN</button>
+            </form>
+            <button class="icon-btn" type="button" data-theme-toggle aria-label="@L["ToggleTheme"]" title="@L["ToggleTheme"]"><svg class="i"><use href="#i-moon" /></svg></button>
+            @await Component.InvokeAsync("UnreadBadge")
+        </header>
+        <main id="main" class="content" tabindex="-1">
+            @if (TempData["Ok"] is string ok) { <div class="flash ok" role="status"><svg class="i"><use href="#i-check" /></svg><span>@ok</span></div> }
+            @if (TempData["Error"] is string err) { <div class="flash err" role="alert"><svg class="i"><use href="#i-alert" /></svg><span>@err</span></div> }
+            @RenderBody()
+        </main>
+        <footer class="foot"><span>TranscriptDB v2 · SQL Server + ASP.NET Core 8</span><span>@L["FooterNote"]</span></footer>
     </div>
-</nav>
-
-<main class="container-xl py-4">
-    @if (TempData["Ok"] is string ok) { <div class="alert alert-success alert-dismissible fade show">@ok<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div> }
-    @if (TempData["Info"] is string info) { <div class="alert alert-info alert-dismissible fade show">@info<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div> }
-    @if (TempData["Error"] is string err) { <div class="alert alert-danger alert-dismissible fade show">@err<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div> }
-    @RenderBody()
-</main>
-
-@if (signedIn && !Db.IsImpersonating)
-{
-    <div class="security-note">@L["NotImpersonatingWarning"]</div>
-}
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</div>
+<dialog id="confirm-dialog">
+    <h3>@L["AreYouSure"]</h3>
+    <p id="confirm-text" class="muted" style="margin-top:8px"></p>
+    <div class="actions" style="justify-content:flex-end;margin-top:16px">
+        <button class="btn ghost" type="button" data-close-dialog>@L["Cancel"]</button>
+        <button class="btn primary" type="button" id="confirm-ok">@L["Confirm"]</button>
+    </div>
+</dialog>
+<script src="~/js/app.js" asp-append-version="true"></script>
+<script src="~/js/charts.js" asp-append-version="true"></script>
 @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

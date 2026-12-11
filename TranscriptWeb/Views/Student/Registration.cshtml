@@ -1,76 +1,75 @@
-@model RegistrationViewModel
-@{ ViewData["Title"] = L["TabRegistration"]; var id = Model.Student.StudentId; }
-<partial name="_StudentHeader" model="Model.Student" />
+@model RegistrationVm
+@{
+    ViewData["Title"] = L["CourseSelection"]; ViewData["Crumb"] = L["Role_Student"];
+    var now = DateTime.UtcNow;
+    var sem = Model.Catalog.FirstOrDefault();
+    var semIds = Model.Catalog.Select(c => c.SemesterId).Distinct().ToList();
+    var regCredits = Model.Catalog.Where(c => c.MyEnrollment == "Registered").Sum(c => c.CreditsAtOffering);
+    var pendCredits = Model.Catalog.Where(c => c.PendingRequestId is not null).Sum(c => c.CreditsAtOffering);
+}
+<div class="head"><div><div class="eyebrow">@(sem is null ? L["Role_Student"] : Fmt.Term(sem.YearLabel, sem.TermName, L))</div><h1>@L["CourseSelection"]</h1>
+    <p class="sub">@(Model.RequiresApproval ? L["RegSubApproval"] : L["RegSubDirect"])</p></div>
+    <div class="actions"><a class="btn ghost" asp-action="Schedule"><svg class="i"><use href="#i-calendar" /></svg>@L["WeeklySchedule"]</a></div></div>
 
-<h2>@L["CurrentCourses"]</h2>
-<div class="table-responsive">
-<table class="table table-sm align-middle border">
-    <thead><tr><th>@L["Code"]</th><th>@L["Course"]</th><th>@L["Section"]</th><th>@L["Term"]</th><th class="num">@L["Credits"]</th><th>@L["EnrolledAt"]</th><th>@L["DropDeadline"]</th><th></th></tr></thead>
-    <tbody>
-    @foreach (var e in Model.Current)
-    {
-        <tr>
-            <td>@e.CourseCode</td><td>@e.CourseName</td><td>@e.SectionCode</td><td>@e.YearLabel @L["Term_" + e.TermName]</td>
-            <td class="num">@Fmt.N(e.CreditsAtOffering, 1)</td><td>@Fmt.Dt(e.EnrolledAt)</td><td>@Fmt.Dt(e.RegistrationClosesAt)</td>
-            <td class="text-nowrap">
-                @* usp_DropEnrollment: student or Registrar; a student only until the drop deadline (Registrar any time). *@
-                @if (Model.CanRegister && (Model.IsRegistrar || e.RegistrationClosesAt > DateTime.UtcNow))
-                {
-                <form method="post" asp-action="Drop" class="d-inline" onsubmit="return confirm(this.dataset.msg)" data-msg="@L["ConfirmDrop"]">
-                    <input type="hidden" name="id" value="@id"><input type="hidden" name="enrollmentId" value="@e.EnrollmentId">
-                    <button class="btn btn-sm btn-outline-danger">@L["Drop"]</button>
-                </form>
-                }
-                @if (Model.IsRegistrar)
-                {
-                    <form method="post" asp-action="Withdraw" class="d-inline" onsubmit="return confirm(this.dataset.msg)" data-msg="@L["ConfirmWithdraw"]">
-                        <input type="hidden" name="id" value="@id"><input type="hidden" name="enrollmentId" value="@e.EnrollmentId">
-                        <button class="btn btn-sm btn-outline-secondary">@L["Withdraw"]</button>
-                    </form>
-                }
-            </td>
-        </tr>
-    }
-    @if (Model.Current.Count == 0) { <tr><td colspan="8" class="text-secondary">@L["NoActiveEnrollments"]</td></tr> }
-    </tbody>
-</table>
+<div class="grid g3 reveal">
+    <div class="card kpi"><div class="label"><svg class="i"><use href="#i-check" /></svg>@L["RegisteredCredits"]</div><div class="value num">@Fmt.N(regCredits, 0)<small>@L["ECTS"]</small></div></div>
+    <div class="card kpi"><div class="label"><svg class="i"><use href="#i-clock" /></svg>@L["PendingCredits"]</div><div class="value num">@Fmt.N(pendCredits, 0)<small>@L["ECTS"]</small></div></div>
+    <div class="card kpi"><div class="label"><svg class="i"><use href="#i-alert" /></svg>@L["CreditLimit"]</div><div class="value num">@Fmt.N(Model.MaxCredits, 0)<small>@L["ECTS"]</small></div>
+        <div class="bar @(regCredits + pendCredits > Model.MaxCredits ? "err" : "ok")" style="margin-top:10px"><span style="width:@Fmt.Pct(regCredits + pendCredits, Model.MaxCredits)%"></span></div></div>
 </div>
 
-<h2>@L["OpenOfferings"]</h2>
-<p class="text-secondary small">@L["RegistrationRulesNote"]</p>
-<div class="table-responsive">
-<table class="table table-sm align-middle border">
-    <thead><tr><th>@L["Code"]</th><th>@L["Course"]</th><th>@L["Section"]</th><th>@L["Term"]</th><th class="num">@L["Credits"]</th><th class="num">@L["Capacity"]</th><th>@L["Prerequisites"]</th><th>@L["Eligible"]</th><th>@L["RegistrationWindow"]</th><th></th></tr></thead>
-    <tbody>
-    @foreach (var o in Model.Offerings)
+<div class="card mt pad0">
+    <div class="card-h" style="padding:18px 20px 0"><h2>@L["OpenCourses"]</h2><input type="search" placeholder="@L["SearchCourse"]" data-filter="#catalog" style="max-width:260px" /></div>
+    @if (Model.Catalog.Count == 0) { <div class="empty"><svg class="i"><use href="#i-calendar" /></svg><p>@L["NoOpenOfferings"]</p></div> }
+    else
     {
-        <tr>
-            <td><a asp-controller="Courses" asp-action="Details" asp-route-id="@o.CourseId">@o.CourseCode</a></td>
-            <td>@o.CourseName</td><td>@o.SectionCode</td><td>@o.YearLabel @L["Term_" + o.TermName]</td>
-            <td class="num">@Fmt.N(o.CreditsAtOffering, 1)</td>
-            <td class="num">@(o.Capacity is int cap ? $"{o.Enrolled} / {cap}" : o.Enrolled.ToString())</td>
-            <td>@(o.Prerequisites ?? "–")</td>
-            <td>@if (o.Eligible == 1) { <span class="badge bg-success">@L["Yes"]</span> }
-                else if (o.Passed == 1) { <span class="badge bg-info text-dark" title="@L["PassedRepeatHint"]">@L["PassedRepeat"]</span> }
-                else { <span class="badge bg-warning text-dark" title="@L["EligibleHint"]">@L["No"]</span> }</td>
-            <td>@if (o.WindowOpen == 1) { <span class="badge bg-success">@L["Open"]</span> } else { <span class="badge bg-danger">@L["Closed"]</span> }
-                <div class="small text-secondary">@Fmt.Dt(o.RegistrationClosesAt)</div></td>
-            <td class="text-nowrap">
-                @if (Model.CanRegister)
-                {
-                <form method="post" asp-action="Register" class="d-inline">
-                    <input type="hidden" name="id" value="@id"><input type="hidden" name="offeringId" value="@o.OfferingId">
-                    @if (Model.IsRegistrar)
+        <div class="table-wrap"><table class="t" id="catalog"><thead><tr><th>@L["Course"]</th><th>@L["PlanSemester"]</th><th>@L["Schedule"]</th><th>@L["Instructor"]</th><th class="r">@L["ECTS"]</th><th class="r">@L["Seats"]</th><th></th></tr></thead><tbody>
+        @foreach (var c in Model.Catalog.OrderBy(c => c.AlreadyPassed).ThenBy(c => c.PlanSemester ?? 99).ThenBy(c => c.CourseCode))
+        {
+            var full = c.Capacity is not null && c.SeatsTaken >= c.Capacity;
+            var open = now >= c.RegistrationOpensAt && now <= c.RegistrationClosesAt;
+            <tr>
+                <td><b class="mono">@c.CourseCode</b> <span class="muted">@c.SectionCode</span><br /><small>@c.CourseName</small>
+                    @if (c.AlreadyPassed) { <span class="badge b-info">@L["AlreadyPassed"]</span> }
+                    @if (!string.IsNullOrEmpty(c.MissingPrereqs)) { <br /><span class="badge b-err" title="@L["MissingPrereqs"]">@L["Prereq"]: @c.MissingPrereqs</span> }</td>
+                <td>@if (c.PlanSemester is not null) { <span>@L["PlanSemN", c.PlanSemester]</span><br /><small>@L["Cat_" + c.CourseCategory]</small> } else { <small class="muted">@L["OutsideProgram"]</small> }</td>
+                <td><small>@foreach (var s in Fmt.Slots(c.Slots, L)) { @s<br /> }</small></td>
+                <td><small>@c.Instructors</small></td>
+                <td class="r num">@Fmt.N(c.CreditsAtOffering, 0)</td>
+                <td class="r num">@c.SeatsTaken@(c.Capacity is null ? "" : "/" + c.Capacity)</td>
+                <td class="r" style="white-space:nowrap">
+                    @if (c.MyEnrollment == "Registered" && c.MyEnrollmentId is int eid)
                     {
-                        <label class="form-check-label small me-1"><input type="checkbox" class="form-check-input" name="overrideWindow" value="true"> @L["OverrideWindow"]</label>
+                        <form method="post" asp-action="Drop" data-confirm="@L["ConfirmDrop", c.CourseCode]"><input type="hidden" name="enrollmentId" value="@eid" /><button class="btn sm danger" @(open ? "" : "disabled")>@L["Drop"]</button></form>
                     }
-                    <button class="btn btn-sm btn-primary">@L["Register"]</button>
-                </form>
-                }
-            </td>
-        </tr>
+                    else if (c.MyEnrollment is not null) { <span class="badge @Fmt.Badge(c.MyEnrollment)">@L["En_" + c.MyEnrollment]</span> }
+                    else if (c.PendingRequestId is int rid)
+                    {
+                        <form method="post" asp-action="CancelRequest"><input type="hidden" name="requestId" value="@rid" /><span class="badge b-warn">@L["Rq_Pending"]</span> <button class="btn sm ghost">@L["Cancel"]</button></form>
+                    }
+                    else
+                    {
+                        <form method="post" asp-action="Enroll"><input type="hidden" name="offeringId" value="@c.OfferingId" />
+                            <button class="btn sm @(c.AlreadyPassed ? "ghost" : "primary")" @(!open || full || !string.IsNullOrEmpty(c.MissingPrereqs) ? "disabled" : "") title="@(full ? L["Full"] : !open ? L["WindowClosed"] : "")">@(c.AlreadyPassed ? L["Retake"] : Model.RequiresApproval ? L["RequestCourse"] : L["Register"])</button></form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody></table></div>
     }
-    @if (Model.Offerings.Count == 0) { <tr><td colspan="10" class="text-secondary">@L["NoOpenOfferings"]</td></tr> }
-    </tbody>
-</table>
+</div>
+
+<div class="card mt">
+    <div class="card-h"><h2>@L["MyRequests"]</h2></div>
+    @if (Model.Requests.Count == 0) { <p class="muted">@L["NoRequests"]</p> }
+    else
+    {
+        <div class="table-wrap"><table class="t"><thead><tr><th>@L["Course"]</th><th>@L["Semester"]</th><th>@L["RequestedAt"]</th><th>@L["Status"]</th><th>@L["Note"]</th></tr></thead><tbody>
+        @foreach (var r in Model.Requests)
+        {
+            <tr><td><b class="mono">@r.CourseCode</b> <small>@r.CourseName</small></td><td>@Fmt.Term(r.YearLabel, r.TermName, L)</td><td>@Fmt.Dt(r.RequestedAt)</td>
+                <td><span class="badge @Fmt.Badge(r.RequestStatus)">@L["Rq_" + r.RequestStatus]</span></td><td><small>@r.DecisionNote</small></td></tr>
+        }
+        </tbody></table></div>
+    }
 </div>

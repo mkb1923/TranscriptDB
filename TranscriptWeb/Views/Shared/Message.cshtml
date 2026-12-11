@@ -1,7 +1,0 @@
-@model (string Title, string Text)
-@{ ViewData["Title"] = Model.Title; }
-<div class="card login-card"><div class="card-body p-4">
-    <h1>@Model.Title</h1>
-    <p>@Model.Text</p>
-    <a asp-controller="Home" asp-action="Index">@L["BackHome"]</a>
-</div></div>

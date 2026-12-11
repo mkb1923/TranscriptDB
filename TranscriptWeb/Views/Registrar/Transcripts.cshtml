@@ -1,0 +1,27 @@
+@model List<TranscriptRequestRow>
+@{ ViewData["Title"] = L["OfficialTranscripts"]; ViewData["Crumb"] = L["Role_Registrar"]; var pending = Model.Where(r => r.RequestStatus == "Pending").ToList(); }
+<div class="head"><div><div class="eyebrow">@L["Role_Registrar"]</div><h1>@L["OfficialTranscripts"]</h1><p class="sub">@L["TranscriptsSub"]</p></div></div>
+<div class="card reveal"><div class="card-h"><h2>@L["PendingRequests"]</h2></div>
+    @if (pending.Count == 0) { <p class="muted">@L["NoPendingRequests"]</p> }
+    else
+    {
+        <div class="table-wrap"><table class="t"><thead><tr><th>@L["Student"]</th><th>@L["Purpose"]</th><th>@L["RequestedAt"]</th><th style="min-width:360px">@L["Decision"]</th></tr></thead><tbody>
+        @foreach (var r in pending)
+        {
+            <tr><td><a asp-action="Student" asp-route-id="@r.StudentId"><b>@r.FirstName @r.LastName</b></a><br /><small class="mono">@r.StudentNumber · @r.ProgramCode</small></td><td>@r.Purpose</td><td><small>@Fmt.Dt(r.RequestedAt)</small></td>
+                <td><form method="post" asp-action="DecideTranscript" asp-route-id="@r.RequestId" data-confirm="@L["ConfirmIssue"]" style="display:flex;gap:6px">
+                    <input name="note" maxlength="300" placeholder="@L["DecisionNote"]" aria-label="@L["DecisionNote"]" />
+                    <button class="btn sm ok" name="decision" value="Issued">@L["Issue"]</button><button class="btn sm danger" name="decision" value="Rejected">@L["Reject"]</button></form></td></tr>
+        }
+        </tbody></table></div>
+    }
+</div>
+<div class="card mt"><div class="card-h"><h2>@L["History"]</h2></div>
+    <div class="table-wrap"><table class="t"><thead><tr><th>@L["Student"]</th><th>@L["Purpose"]</th><th>@L["Status"]</th><th>@L["VerificationCode"]</th><th class="r">CGPA</th><th></th></tr></thead><tbody>
+    @foreach (var r in Model.Where(r => r.RequestStatus != "Pending"))
+    {
+        <tr><td>@r.FirstName @r.LastName <small class="mono">@r.StudentNumber</small></td><td>@r.Purpose</td><td><span class="badge @Fmt.Badge(r.RequestStatus)">@L["Tr_" + r.RequestStatus]</span><br /><small>@Fmt.Dt(r.DecidedAt)</small></td>
+            <td class="mono">@r.VerificationCode</td><td class="r num">@Fmt.N(r.CgpaSnapshot)</td>
+            <td class="r">@if (r.RequestStatus == "Issued") { <a class="btn sm ghost" asp-action="Official" asp-route-id="@r.RequestId"><svg class="i"><use href="#i-download" /></svg>PDF</a> <a class="btn sm ghost" asp-controller="Home" asp-action="Verify" asp-route-code="@r.VerificationCode" target="_blank">@L["Verify"]</a> }</td></tr>
+    }
+    </tbody></table></div></div>

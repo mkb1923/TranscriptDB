@@ -1,0 +1,22 @@
+@model StudentDashboardVm
+@{
+    ViewData["Title"] = L["WeeklySchedule"]; ViewData["Crumb"] = L["Role_Student"];
+    var reg = Model.Courses.Where(c => c.EnrollmentStatus == "Registered").ToList();
+    var hours = Model.Slots.Sum(s => (TimeSpan.Parse(s.EndTime) - TimeSpan.Parse(s.StartTime)).TotalHours);
+}
+<div class="head"><div><div class="eyebrow">@Fmt.SemLabel(Model.SemesterLabel, L)</div><h1>@L["WeeklySchedule"]</h1><p class="sub">@L["ScheduleSub", reg.Count, Math.Round(hours, 1)]</p></div>
+    <div class="actions"><a class="btn ghost" asp-action="Exams"><svg class="i"><use href="#i-clock" /></svg>@L["ExamCalendar"]</a></div></div>
+@if (Model.Slots.Count == 0) { <div class="card"><div class="empty"><svg class="i"><use href="#i-calendar" /></svg><p>@L["NoSchedule"]</p><a class="btn primary" asp-action="Registration">@L["CourseSelection"]</a></div></div> }
+else
+{
+    <div class="reveal"><partial name="_Week" model="Model.Slots" /></div>
+    <div class="card mt"><div class="card-h"><h2>@L["CourseList"]</h2></div>
+        <div class="table-wrap"><table class="t"><thead><tr><th>@L["Course"]</th><th>@L["Section"]</th><th>@L["Instructor"]</th><th>@L["Schedule"]</th><th class="r">@L["ECTS"]</th></tr></thead><tbody>
+        @foreach (var c in reg)
+        {
+            <tr><td><b class="mono">@c.CourseCode</b> @c.CourseName</td><td>@c.SectionCode</td><td><small>@c.Instructors</small></td>
+                <td><small>@foreach (var s in Model.Slots.Where(s => s.CourseCode == c.CourseCode).OrderBy(s => s.DayOfWeek)) { <span>@L["DowShort_" + s.DayOfWeek] @s.StartTime–@s.EndTime · @s.Room</span><br /> }</small></td>
+                <td class="r num">@Fmt.N(c.CreditsAtOffering, 0)</td></tr>
+        }
+        </tbody></table></div></div>
+}

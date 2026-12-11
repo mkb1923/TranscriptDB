@@ -1,0 +1,24 @@
+@model List<SlotRow>
+@{
+    // Weekly grid 08:00–18:00, 48px per hour; one colour per course.
+    var dow = ((int)DateTime.Today.DayOfWeek + 6) % 7 + 1;
+    var codes = Model.Select(s => s.CourseCode).Distinct().OrderBy(c => c).ToList();
+    static double H(string t) { var p = t.Split(':'); return int.Parse(p[0]) + int.Parse(p[1]) / 60.0; }
+}
+<div class="week">
+    <div class="wh"></div>
+    @for (var d = 1; d <= 5; d++) { <div class="wh @(d == dow ? "today" : "")">@L["Dow_" + d]</div> }
+    <div class="hours week-body">@for (var h = 8; h <= 18; h++) { <span style="top:@((h - 8) * 48)px">@h.ToString("00"):00</span> }</div>
+    @for (var d = 1; d <= 5; d++)
+    {
+        <div class="day week-body @(d == dow ? "today" : "")">
+            @foreach (var s in Model.Where(s => s.DayOfWeek == d))
+            {
+                var top = (H(s.StartTime) - 8) * 48; var height = (H(s.EndTime) - H(s.StartTime)) * 48 - 4;
+                <div class="slot k@(codes.IndexOf(s.CourseCode) % 7)" style="top:@(top.ToString(System.Globalization.CultureInfo.InvariantCulture))px;height:@(height.ToString(System.Globalization.CultureInfo.InvariantCulture))px" title="@s.CourseCode @s.CourseName · @s.StartTime–@s.EndTime · @s.Room">
+                    <b>@s.CourseCode</b><small>@s.StartTime–@s.EndTime · @s.Room</small>
+                </div>
+            }
+        </div>
+    }
+</div>

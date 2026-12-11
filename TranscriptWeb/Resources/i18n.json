@@ -1,346 +1,3110 @@
 {
-  "Home": { "tr": "Ana sayfa", "en": "Home" },
-  "Welcome": { "tr": "Hoş geldiniz, {0}", "en": "Welcome, {0}" },
-  "Login": { "tr": "Giriş", "en": "Sign in" },
-  "LoginSubtitle": { "tr": "Öğrenci Transkript ve Akademik Yönetim Sistemi", "en": "Student Transcript and Academic Management System" },
-  "Username": { "tr": "Kullanıcı adı", "en": "Username" },
-  "Password": { "tr": "Şifre", "en": "Password" },
-  "SignIn": { "tr": "Giriş yap", "en": "Sign in" },
-  "Logout": { "tr": "Çıkış", "en": "Sign out" },
-  "LoginFailed": { "tr": "Kullanıcı adı veya şifre hatalı.", "en": "Invalid username or password." },
-  "AccountNotActive": { "tr": "Hesap aktif değil.", "en": "The account is not active." },
-  "ChangePassword": { "tr": "Şifre değiştir", "en": "Change password" },
-  "CurrentPassword": { "tr": "Mevcut şifre", "en": "Current password" },
-  "NewPassword": { "tr": "Yeni şifre", "en": "New password" },
-  "ConfirmPassword": { "tr": "Yeni şifre (tekrar)", "en": "Confirm new password" },
-  "CurrentPasswordWrong": { "tr": "Mevcut şifre hatalı.", "en": "The current password is wrong." },
-  "NewPasswordRules": { "tr": "Şifre en az 8 karakter olmalı ve iki alan aynı olmalı.", "en": "The password must be at least 8 characters and both fields must match." },
-  "PasswordChanged": { "tr": "Şifre değiştirildi.", "en": "Password changed." },
-  "DeniedTitle": { "tr": "Yetkisiz", "en": "Access denied" },
-  "DeniedText": { "tr": "Bu sayfa için yetkiniz yok.", "en": "You are not allowed to open this page." },
-  "NotFoundTitle": { "tr": "Bulunamadı", "en": "Not found" },
-  "NotFoundText": { "tr": "Aradığınız sayfa bulunamadı.", "en": "The page you are looking for does not exist." },
-  "ErrorTitle": { "tr": "Hata", "en": "Error" },
-  "ErrorText": { "tr": "Beklenmeyen bir hata oluştu.", "en": "An unexpected error occurred." },
-  "BackHome": { "tr": "Ana sayfaya dön", "en": "Back to home" },
-  "NotImpersonatingWarning": { "tr": "Uyarı: uygulama Windows hesabınızın kendi yetkileriyle bağlı; app_service rol kısıtları uygulanmıyor (README → Güvenlik).", "en": "Warning: the app is connected with your Windows account's own rights; app_service role restrictions are not applied (README → Security)." },
-
-  "NavMyDashboard": { "tr": "Panelim", "en": "My dashboard" },
-  "NavCourses": { "tr": "Dersler", "en": "Courses" },
-  "NavInstructor": { "tr": "Öğretim görevlisi", "en": "Instructor" },
-  "NavRegistrar": { "tr": "Registrar", "en": "Registrar" },
-  "NavStudents": { "tr": "Öğrenciler", "en": "Students" },
-  "NavCorrections": { "tr": "Not düzeltme talepleri", "en": "Grade correction requests" },
-  "NavGraduation": { "tr": "Mezuniyet", "en": "Graduation" },
-  "NavAdmin": { "tr": "Yönetim", "en": "Admin" },
-  "NavAdminStudents": { "tr": "Öğrenci yönetimi", "en": "Student management" },
-  "NavAdminCourses": { "tr": "Ders yönetimi", "en": "Course management" },
-  "NavAdminOfferings": { "tr": "Ders açılışları", "en": "Course offerings" },
-  "NavAdminSettings": { "tr": "Sistem ayarları", "en": "System settings" },
-  "RoleStudent": { "tr": "Öğrenci", "en": "Student" },
-  "RoleInstructor": { "tr": "Öğretim görevlisi", "en": "Instructor" },
-  "RoleRegistrar": { "tr": "Registrar", "en": "Registrar" },
-  "RoleAdministrator": { "tr": "Yönetici", "en": "Administrator" },
-  "InstructorHomeLink": { "tr": "Derslerim, not girişi ve yoklama", "en": "My courses, grading and attendance" },
-  "CatalogLink": { "tr": "Ders kataloğu ve ön koşullar", "en": "Course catalogue and prerequisites" },
-
-  "TabDashboard": { "tr": "Panel", "en": "Dashboard" },
-  "TabTranscript": { "tr": "Transkript", "en": "Transcript" },
-  "TabStatistics": { "tr": "İstatistikler", "en": "Statistics" },
-  "TabAttendance": { "tr": "Devamsızlık", "en": "Attendance" },
-  "TabRegistration": { "tr": "Ders kayıtları", "en": "Enrollments" },
-  "TabTargetGpa": { "tr": "Hedef GPA", "en": "Target GPA" },
-
-  "CumulativeGpa": { "tr": "Genel not ortalaması (GPA)", "en": "Cumulative GPA" },
-  "LastSemesterGpa": { "tr": "Son dönem GPA", "en": "Last semester GPA" },
-  "CompletedRequiredCredits": { "tr": "Tamamlanan / gereken kredi", "en": "Completed / required credits" },
-  "RepeatPolicy": { "tr": "Tekrar politikası", "en": "Repeat policy" },
-  "SemesterGpaTrend": { "tr": "Dönem GPA eğilimi", "en": "Semester GPA trend" },
-  "SemesterAverageTrend": { "tr": "Dönem yüzde ortalaması", "en": "Semester percentage average" },
-  "CurrentCourses": { "tr": "Kayıtlı olduğu dersler", "en": "Current enrollments" },
-  "NoActiveEnrollments": { "tr": "Aktif ders kaydı yok.", "en": "No active enrollments." },
-  "AttendanceStatus": { "tr": "Devamsızlık durumu", "en": "Attendance status" },
-  "AttendanceAllGood": { "tr": "Devamsızlık sınırına yaklaşan ders yok.", "en": "No course is close to its absence limit." },
-  "AbsenceSummary": { "tr": "{0} devamsızlık (izin verilen {1}), kalan {2}", "en": "{0} absences (allowed {1}), {2} remaining" },
-  "ShowAll": { "tr": "Tümünü göster", "en": "Show all" },
-  "NoData": { "tr": "Veri yok.", "en": "No data." },
-  "CreditsShort": { "tr": "kredi", "en": "credits" },
-
-  "CountedCredits": { "tr": "Sayılan kredi", "en": "Counted credits" },
-  "QualityPoints": { "tr": "Kalite puanı", "en": "Quality points" },
-  "Courses": { "tr": "Dersler", "en": "Courses" },
-  "Year": { "tr": "Yıl", "en": "Year" },
-  "Term": { "tr": "Dönem", "en": "Term" },
-  "Code": { "tr": "Kod", "en": "Code" },
-  "Course": { "tr": "Ders", "en": "Course" },
-  "Credits": { "tr": "Kredi", "en": "Credits" },
-  "Status": { "tr": "Durum", "en": "Status" },
-  "Attempt": { "tr": "Deneme", "en": "Attempt" },
-  "Score": { "tr": "Puan", "en": "Score" },
-  "Letter": { "tr": "Harf", "en": "Letter" },
-  "GradePoint": { "tr": "Katsayı", "en": "Grade point" },
-  "SemesterSummaries": { "tr": "Dönem özetleri", "en": "Semester summaries" },
-  "SemesterAverage": { "tr": "Dönem ortalaması (%)", "en": "Semester average (%)" },
-  "SemesterGpa": { "tr": "Dönem GPA", "en": "Semester GPA" },
-  "TranscriptNote": { "tr": "Tüm denemeler gösterilir; genel ortalamaya hangi denemenin sayılacağını tekrar politikası belirler.", "en": "All attempts are shown; the repeat policy decides which attempt counts towards the cumulative GPA." },
-
-  "CumulativePolicy": { "tr": "Kümülatif GPA politikası", "en": "Cumulative GPA policy" },
-  "Apply": { "tr": "Uygula", "en": "Apply" },
-  "CumulativeProgression": { "tr": "Kümülatif GPA gelişimi", "en": "Cumulative GPA progression" },
-  "SemesterEnd": { "tr": "Dönem sonu", "en": "End of term" },
-  "DifficultyDistribution": { "tr": "Zorluk dağılımı", "en": "Difficulty distribution" },
-  "Difficulty": { "tr": "Zorluk", "en": "Difficulty" },
-  "CourseCount": { "tr": "Ders sayısı", "en": "Courses" },
-  "ScoreVsClass": { "tr": "Puanım ve sınıf ortalaması", "en": "My score vs class average" },
-  "MyScore": { "tr": "Puanım", "en": "My score" },
-  "ClassAverage": { "tr": "Sınıf ort.", "en": "Class avg." },
-  "StudentsCount": { "tr": "Öğrenci", "en": "Students" },
-  "LetterDistribution": { "tr": "Harf notu dağılımı", "en": "Letter grade distribution" },
-
-  "Section": { "tr": "Şube", "en": "Section" },
-  "AllowedAbsences": { "tr": "İzin verilen", "en": "Allowed" },
-  "UsedAbsences": { "tr": "Kullanılan", "en": "Used" },
-  "RemainingAbsences": { "tr": "Kalan", "en": "Remaining" },
-  "RecordedExpected": { "tr": "Kaydedilen / beklenen oturum", "en": "Recorded / expected sessions" },
-  "LimitExceeded": { "tr": "Sınır aşıldı", "en": "Limit exceeded" },
-  "IncompleteAttendance": { "tr": "Eksik yoklama", "en": "Incomplete records" },
-  "OK": { "tr": "Tamam", "en": "OK" },
-  "NoAttendancePolicy": { "tr": "Devamsızlık politikası olan ders yok.", "en": "No course with an attendance policy." },
-  "AttendanceNote": { "tr": "Beklenen oturumlar kayıt tarihinden sonraki oturumlardır. Mazeretli devamsızlığın sayılıp sayılmadığı dersin politikasına bağlıdır.", "en": "Expected sessions are those on or after the enrollment date. Whether excused absences count depends on the course policy." },
-
-  "TargetGpaCalculator": { "tr": "Hedef GPA hesaplayıcı", "en": "Target GPA calculator" },
-  "TargetGpa": { "tr": "Hedef GPA (0,00-4,00)", "en": "Target GPA (0.00-4.00)" },
-  "NewCredits": { "tr": "Alınacak yeni ders kredisi", "en": "Credits of new courses" },
-  "RepeatCourses": { "tr": "Tekrar alınacak dersler", "en": "Courses to repeat" },
-  "Calculate": { "tr": "Hesapla", "en": "Calculate" },
-  "Result": { "tr": "Sonuç", "en": "Result" },
-  "TargetGpaContext": { "tr": "Politika {0} · mevcut kredi {1} · kalite puanı {2} · gelecek kredi {3}", "en": "Policy {0} · current credits {1} · quality points {2} · incoming credits {3}" },
-  "Scenario": { "tr": "Senaryo", "en": "Scenario" },
-  "RequiredAverage": { "tr": "Gereken ortalama", "en": "Required average" },
-  "Feasibility": { "tr": "Durum", "en": "Feasibility" },
-  "TargetGpaHint": { "tr": "Hedefinizi girip Hesapla'ya basın.", "en": "Enter a target and press Calculate." },
-  "TargetGpaInvalid": { "tr": "Hedef GPA 0,00-4,00 arasında, yeni kredi 0 veya pozitif olmalı.", "en": "Target GPA must be 0.00-4.00 and new credits 0 or more." },
-
-  "EnrolledAt": { "tr": "Kayıt tarihi", "en": "Enrolled at" },
-  "DropDeadline": { "tr": "Bırakma son tarihi", "en": "Drop deadline" },
-  "Drop": { "tr": "Bırak", "en": "Drop" },
-  "Withdraw": { "tr": "Çekilme (W)", "en": "Withdraw (W)" },
-  "ConfirmDrop": { "tr": "Bu dersi bırakmak istiyor musunuz?", "en": "Drop this course?" },
-  "ConfirmWithdraw": { "tr": "Öğrenci bu dersten çekilsin mi (Withdrawn)?", "en": "Withdraw the student from this course?" },
-  "OpenOfferings": { "tr": "Kayda açık dersler", "en": "Open offerings" },
-  "RegistrationRulesNote": { "tr": "Ön koşul, kapasite ve kayıt penceresi kuralları veritabanında kontrol edilir; Uygun sütunu bilgi amaçlıdır.", "en": "Prerequisite, capacity and window rules are enforced by the database; the Eligible column is informational." },
-  "Capacity": { "tr": "Doluluk", "en": "Capacity" },
-  "Prerequisites": { "tr": "Ön koşullar", "en": "Prerequisites" },
-  "Prerequisite": { "tr": "Ön koşul", "en": "Prerequisite" },
-  "Eligible": { "tr": "Uygun", "en": "Eligible" },
-  "EligibleHint": { "tr": "Ön koşul sağlanmamış ya da ders zaten geçilmiş.", "en": "Prerequisites not met, or the course was already passed." },
-  "RegistrationWindow": { "tr": "Kayıt penceresi", "en": "Registration window" },
-  "OverrideWindow": { "tr": "pencere dışı", "en": "override window" },
-  "Register": { "tr": "Kaydol", "en": "Register" },
-  "NoOpenOfferings": { "tr": "Kayda açık ders yok.", "en": "No open offerings." },
-  "Yes": { "tr": "Evet", "en": "Yes" },
-  "No": { "tr": "Hayır", "en": "No" },
-  "Open": { "tr": "Açık", "en": "Open" },
-  "Closed": { "tr": "Kapalı", "en": "Closed" },
-  "Registered": { "tr": "Kayıt yapıldı.", "en": "Registered." },
-  "Dropped": { "tr": "Ders bırakıldı.", "en": "Course dropped." },
-  "Withdrawn": { "tr": "Öğrenci dersten çekildi.", "en": "Student withdrawn." },
-  "StudentNumber": { "tr": "Öğrenci no", "en": "Student no." },
-  "Name": { "tr": "Ad", "en": "Name" },
-  "Program": { "tr": "Program", "en": "Program" },
-
-  "CourseCatalog": { "tr": "Ders kataloğu", "en": "Course catalogue" },
-  "CourseCatalogNote": { "tr": "Ön koşul zincirini görmek için ders koduna tıklayın.", "en": "Click a course code to see its prerequisite chain." },
-  "Department": { "tr": "Bölüm", "en": "Department" },
-  "Passed": { "tr": "Geçildi", "en": "Passed" },
-  "Active": { "tr": "Aktif", "en": "Active" },
-  "Inactive": { "tr": "Pasif", "en": "Inactive" },
-  "PrerequisiteChain": { "tr": "Ön koşul zinciri", "en": "Prerequisite chain" },
-  "PrerequisiteChainNote": { "tr": "Kayıt için yalnızca doğrudan ön koşullar kontrol edilir; dolaylı olanlar bilgi amaçlıdır.", "en": "Only direct prerequisites are checked at registration; indirect ones are informational." },
-  "NoPrerequisites": { "tr": "Ön koşulu yok.", "en": "No prerequisites." },
-  "Level": { "tr": "Düzey", "en": "Level" },
-  "Direct": { "tr": "Doğrudan", "en": "Direct" },
-  "Indirect": { "tr": "Dolaylı ({0})", "en": "Indirect ({0})" },
-  "Offerings": { "tr": "Açılışlar", "en": "Offerings" },
-
-  "MyOfferings": { "tr": "Derslerim", "en": "My offerings" },
-  "AllOfferings": { "tr": "Tüm ders açılışları", "en": "All offerings" },
-  "RegisteredCount": { "tr": "Kayıtlı", "en": "Registered" },
-  "GradedCount": { "tr": "Notlanan", "en": "Graded" },
-  "Manage": { "tr": "Yönet", "en": "Manage" },
-  "View": { "tr": "Görüntüle", "en": "View" },
-  "NoAssignedOfferings": { "tr": "Atanmış ders yok.", "en": "No assigned offerings." },
-  "GradingScheme": { "tr": "Not şeması", "en": "Grading scheme" },
-  "TotalWeight": { "tr": "Toplam ağırlık", "en": "Total weight" },
-  "ReadOnlyOffering": { "tr": "Bu derse atanmış öğretim görevlisi değilsiniz; sayfa salt okunur.", "en": "You are not assigned to this offering; the page is read-only." },
-  "GradeSheet": { "tr": "Not çizelgesi", "en": "Grade sheet" },
-  "GradeSheetNote": { "tr": "Boş hücrelere not yalnızca bir kez girilir. Girilmiş bir notu değiştirmek için düzeltme talebi gönderin (Registrar onayı gerekir).", "en": "Empty cells can be filled once. To change an entered score, submit a correction request (Registrar approval required)." },
-  "FinalScore": { "tr": "Final puanı", "en": "Final score" },
-  "Absences": { "tr": "Devamsızlık", "en": "Absences" },
-  "NoStudents": { "tr": "Kayıtlı öğrenci yok.", "en": "No students enrolled." },
-  "SaveScores": { "tr": "Notları kaydet", "en": "Save scores" },
-  "ScoresSaved": { "tr": "{0} not kaydedildi.", "en": "{0} score(s) saved." },
-  "NothingToSave": { "tr": "Kaydedilecek yeni not yok.", "en": "No new scores to save." },
-  "InvalidNumber": { "tr": "Geçersiz sayı: {0}", "en": "Invalid number: {0}" },
-  "FinalizeOffering": { "tr": "Dersi sonuçlandır (harf notlarını ver)", "en": "Finalize offering (issue letter grades)" },
-  "ConfirmFinalize": { "tr": "Kayıtlı tüm öğrenciler için final notu hesaplanıp ders tamamlanacak. Devam edilsin mi?", "en": "Final grades will be issued for every registered student. Continue?" },
-  "FinalizeDone": { "tr": "Kayıtlı tüm öğrencilerin final notu verildi.", "en": "Final grades issued for all registered students." },
-  "FinalizePartial": { "tr": "{0}/{1} öğrencinin final notu verildi; kalanlar aşağıda.", "en": "Final grades issued for {0} of {1} students; the rest are listed below." },
-  "NothingToFinalize": { "tr": "Bu derste notu verilecek kayıtlı öğrenci yok; hiçbir işlem yapılmadı.", "en": "No registered students left in this offering; nothing was changed." },
-  "ChooseNewStatus": { "tr": "Yeni durum…", "en": "New status…" },
-  "StatusFinalShort": { "tr": "Son durum, değiştirilemez", "en": "Final status, cannot be changed" },
-  "StatusUnchanged": { "tr": "Durum zaten bu; hiçbir şey değişmedi.", "en": "The offering already has this status; nothing changed." },
-  "StatusInvalid": { "tr": "Geçersiz ders durumu; hiçbir şey değişmedi.", "en": "Invalid offering status; nothing changed." },
-  "StatusFinal": { "tr": "\"{0}\" durumundaki bir ders artık değiştirilemez; hiçbir şey değişmedi.", "en": "An offering in status \"{0}\" can no longer be changed; nothing changed." },
-  "StatusTransitionNotAllowed": { "tr": "{0} → {1} geçişine izin verilmiyor; hiçbir şey değişmedi.", "en": "The transition {0} → {1} is not allowed; nothing changed." },
-  "StatusBackToPlannedHasStudents": { "tr": "Bu derste {0} öğrenci var; yalnızca öğrencisi olmayan bir ders Planlandı durumuna geri alınabilir. Hiçbir şey değişmedi.", "en": "This offering has {0} student(s); only an offering without students can go back to Planned. Nothing changed." },
-  "StatusConfirmRequired": { "tr": "Bu derste {1} öğrenci var; \"{0}\" için açık onay gerekiyor. Onay verilmediği için hiçbir şey değişmedi.", "en": "This offering has {1} student(s); \"{0}\" needs an explicit confirmation. Nothing was changed because it was not confirmed." },
-  "ConfirmFinishWithStudents": { "tr": "DİKKAT: Bu derste {0} öğrenci var ({1} tanesinin final notu henüz verilmedi). Ders \"Bitti\" yapılırsa bu durum uygulamadan geri alınamaz. Kayıtlı öğrencilerin notları daha sonra da eğitmen veya Kayıt Görevlisi tarafından kesinleştirilebilir. Devam etmek istiyor musunuz?", "en": "WARNING: this offering has {0} student(s) ({1} without a final grade yet). Setting it to \"Finished\" cannot be undone from the app. Registered students can still be finalized afterwards by the instructor or a Registrar. Continue?" },
-  "ConfirmCancelWithStudents": { "tr": "DİKKAT: Bu derste {0} öğrenci var. Ders \"İptal\" yapılırsa {1} kayıtlı öğrencinin kaydı \"Bırakıldı\" durumuna geçer; tamamlanmış kayıtlar ve notlar değişmez. Bu işlem uygulamadan geri alınamaz. Devam etmek istiyor musunuz?", "en": "WARNING: this offering has {0} student(s). Cancelling it sets the {1} Registered enrollment(s) to \"Dropped\"; completed enrollments and grades are not changed. This cannot be undone from the app. Continue?" },
-  "PrerequisiteNotFound": { "tr": "Böyle bir ön koşul kaydı yok; hiçbir şey silinmedi.", "en": "That prerequisite does not exist; nothing was removed." },
-  "PassedRepeat": { "tr": "Geçildi (tekrar alınabilir)", "en": "Passed (can repeat)" },
-  "PassedRepeatHint": { "tr": "Bu dersi daha önce geçtiniz; not yükseltmek için tekrar kaydolabilirsiniz.", "en": "You already passed this course; you may register again to improve the grade." },
-  "ConfirmGraduateWarn": { "tr": "Dikkat: Bu öğrencinin devam eden dersi var veya kredisi eksik. Yine de mezun edilsin mi? Bu işlem uygulamadan geri alınamaz.", "en": "Warning: this student has courses in progress or missing credits. Graduate anyway? This cannot be undone from the app." },
-  "AddAssessment": { "tr": "Değerlendirme ekle", "en": "Add assessment" },
-  "Type": { "tr": "Tür", "en": "Type" },
-  "WeightPercent": { "tr": "Ağırlık (%)", "en": "Weight (%)" },
-  "MaxScore": { "tr": "Azami puan", "en": "Max score" },
-  "Date": { "tr": "Tarih", "en": "Date" },
-  "Add": { "tr": "Ekle", "en": "Add" },
-  "Remove": { "tr": "Kaldır", "en": "Remove" },
-  "AssessmentAdded": { "tr": "Değerlendirme eklendi.", "en": "Assessment added." },
-  "CorrectionRequest": { "tr": "Not düzeltme talebi", "en": "Grade correction request" },
-  "CorrectionRequests": { "tr": "Düzeltme talepleri", "en": "Correction requests" },
-  "Student": { "tr": "Öğrenci", "en": "Student" },
-  "AssessmentForScore": { "tr": "Değerlendirme (puan düzeltmesi için)", "en": "Assessment (for score corrections)" },
-  "ProposedScore": { "tr": "Önerilen puan", "en": "Proposed score" },
-  "Reason": { "tr": "Gerekçe", "en": "Reason" },
-  "SubmitRequest": { "tr": "Talep gönder", "en": "Submit request" },
-  "CorrectionSubmitted": { "tr": "Düzeltme talebi gönderildi; Registrar onayı bekleniyor.", "en": "Correction request submitted; awaiting Registrar approval." },
-  "AddSession": { "tr": "Ders oturumu ekle", "en": "Add class session" },
-  "StartTime": { "tr": "Başlangıç", "en": "Start" },
-  "EndTime": { "tr": "Bitiş", "en": "End" },
-  "Topic": { "tr": "Konu", "en": "Topic" },
-  "SessionAdded": { "tr": "Ders oturumu eklendi.", "en": "Class session added." },
-  "RecordAttendance": { "tr": "Yoklama gir", "en": "Record attendance" },
-  "AddSessionFirst": { "tr": "Önce bir ders oturumu ekleyin.", "en": "Add a class session first." },
-  "Session": { "tr": "Oturum", "en": "Session" },
-  "AttendanceReadMissing": { "tr": "Seçili oturumun mevcut yoklaması veritabanından okunamıyor (view yok); boş bırakılan öğrenci değişmez.", "en": "Existing attendance for a session cannot be read from the database (no view); students left blank are unchanged." },
-  "SaveAttendance": { "tr": "Yoklamayı kaydet", "en": "Save attendance" },
-  "AttendanceSaved": { "tr": "{0} yoklama kaydı işlendi.", "en": "{0} attendance record(s) saved." },
-  "Assessment": { "tr": "Değerlendirme", "en": "Assessment" },
-  "Proposed": { "tr": "Önerilen", "en": "Proposed" },
-  "DecisionNote": { "tr": "Karar notu", "en": "Decision note" },
-  "NoRequests": { "tr": "Talep yok.", "en": "No requests." },
-
-  "PendingRequests": { "tr": "Bekleyen talepler", "en": "Pending requests" },
-  "Current": { "tr": "mevcut", "en": "current" },
-  "RequestedBy": { "tr": "Talep eden", "en": "Requested by" },
-  "CannotDecideOwn": { "tr": "Kendi talebinize karar veremezsiniz.", "en": "You cannot decide your own request." },
-  "DecisionNoteOptional": { "tr": "Karar notu (isteğe bağlı)", "en": "Decision note (optional)" },
-  "Approve": { "tr": "Onayla", "en": "Approve" },
-  "Reject": { "tr": "Reddet", "en": "Reject" },
-  "NoPendingRequests": { "tr": "Bekleyen talep yok.", "en": "No pending requests." },
-  "DecidedRequests": { "tr": "Karara bağlananlar", "en": "Decided requests" },
-  "Decision": { "tr": "Karar", "en": "Decision" },
-  "DecidedAt": { "tr": "Karar tarihi", "en": "Decided at" },
-  "CorrectionApproved": { "tr": "Talep onaylandı; yeni not sürümü oluşturuldu.", "en": "Request approved; a new grade version was created." },
-  "CorrectionRejected": { "tr": "Talep reddedildi.", "en": "Request rejected." },
-
-  "GraduationReview": { "tr": "Mezuniyet incelemesi", "en": "Graduation review" },
-  "GraduationNote": { "tr": "Kredi ve GPA bilgi amaçlıdır; veritabanı mezuniyet için ek kriter uygulamaz (karar D2). Karar Registrar'ındır.", "en": "Credits and GPA are shown for information; the database enforces no extra criteria (decision D2). The Registrar decides." },
-  "CompletedRequired": { "tr": "Tamamlanan / gereken kredi", "en": "Completed / required credits" },
-  "Gpa": { "tr": "GPA", "en": "GPA" },
-  "InProgress": { "tr": "Devam eden", "en": "In progress" },
-  "Graduate": { "tr": "Mezun et", "en": "Graduate" },
-  "ConfirmGraduate": { "tr": "Bu öğrenci mezun edilsin mi? Bu işlem uygulamadan geri alınamaz.", "en": "Graduate this student? This cannot be undone from the app." },
-  "Graduated": { "tr": "Öğrenci mezun edildi.", "en": "Student graduated." },
-  "SetStatus": { "tr": "Durumu ayarla", "en": "Set status" },
-  "StatusUpdated": { "tr": "Öğrenci durumu güncellendi.", "en": "Student status updated." },
-
-  "NewCourse": { "tr": "Yeni ders", "en": "New course" },
-  "Create": { "tr": "Oluştur", "en": "Create" },
-  "CourseCreated": { "tr": "Ders oluşturuldu.", "en": "Course created." },
-  "Activate": { "tr": "Aktifleştir", "en": "Activate" },
-  "Deactivate": { "tr": "Pasifleştir", "en": "Deactivate" },
-  "PrereqCycleNote": { "tr": "Döngü oluşturan ön koşullar veritabanı tarafından reddedilir.", "en": "Prerequisites that would create a cycle are rejected by the database." },
-  "CourseNoDeleteNote": { "tr": "Dersler silinmez (geçmiş korunur); pasifleştirilir.", "en": "Courses are never deleted (history is kept); they are deactivated." },
-  "Saved": { "tr": "Kaydedildi.", "en": "Saved." },
-  "NewStudent": { "tr": "Yeni öğrenci", "en": "New student" },
-  "NewStudentNote": { "tr": "Önce kullanıcı hesabı (usp_CreateUser), sonra öğrenci kaydı (usp_CreateStudent) oluşturulur.", "en": "Creates the user account (usp_CreateUser), then the student record (usp_CreateStudent)." },
-  "Email": { "tr": "E-posta", "en": "Email" },
-  "InitialPassword": { "tr": "İlk şifre", "en": "Initial password" },
-  "FirstName": { "tr": "Ad", "en": "First name" },
-  "LastName": { "tr": "Soyad", "en": "Last name" },
-  "DateOfBirth": { "tr": "Doğum tarihi", "en": "Date of birth" },
-  "AdmissionSemester": { "tr": "Kabul dönemi", "en": "Admission term" },
-  "StudentCreated": { "tr": "Öğrenci oluşturuldu.", "en": "Student created." },
-  "StudentCreateFailed": { "tr": "Öğrenci oluşturulamadı, hiçbir kayıt eklenmedi (kullanıcı hesabı da geri alındı): {0}", "en": "The student was not created and nothing was saved (the user account was rolled back as well): {0}" },
-  "RequiredFields": { "tr": "Lütfen zorunlu alanların hepsini doldurun.", "en": "Please fill in all required fields." },
-  "DbErrDuplicate": { "tr": "Bu değer zaten kayıtlı (benzersiz olması gereken bir alan tekrar edildi, ör. kullanıcı adı, e-posta, öğrenci veya ders kodu).", "en": "This value already exists (a field that must be unique was repeated, e.g. username, email, student number or course code)." },
-  "DbErrConstraint": { "tr": "Girilen bir değer izin verilen aralığın dışında veya var olmayan bir kayda bağlı.", "en": "A value is outside the allowed range or refers to a record that does not exist." },
-  "DbErrRequired": { "tr": "Zorunlu bir alan boş bırakıldı.", "en": "A required field is empty." },
-  "DbErrTooLong": { "tr": "Girilen değerlerden biri çok uzun.", "en": "One of the values is too long." },
-  "DbErrInvalidValue": { "tr": "Girilen değerlerden biri geçerli değil (sayı veya tarih biçimini kontrol edin).", "en": "One of the values is not valid (check the number or date format)." },
-  "AcademicStatus": { "tr": "Akademik durum", "en": "Academic status" },
-  "Account": { "tr": "Hesap durumu", "en": "Account status" },
-  "ResetPassword": { "tr": "Şifre sıfırla", "en": "Reset password" },
-  "Set": { "tr": "Uygula", "en": "Set" },
-  "AccountStatusReadMissing": { "tr": "Mevcut hesap durumu gösterilemiyor: Users tablosu uygulamaya kapalı ve bunu okuyan bir view/prosedür yok.", "en": "The current account status cannot be shown: Users is closed to the app and no view/procedure reads it." },
-  "NewOffering": { "tr": "Yeni ders açılışı", "en": "New offering" },
-  "MaxAbsences": { "tr": "Azami devamsızlık", "en": "Max absences" },
-  "RegistrationOpens": { "tr": "Kayıt başlangıcı", "en": "Registration opens" },
-  "RegistrationCloses": { "tr": "Kayıt bitişi", "en": "Registration closes" },
-  "ExcusedCountsAsAbsence": { "tr": "Mazeretli devamsızlık sayılsın", "en": "Excused absences count" },
-  "OfferingCreatedPlanned": { "tr": "Yeni açılış Planned durumunda oluşur; açmak için eğitmen atayıp durumu Open yapın.", "en": "New offerings start as Planned; assign an instructor and set Open." },
-  "OfferingCreated": { "tr": "Ders açılışı oluşturuldu.", "en": "Offering created." },
-  "AssignInstructor": { "tr": "Öğretim görevlisi ata", "en": "Assign instructor" },
-  "Offering": { "tr": "Açılış", "en": "Offering" },
-  "Instructor": { "tr": "Öğretim görevlisi", "en": "Instructor" },
-  "TeachingRole": { "tr": "Görev", "en": "Role" },
-  "Assign": { "tr": "Ata", "en": "Assign" },
-  "Key": { "tr": "Anahtar", "en": "Key" },
-  "Value": { "tr": "Değer", "en": "Value" },
-  "Description": { "tr": "Açıklama", "en": "Description" },
-  "UpdatedAt": { "tr": "Güncellendi", "en": "Updated" },
-  "Save": { "tr": "Kaydet", "en": "Save" },
-  "RepeatPolicyNote": { "tr": "repeat_policy: LATEST = son deneme, BEST = en iyi deneme, ALL = tüm denemeler genel ortalamaya sayılır.", "en": "repeat_policy: LATEST = last attempt, BEST = best attempt, ALL = every attempt counts towards the cumulative GPA." },
-
-  "Term_Fall": { "tr": "Güz", "en": "Fall" },
-  "Term_Spring": { "tr": "Bahar", "en": "Spring" },
-  "Term_Summer": { "tr": "Yaz", "en": "Summer" },
-  "Status_Active": { "tr": "Aktif", "en": "Active" },
-  "Status_Graduated": { "tr": "Mezun", "en": "Graduated" },
-  "Status_Withdrawn": { "tr": "Ayrıldı", "en": "Withdrawn" },
-  "Status_Suspended": { "tr": "Askıda", "en": "Suspended" },
-  "Enr_Registered": { "tr": "Kayıtlı", "en": "Registered" },
-  "Enr_Dropped": { "tr": "Bırakıldı", "en": "Dropped" },
-  "Enr_Withdrawn": { "tr": "Çekildi (W)", "en": "Withdrawn" },
-  "Enr_Completed": { "tr": "Tamamlandı", "en": "Completed" },
-  "Off_Planned": { "tr": "Planlandı", "en": "Planned" },
-  "Off_Open": { "tr": "Açık", "en": "Open" },
-  "Off_Closed": { "tr": "Kapalı", "en": "Closed" },
-  "Off_Finished": { "tr": "Bitti", "en": "Finished" },
-  "Off_Cancelled": { "tr": "İptal", "en": "Cancelled" },
-  "Req_Score": { "tr": "Değerlendirme puanı", "en": "Assessment score" },
-  "Req_FinalGrade": { "tr": "Final puanı", "en": "Final score" },
-  "ReqStatus_Pending": { "tr": "Bekliyor", "en": "Pending" },
-  "ReqStatus_Approved": { "tr": "Onaylandı", "en": "Approved" },
-  "ReqStatus_Rejected": { "tr": "Reddedildi", "en": "Rejected" },
-  "Asm_Quiz": { "tr": "Kısa sınav", "en": "Quiz" },
-  "Asm_Midterm": { "tr": "Ara sınav", "en": "Midterm" },
-  "Asm_Project": { "tr": "Proje", "en": "Project" },
-  "Asm_Lab": { "tr": "Laboratuvar", "en": "Lab" },
-  "Asm_Final": { "tr": "Final", "en": "Final" },
-  "Asm_Other": { "tr": "Diğer", "en": "Other" },
-  "Att_Present": { "tr": "Var", "en": "Present" },
-  "Att_Absent": { "tr": "Yok", "en": "Absent" },
-  "Att_Excused": { "tr": "Mazeretli", "en": "Excused" },
-  "Att_Late": { "tr": "Geç", "en": "Late" },
-  "Acc_Active": { "tr": "Aktif", "en": "Active" },
-  "Acc_Locked": { "tr": "Kilitli", "en": "Locked" },
-  "Acc_Closed": { "tr": "Kapalı", "en": "Closed" },
-  "Teach_Lecturer": { "tr": "Öğretim görevlisi", "en": "Lecturer" },
-  "Teach_Assistant": { "tr": "Asistan", "en": "Assistant" },
-  "Teach_Coordinator": { "tr": "Koordinatör", "en": "Coordinator" }
+ "AbsencesShort": {
+  "tr": "Devamsızlık {0}/{1}",
+  "en": "Absences {0}/{1}"
+ },
+ "AbsencesUsed": {
+  "tr": "Kullanılan devamsızlık",
+  "en": "Absences used"
+ },
+ "AcademicInfo": {
+  "tr": "Akademik bilgiler",
+  "en": "Academic details"
+ },
+ "AcademicProgress": {
+  "tr": "Akademik ilerleme",
+  "en": "Academic progress"
+ },
+ "AcademicStatus": {
+  "tr": "Akademik durum",
+  "en": "Academic status"
+ },
+ "AcademicStructure": {
+  "tr": "Akademik yapı",
+  "en": "Academic structure"
+ },
+ "AcademicTerms": {
+  "tr": "Akademik dönemler",
+  "en": "Academic terms"
+ },
+ "AcademicYear": {
+  "tr": "Akademik yıl",
+  "en": "Academic year"
+ },
+ "Account": {
+  "tr": "Hesap",
+  "en": "Account"
+ },
+ "AccountInfo": {
+  "tr": "Hesap bilgileri",
+  "en": "Account details"
+ },
+ "AccountLockedTemp": {
+  "tr": "Çok sayıda hatalı giriş nedeniyle hesap {0} saatine kadar kilitlendi.",
+  "en": "Too many failed sign-ins; the account is locked until {0}."
+ },
+ "AccountNotActive": {
+  "tr": "Bu hesap aktif değil. Kayıt ofisi veya yönetici ile iletişime geçin.",
+  "en": "This account is not active. Contact the Registrar or an administrator."
+ },
+ "AccountStatus": {
+  "tr": "Hesap durumu",
+  "en": "Account status"
+ },
+ "Actions": {
+  "tr": "İşlemler",
+  "en": "Actions"
+ },
+ "Activate": {
+  "tr": "Etkinleştir",
+  "en": "Activate"
+ },
+ "Active": {
+  "tr": "Aktif",
+  "en": "Active"
+ },
+ "ActiveEnrollments": {
+  "tr": "Kayıtlar",
+  "en": "Enrollments"
+ },
+ "ActiveStudents": {
+  "tr": "Aktif öğrenci",
+  "en": "Active students"
+ },
+ "ActiveUsersN": {
+  "tr": "{0} aktif kullanıcı",
+  "en": "{0} active users"
+ },
+ "Actor": {
+  "tr": "Kullanıcı",
+  "en": "Actor"
+ },
+ "Add": {
+  "tr": "Ekle",
+  "en": "Add"
+ },
+ "AddSlot": {
+  "tr": "Ders saati ekle",
+  "en": "Add time slot"
+ },
+ "AddToCurriculum": {
+  "tr": "Müfredata ekle",
+  "en": "Add to curriculum"
+ },
+ "AdminHome": {
+  "tr": "Üniversite genel bakış",
+  "en": "University overview"
+ },
+ "AdminSub": {
+  "tr": "Kurumsal göstergeler veritabanındaki gerçek kayıtlardan hesaplanır.",
+  "en": "Institution-wide indicators computed from the live database."
+ },
+ "Admission": {
+  "tr": "Giriş dönemi",
+  "en": "Admission"
+ },
+ "AdmissionTerm": {
+  "tr": "Giriş dönemi",
+  "en": "Admission term"
+ },
+ "All": {
+  "tr": "Tümü",
+  "en": "All"
+ },
+ "AllAs": {
+  "tr": "Tümünü “{0}” yap",
+  "en": "Mark all “{0}”"
+ },
+ "AllOfferings": {
+  "tr": "Tüm şubeler",
+  "en": "All offerings"
+ },
+ "AlreadyPassed": {
+  "tr": "Daha önce geçildi",
+  "en": "Already passed"
+ },
+ "AlreadyPending": {
+  "tr": "Bekleyen bir talebiniz var.",
+  "en": "You already have a pending request."
+ },
+ "Analytics": {
+  "tr": "Analiz",
+  "en": "Analytics"
+ },
+ "AppLayer": {
+  "tr": "Uygulama katmanı",
+  "en": "Application layer"
+ },
+ "Apply": {
+  "tr": "Uygula",
+  "en": "Apply"
+ },
+ "Approve": {
+  "tr": "Onayla",
+  "en": "Approve"
+ },
+ "ApproveSelected": {
+  "tr": "Seçilenleri onayla",
+  "en": "Approve selected"
+ },
+ "AreYouSure": {
+  "tr": "Emin misiniz?",
+  "en": "Are you sure?"
+ },
+ "As_Active": {
+  "tr": "Aktif",
+  "en": "Active"
+ },
+ "As_Closed": {
+  "tr": "Kapalı",
+  "en": "Closed"
+ },
+ "As_Locked": {
+  "tr": "Kilitli",
+  "en": "Locked"
+ },
+ "Assessment": {
+  "tr": "Değerlendirme",
+  "en": "Assessment"
+ },
+ "AssessmentAverages": {
+  "tr": "Değerlendirme ortalamaları (%)",
+  "en": "Assessment averages (%)"
+ },
+ "AssessmentCreated": {
+  "tr": "Değerlendirme oluşturuldu.",
+  "en": "Assessment created."
+ },
+ "AssessmentResults": {
+  "tr": "Değerlendirme sonuçları",
+  "en": "Assessment results"
+ },
+ "Assessments": {
+  "tr": "Değerlendirmeler",
+  "en": "Assessments"
+ },
+ "Assign": {
+  "tr": "Ata",
+  "en": "Assign"
+ },
+ "AssignInstructor": {
+  "tr": "Öğretim üyesi ata",
+  "en": "Assign instructor"
+ },
+ "AtRisk": {
+  "tr": "Risk altında",
+  "en": "At risk"
+ },
+ "AtRiskHint": {
+  "tr": "Ortalama < 60 veya devamsızlık sınırı aşıldı",
+  "en": "Standing < 60 or absence limit exceeded"
+ },
+ "AtRiskStudents": {
+  "tr": "Risk altındaki öğrenciler",
+  "en": "Students at risk"
+ },
+ "At_Final": {
+  "tr": "Final",
+  "en": "Final"
+ },
+ "At_Lab": {
+  "tr": "Laboratuvar",
+  "en": "Lab"
+ },
+ "At_Midterm": {
+  "tr": "Ara sınav",
+  "en": "Midterm"
+ },
+ "At_Other": {
+  "tr": "Diğer",
+  "en": "Other"
+ },
+ "At_Project": {
+  "tr": "Proje",
+  "en": "Project"
+ },
+ "At_Quiz": {
+  "tr": "Kısa sınav",
+  "en": "Quiz"
+ },
+ "Att_Absent": {
+  "tr": "Yok",
+  "en": "Absent"
+ },
+ "Att_Excused": {
+  "tr": "Mazeretli",
+  "en": "Excused"
+ },
+ "Att_Late": {
+  "tr": "Geç",
+  "en": "Late"
+ },
+ "Att_Present": {
+  "tr": "Var",
+  "en": "Present"
+ },
+ "Attempt": {
+  "tr": "Deneme",
+  "en": "Attempt"
+ },
+ "Attendance": {
+  "tr": "Devam durumu",
+  "en": "Attendance"
+ },
+ "AttendanceAlerts": {
+  "tr": "Devamsızlık uyarıları",
+  "en": "Attendance alerts"
+ },
+ "AttendanceAllGood": {
+  "tr": "Tüm derslerde devamsızlık sınırının altındasınız.",
+  "en": "You are within the absence limit in every course."
+ },
+ "AttendanceNearLimit": {
+  "tr": "Sınıra yakın",
+  "en": "Near the limit"
+ },
+ "AttendanceSaved": {
+  "tr": "{0} öğrencinin yoklaması kaydedildi.",
+  "en": "Attendance saved for {0} students."
+ },
+ "AttendanceSub": {
+  "tr": "Her ders için işlenen oturumlar ve kalan devamsızlık hakkınız.",
+  "en": "Recorded sessions and remaining absences per course."
+ },
+ "AttendanceViolations": {
+  "tr": "Devamsızlık sınırı aşımı",
+  "en": "Absence limit violations"
+ },
+ "AuditLog": {
+  "tr": "Denetim kaydı",
+  "en": "Audit log"
+ },
+ "AuditSecurity": {
+  "tr": "Denetim ve güvenlik",
+  "en": "Audit & security"
+ },
+ "AuthFactAudit": {
+  "tr": "Her not değişikliği sürümlenir ve denetim kaydına yazılır",
+  "en": "Every grade change is versioned and audited"
+ },
+ "AuthFactLang": {
+  "tr": "Türkçe ve İngilizce arayüz",
+  "en": "Turkish and English interface"
+ },
+ "AuthFactRoles": {
+  "tr": "Dört rol, veritabanı düzeyinde yetkilendirme",
+  "en": "Four roles, authorization enforced in the database"
+ },
+ "AuthHeadline": {
+  "tr": "Akademik kayıtlar, <em>özenle</em> tutulur.",
+  "en": "Academic records, kept <em>with care</em>."
+ },
+ "AuthSub": {
+  "tr": "Transkript, not, kayıt ve mezuniyet süreçleri tek bir güvenli sistemde.",
+  "en": "Transcripts, grades, registration and graduation in one secure system."
+ },
+ "Automatic": {
+  "tr": "Otomatik (tarihe göre)",
+  "en": "Automatic (by date)"
+ },
+ "Average": {
+  "tr": "Ortalama",
+  "en": "Average"
+ },
+ "AveragePct": {
+  "tr": "Ortalama %",
+  "en": "Average %"
+ },
+ "AvgCgpa": {
+  "tr": "Ortalama GNO",
+  "en": "Average CGPA"
+ },
+ "AvgGpa": {
+  "tr": "Ortalama DNO",
+  "en": "Average GPA"
+ },
+ "BackHome": {
+  "tr": "Ana sayfaya dön",
+  "en": "Back to home"
+ },
+ "BrandTagline": {
+  "tr": "Öğrenci bilgi sistemi",
+  "en": "Student information system"
+ },
+ "Cancel": {
+  "tr": "Vazgeç",
+  "en": "Cancel"
+ },
+ "CannotLockSelf": {
+  "tr": "Kendi hesabınızı kilitleyemez veya kapatamazsınız.",
+  "en": "You cannot lock or close your own account."
+ },
+ "Capacity": {
+  "tr": "Kontenjan",
+  "en": "Capacity"
+ },
+ "Cat_Elective": {
+  "tr": "Seçmeli",
+  "en": "Elective"
+ },
+ "Cat_Required": {
+  "tr": "Zorunlu",
+  "en": "Required"
+ },
+ "Category": {
+  "tr": "Kategori",
+  "en": "Category"
+ },
+ "Cgpa": {
+  "tr": "GNO",
+  "en": "CGPA"
+ },
+ "Change": {
+  "tr": "Değişiklik",
+  "en": "Change"
+ },
+ "ChangePassword": {
+  "tr": "Parola değiştir",
+  "en": "Change password"
+ },
+ "Checks": {
+  "tr": "Kontroller",
+  "en": "Checks"
+ },
+ "ClassAverage": {
+  "tr": "Sınıf ortalaması",
+  "en": "Class average"
+ },
+ "ClassStanding": {
+  "tr": "Sınıf ortalaması",
+  "en": "Class standing"
+ },
+ "ClassStandingHint": {
+  "tr": "Şu ana kadar notlanan değerlendirmelere göre ağırlıklı %",
+  "en": "Weighted % over assessments graded so far"
+ },
+ "Close": {
+  "tr": "Kapat",
+  "en": "Close"
+ },
+ "Code": {
+  "tr": "Kod",
+  "en": "Code"
+ },
+ "CompletedCredits": {
+  "tr": "Tamamlanan AKTS",
+  "en": "Completed ECTS"
+ },
+ "Confirm": {
+  "tr": "Onayla",
+  "en": "Confirm"
+ },
+ "ConfirmAccountStatus": {
+  "tr": "Hesap durumu değiştirilsin mi? Kilitlenen veya kapatılan kullanıcı oturumdan atılır.",
+  "en": "Change the account status? A locked or closed user is signed out."
+ },
+ "ConfirmDecision": {
+  "tr": "Bu karar kesindir ve geri alınamaz. Devam edilsin mi?",
+  "en": "This decision is final and cannot be undone. Continue?"
+ },
+ "ConfirmDrop": {
+  "tr": "{0} dersi bırakılsın mı?",
+  "en": "Drop {0}?"
+ },
+ "ConfirmFinalize": {
+  "tr": "Harf notları verilsin mi? Kesinleşen notlar yalnızca düzeltme talebiyle değiştirilebilir.",
+  "en": "Issue letter grades? Final grades can then only change through a correction request."
+ },
+ "ConfirmGraduate": {
+  "tr": "{0} mezun edilsin mi? Bu işlem geri alınamaz.",
+  "en": "Graduate {0}? This cannot be undone."
+ },
+ "ConfirmIssue": {
+  "tr": "Karar kaydedilsin mi? Resmi transkript doğrulama koduyla düzenlenir.",
+  "en": "Save the decision? An official transcript is issued with a verification code."
+ },
+ "ConfirmOfferingStatus": {
+  "tr": "{0} şubesinin durumu değiştirilsin mi?",
+  "en": "Change the status of {0}?"
+ },
+ "ConfirmPassword": {
+  "tr": "Yeni parola (tekrar)",
+  "en": "Confirm new password"
+ },
+ "ConfirmPolicyChange": {
+  "tr": "Değişikliği onayla",
+  "en": "Confirm the change"
+ },
+ "ConfirmRemoveCourse": {
+  "tr": "{0} müfredattan çıkarılsın mı?",
+  "en": "Remove {0} from the curriculum?"
+ },
+ "ConfirmResetPassword": {
+  "tr": "Parola sıfırlansın mı? Kullanıcının açık oturumları kapanır.",
+  "en": "Reset the password? The user's open sessions end."
+ },
+ "ConfirmSetting": {
+  "tr": "“{0}” ayarı değiştirilsin mi? Tüm kullanıcıları etkiler.",
+  "en": "Change “{0}”? This affects all users."
+ },
+ "ConfirmStatus": {
+  "tr": "Öğrencinin akademik durumu değiştirilsin mi?",
+  "en": "Change the student's academic status?"
+ },
+ "ConfirmTermSetting": {
+  "tr": "Dönem ayarı değiştirilsin mi? Panolar ve ders seçimi bu ayarı kullanır.",
+  "en": "Change the term setting? Dashboards and course selection use it."
+ },
+ "ConfirmWithdraw": {
+  "tr": "{0} kaydı “çekildi” olarak işaretlensin mi?",
+  "en": "Withdraw the enrollment in {0}?"
+ },
+ "CorrectionApprovalNote": {
+  "tr": "Talep kayıt ofisi onayından sonra uygulanır; talep eden kişi kendi talebini onaylayamaz.",
+  "en": "The request applies after Registrar approval; requesters cannot approve their own requests."
+ },
+ "CorrectionInfo": {
+  "tr": "Kaydedilmiş bir not doğrudan değiştirilemez. Her değişiklik gerekçesiyle talep edilir, onaylanır ve eski sürüm saklanır.",
+  "en": "Recorded grades cannot be edited directly. Every change is requested with a reason, approved, and the old version is kept."
+ },
+ "CorrectionRequests": {
+  "tr": "Not düzeltme talepleri",
+  "en": "Grade correction requests"
+ },
+ "CorrectionSubmitted": {
+  "tr": "Düzeltme talebi gönderildi.",
+  "en": "Correction request submitted."
+ },
+ "CorrectionsN": {
+  "tr": "{0} düzeltme",
+  "en": "{0} corrections"
+ },
+ "CorrectionsSub": {
+  "tr": "Öğretim üyelerinin not düzeltme talepleri; onaylanan değişiklik yeni bir sürüm olarak kaydedilir.",
+  "en": "Instructors' grade correction requests; an approved change is stored as a new version."
+ },
+ "Count": {
+  "tr": "Adet",
+  "en": "Count"
+ },
+ "CountedCredits": {
+  "tr": "Hesaba katılan AKTS",
+  "en": "Counted ECTS"
+ },
+ "Course": {
+  "tr": "Ders",
+  "en": "Course"
+ },
+ "CourseCatalog": {
+  "tr": "Ders kataloğu",
+  "en": "Course catalog"
+ },
+ "CourseDifficulty": {
+  "tr": "Ders zorluğu",
+  "en": "Course difficulty"
+ },
+ "CourseDifficultyHint": {
+  "tr": "Sınıf ortalamasına göre",
+  "en": "By class average"
+ },
+ "CourseDropped": {
+  "tr": "Ders bırakıldı.",
+  "en": "Course dropped."
+ },
+ "CourseList": {
+  "tr": "Ders listesi",
+  "en": "Course list"
+ },
+ "CourseSelection": {
+  "tr": "Ders seçimi",
+  "en": "Course selection"
+ },
+ "Courses": {
+  "tr": "Dersler",
+  "en": "Courses"
+ },
+ "CoursesN": {
+  "tr": "{0} aktif ders",
+  "en": "{0} active courses"
+ },
+ "Create": {
+  "tr": "Oluştur",
+  "en": "Create"
+ },
+ "CreateAssessmentFirst": {
+  "tr": "Not girmek için önce değerlendirme tanımlayın.",
+  "en": "Define an assessment before entering scores."
+ },
+ "CreditLimit": {
+  "tr": "Dönem AKTS sınırı",
+  "en": "Semester ECTS limit"
+ },
+ "CreditRule": {
+  "tr": "En az {0} AKTS",
+  "en": "At least {0} ECTS"
+ },
+ "Credits": {
+  "tr": "AKTS",
+  "en": "ECTS"
+ },
+ "Ct_FinalGrade": {
+  "tr": "Ders sonu notu",
+  "en": "Final grade"
+ },
+ "Ct_Score": {
+  "tr": "Değerlendirme puanı",
+  "en": "Assessment score"
+ },
+ "Current": {
+  "tr": "Mevcut",
+  "en": "Current"
+ },
+ "CurrentCgpa": {
+  "tr": "Mevcut GNO",
+  "en": "Current CGPA"
+ },
+ "CurrentCourses": {
+  "tr": "Bu dönemki dersler",
+  "en": "This semester's courses"
+ },
+ "CurrentGrade": {
+  "tr": "Mevcut not",
+  "en": "Current grade"
+ },
+ "CurrentOfferings": {
+  "tr": "Bu dönemki şubeler",
+  "en": "Current offerings"
+ },
+ "CurrentPassword": {
+  "tr": "Mevcut parola",
+  "en": "Current password"
+ },
+ "CurrentPasswordWrong": {
+  "tr": "Mevcut parola hatalı.",
+  "en": "The current password is wrong."
+ },
+ "CurrentTerm": {
+  "tr": "Geçerli dönem",
+  "en": "Current term"
+ },
+ "Curriculum": {
+  "tr": "Müfredat",
+  "en": "Curriculum"
+ },
+ "CurriculumDone": {
+  "tr": "{1} dersin {0} tanesi tamamlandı",
+  "en": "{0} of {1} courses completed"
+ },
+ "CurriculumNote": {
+  "tr": "Ders zaten müfredattaysa dönemi ve kategorisi güncellenir.",
+  "en": "If the course is already in the curriculum, its semester and category are updated."
+ },
+ "Dashboard": {
+  "tr": "Genel bakış",
+  "en": "Dashboard"
+ },
+ "Date": {
+  "tr": "Tarih",
+  "en": "Date"
+ },
+ "DateOfBirth": {
+  "tr": "Doğum tarihi",
+  "en": "Date of birth"
+ },
+ "Dates": {
+  "tr": "Tarihler",
+  "en": "Dates"
+ },
+ "Day": {
+  "tr": "Gün",
+  "en": "Day"
+ },
+ "DbErrConstraint": {
+  "tr": "Bu işlem veri bütünlüğü kuralına aykırı.",
+  "en": "This violates a data integrity rule."
+ },
+ "DbErrDuplicate": {
+  "tr": "Bu değer zaten kayıtlı.",
+  "en": "This value already exists."
+ },
+ "DbErrInvalidValue": {
+  "tr": "Geçersiz değer.",
+  "en": "Invalid value."
+ },
+ "DbErrRequired": {
+  "tr": "Zorunlu bir alan boş.",
+  "en": "A required field is empty."
+ },
+ "DbErrTooLong": {
+  "tr": "Girilen metin çok uzun.",
+  "en": "The text is too long."
+ },
+ "DbLayer": {
+  "tr": "Veritabanı katmanı",
+  "en": "Database layer"
+ },
+ "Deactivate": {
+  "tr": "Pasifleştir",
+  "en": "Deactivate"
+ },
+ "DecidedBy": {
+  "tr": "Karar veren",
+  "en": "Decided by"
+ },
+ "Decision": {
+  "tr": "Karar",
+  "en": "Decision"
+ },
+ "DecisionNote": {
+  "tr": "Karar notu",
+  "en": "Decision note"
+ },
+ "DecisionNoteHint": {
+  "tr": "Ret için zorunlu, onay için isteğe bağlı",
+  "en": "Required for rejection, optional for approval"
+ },
+ "DecisionsSaved": {
+  "tr": "{0} karar kaydedildi.",
+  "en": "{0} decision(s) saved."
+ },
+ "DegreeLevel": {
+  "tr": "Derece",
+  "en": "Degree level"
+ },
+ "DemoAccounts": {
+  "tr": "Demo hesapları",
+  "en": "Demo accounts"
+ },
+ "DemoAccountsHint": {
+  "tr": "Parola kurulumda belirlediğiniz demo parolasıdır.",
+  "en": "The password is the demo password chosen during setup."
+ },
+ "DeniedText": {
+  "tr": "Bu sayfa rolünüz için yetkili değil.",
+  "en": "Your role is not authorized for this page."
+ },
+ "DeniedTitle": {
+  "tr": "Erişim engellendi",
+  "en": "Access denied"
+ },
+ "Department": {
+  "tr": "Bölüm",
+  "en": "Department"
+ },
+ "Details": {
+  "tr": "Ayrıntılar",
+  "en": "Details"
+ },
+ "Diff_Easy": {
+  "tr": "Kolay",
+  "en": "Easy"
+ },
+ "Diff_Hard": {
+  "tr": "Zor",
+  "en": "Hard"
+ },
+ "Diff_Medium": {
+  "tr": "Orta",
+  "en": "Medium"
+ },
+ "Diff_Unrated": {
+  "tr": "Derecelendirilmemiş",
+  "en": "Unrated"
+ },
+ "Documents": {
+  "tr": "Belgelerim",
+  "en": "My documents"
+ },
+ "DocumentsSub": {
+  "tr": "Gayriresmi transkripti hemen indirin veya kayıt ofisinden doğrulama kodlu resmi transkript isteyin.",
+  "en": "Download your unofficial transcript now or request an official one with a verification code."
+ },
+ "DowShort_1": {
+  "tr": "Pzt",
+  "en": "Mon"
+ },
+ "DowShort_2": {
+  "tr": "Sal",
+  "en": "Tue"
+ },
+ "DowShort_3": {
+  "tr": "Çar",
+  "en": "Wed"
+ },
+ "DowShort_4": {
+  "tr": "Per",
+  "en": "Thu"
+ },
+ "DowShort_5": {
+  "tr": "Cum",
+  "en": "Fri"
+ },
+ "DowShort_6": {
+  "tr": "Cmt",
+  "en": "Sat"
+ },
+ "DowShort_7": {
+  "tr": "Paz",
+  "en": "Sun"
+ },
+ "Dow_1": {
+  "tr": "Pazartesi",
+  "en": "Monday"
+ },
+ "Dow_2": {
+  "tr": "Salı",
+  "en": "Tuesday"
+ },
+ "Dow_3": {
+  "tr": "Çarşamba",
+  "en": "Wednesday"
+ },
+ "Dow_4": {
+  "tr": "Perşembe",
+  "en": "Thursday"
+ },
+ "Dow_5": {
+  "tr": "Cuma",
+  "en": "Friday"
+ },
+ "Dow_6": {
+  "tr": "Cumartesi",
+  "en": "Saturday"
+ },
+ "Dow_7": {
+  "tr": "Pazar",
+  "en": "Sunday"
+ },
+ "DownloadPdf": {
+  "tr": "PDF indir",
+  "en": "Download PDF"
+ },
+ "Drop": {
+  "tr": "Bırak",
+  "en": "Drop"
+ },
+ "ECTS": {
+  "tr": "AKTS",
+  "en": "ECTS"
+ },
+ "Eligible": {
+  "tr": "Uygun",
+  "en": "Eligible"
+ },
+ "EligibleToGraduate": {
+  "tr": "Mezuniyete uygun",
+  "en": "Eligible to graduate"
+ },
+ "En_Completed": {
+  "tr": "Tamamlandı",
+  "en": "Completed"
+ },
+ "En_Dropped": {
+  "tr": "Bırakıldı",
+  "en": "Dropped"
+ },
+ "En_Registered": {
+  "tr": "Kayıtlı",
+  "en": "Registered"
+ },
+ "En_Withdrawn": {
+  "tr": "Çekildi",
+  "en": "Withdrawn"
+ },
+ "End": {
+  "tr": "Bitiş",
+  "en": "End"
+ },
+ "EnrollmentTrend": {
+  "tr": "Dönemlere göre kayıt",
+  "en": "Enrollments by term"
+ },
+ "EnrollmentWithdrawn": {
+  "tr": "Kayıt “çekildi” olarak işaretlendi.",
+  "en": "Enrollment withdrawn."
+ },
+ "Enrollments": {
+  "tr": "Kayıtlar",
+  "en": "Enrollments"
+ },
+ "EnrollmentsN": {
+  "tr": "{0} kayıt",
+  "en": "{0} enrollments"
+ },
+ "EnterScores": {
+  "tr": "Puan girişi",
+  "en": "Enter scores"
+ },
+ "Err50004": {
+  "tr": "Bu işlem için yetkiniz yok.",
+  "en": "You are not permitted to do this."
+ },
+ "Err50007": {
+  "tr": "Yönetici kendi yönetici rolünü kaldıramaz.",
+  "en": "An administrator cannot revoke their own Administrator role."
+ },
+ "Err50008": {
+  "tr": "Kullanıcıda bu rol yok.",
+  "en": "The user does not have this role."
+ },
+ "Err50021": {
+  "tr": "Ders aktif değil.",
+  "en": "The course is not active."
+ },
+ "Err50022": {
+  "tr": "Dönem aktif değil.",
+  "en": "The term is not active."
+ },
+ "Err50032": {
+  "tr": "Şube açılmadan önce en az bir öğretim üyesi atanmalı.",
+  "en": "Assign at least one instructor before opening."
+ },
+ "Err50044": {
+  "tr": "Öğrenci aktif değil.",
+  "en": "The student is not active."
+ },
+ "Err50047": {
+  "tr": "Şube kayda açık değil.",
+  "en": "The offering is not open."
+ },
+ "Err50048": {
+  "tr": "Kayıt süresi dışında.",
+  "en": "Outside the registration window."
+ },
+ "Err50049": {
+  "tr": "Bu dönemde aynı dersin başka şubesine zaten kayıtlısınız.",
+  "en": "Already enrolled in another section of this course this term."
+ },
+ "Err50050": {
+  "tr": "Bu şubeye zaten kayıtlı.",
+  "en": "Already enrolled in this offering."
+ },
+ "Err50051": {
+  "tr": "Kontenjan dolu.",
+  "en": "The offering is full."
+ },
+ "Err50052": {
+  "tr": "Ön koşul dersler sağlanmamış.",
+  "en": "Prerequisites are not satisfied."
+ },
+ "Err50053": {
+  "tr": "Kayıt kayıt ofisi onayı gerektiriyor; ders seçimi ekranından talep gönderin.",
+  "en": "Registration needs Registrar approval; submit a request from course selection."
+ },
+ "Err50062": {
+  "tr": "Yalnızca kayıtlı ders bırakılabilir.",
+  "en": "Only a registered course can be dropped."
+ },
+ "Err50063": {
+  "tr": "Ders bırakma süresi doldu; kayıt ofisinden çekilme isteyin.",
+  "en": "The drop window has closed; ask the Registrar for a withdrawal."
+ },
+ "Err50064": {
+  "tr": "Bu derste not girilmiş; bırakılamaz, çekilme gerekir.",
+  "en": "This course already has results; it must be withdrawn."
+ },
+ "Err50071": {
+  "tr": "Yalnızca kayıtlı ders için çekilme işlenebilir.",
+  "en": "Only a registered enrollment can be withdrawn."
+ },
+ "Err50081": {
+  "tr": "Mezuniyet yalnızca mezuniyet değerlendirmesinden yapılır.",
+  "en": "Use the graduation evaluation to graduate a student."
+ },
+ "Err50082": {
+  "tr": "Öğrenci bulunamadı veya zaten mezun.",
+  "en": "Student not found or already graduated."
+ },
+ "Err50092": {
+  "tr": "Yalnızca aktif öğrenci mezun edilebilir.",
+  "en": "Only an active student can graduate."
+ },
+ "Err50094": {
+  "tr": "Mezuniyet dönemi giriş döneminden önce olamaz.",
+  "en": "The graduation term cannot precede admission."
+ },
+ "Err50095": {
+  "tr": "Mezuniyet dönemi, öğrencinin son tamamlanan derslerinin döneminden önce olamaz.",
+  "en": "The graduation term cannot precede the term of the student's last completed courses."
+ },
+ "Err50102": {
+  "tr": "Değer tam sayı olmalı.",
+  "en": "The value must be an integer."
+ },
+ "Err50103": {
+  "tr": "Tekrar politikası LATEST, BEST veya ALL olmalı.",
+  "en": "Repeat policy must be LATEST, BEST or ALL."
+ },
+ "Err50105": {
+  "tr": "Değer izin verilen aralığın dışında.",
+  "en": "The value is outside the allowed range."
+ },
+ "Err50106": {
+  "tr": "Dönem bulunamadı (otomatik için 0).",
+  "en": "Term not found (0 = automatic)."
+ },
+ "Err50107": {
+  "tr": "Tekrar politikası değişikliği yönetici onayı gerektirir; etkilenecek öğrenci sayısını görüp onaylayın.",
+  "en": "A repeat-policy change needs Administrator confirmation of the number of affected students."
+ },
+ "Err50111": {
+  "tr": "Toplam değerlendirme ağırlığı %100'ü aşamaz.",
+  "en": "Total assessment weight cannot exceed 100%."
+ },
+ "Err50122": {
+  "tr": "Puan yalnızca kayıtlı öğrenciye girilebilir.",
+  "en": "Scores can only be entered for registered students."
+ },
+ "Err50124": {
+  "tr": "Puan zaten var; düzeltme talebi gönderin.",
+  "en": "A score already exists; submit a correction request."
+ },
+ "Err50131": {
+  "tr": "Değerlendirme ağırlıkları toplamı %100 olmalı.",
+  "en": "Assessment weights must total 100%."
+ },
+ "Err50132": {
+  "tr": "Eksik puan var; not verilemez.",
+  "en": "A score is missing; grading is blocked."
+ },
+ "Err50137": {
+  "tr": "Not şemasında devamsızlık yaptırımı için başarısız not aralığı yok.",
+  "en": "The grading scheme has no failing band for the attendance sanction."
+ },
+ "Err50143": {
+  "tr": "Şube planlandı veya iptal durumunda.",
+  "en": "The offering is planned or cancelled."
+ },
+ "Err50152": {
+  "tr": "Düzeltme gerekçesi zorunlu.",
+  "en": "A correction reason is required."
+ },
+ "Err50153": {
+  "tr": "Düzeltilecek puan yok.",
+  "en": "There is no score to correct."
+ },
+ "Err50154": {
+  "tr": "Önerilen puan 0 ile tam puan arasında olmalı.",
+  "en": "The proposed score must be between 0 and the maximum."
+ },
+ "Err50155": {
+  "tr": "Önerilen puan mevcut puanla aynı.",
+  "en": "The proposed score equals the current score."
+ },
+ "Err50156": {
+  "tr": "Bu puan için bekleyen bir talep zaten var.",
+  "en": "A pending request already exists for this score."
+ },
+ "Err50157": {
+  "tr": "Düzeltilecek ders sonu notu yok.",
+  "en": "There is no final grade to correct."
+ },
+ "Err50163": {
+  "tr": "Talep zaten sonuçlandırılmış.",
+  "en": "The request was already decided."
+ },
+ "Err50164": {
+  "tr": "Talep eden kendi talebine karar veremez.",
+  "en": "The requester cannot decide their own request."
+ },
+ "Err50165": {
+  "tr": "Puan talepten sonra değişmiş; yeni talep gönderin.",
+  "en": "The score changed since the request; submit a new one."
+ },
+ "Err50171": {
+  "tr": "Oturum tarihi dönem dışında.",
+  "en": "The session date is outside the term."
+ },
+ "Err50183": {
+  "tr": "Geçersiz yoklama durumu.",
+  "en": "Invalid attendance status."
+ },
+ "Err50184": {
+  "tr": "Gelecek tarihli oturuma yoklama girilemez.",
+  "en": "Attendance cannot be recorded for a future session."
+ },
+ "Err50230": {
+  "tr": "Hedef GNO aracı yalnızca öğrencinin kendisine aittir.",
+  "en": "The target-GPA tool is personal to the student."
+ },
+ "Err50231": {
+  "tr": "Hedef GNO 0.00 ile 4.00 arasında olmalı.",
+  "en": "Target CGPA must be between 0.00 and 4.00."
+ },
+ "Err50232": {
+  "tr": "AKTS negatif olamaz.",
+  "en": "Credits cannot be negative."
+ },
+ "Err50233": {
+  "tr": "Tekrar edilecek ders, akademik geçmişinizde notlandırılmış bir ders olmalıdır.",
+  "en": "A repeated course must be a graded course from your academic history."
+ },
+ "Err50300": {
+  "tr": "Ön koşul döngüsü oluşturulamaz.",
+  "en": "A prerequisite cycle is not allowed."
+ },
+ "Err50302": {
+  "tr": "Mezun öğrencinin durumu geri alınamaz.",
+  "en": "A graduated student cannot be reverted."
+ },
+ "Err50303": {
+  "tr": "Dönem tarihleri akademik yıl içinde olmalı.",
+  "en": "Term dates must lie within the academic year."
+ },
+ "Err50307": {
+  "tr": "İlk kayıttan sonra şube bilgileri değiştirilemez.",
+  "en": "Offering details are frozen after the first enrollment."
+ },
+ "Err50311": {
+  "tr": "İlk nottan sonra değerlendirme tanımları değiştirilemez.",
+  "en": "Assessment definitions are frozen after the first grade."
+ },
+ "Err50313": {
+  "tr": "Puan 0 ile değerlendirmenin tam puanı arasında olmalı.",
+  "en": "The score must be between 0 and the assessment maximum."
+ },
+ "Err50319": {
+  "tr": "İlk yoklamadan sonra devamsızlık politikası değiştirilemez.",
+  "en": "The attendance policy is frozen after the first record."
+ },
+ "Err50402": {
+  "tr": "Mezuniyet kayıtları kalıcıdır, değiştirilemez.",
+  "en": "Graduation records are permanent and cannot be changed."
+ },
+ "Err50410": {
+  "tr": "Mezuniyet koşulu sağlanmadı: AKTS yetersiz.",
+  "en": "Graduation requirement not met: not enough ECTS."
+ },
+ "Err50411": {
+  "tr": "Mezuniyet koşulu sağlanmadı: GNO asgari değerin altında.",
+  "en": "Graduation requirement not met: CGPA below minimum."
+ },
+ "Err50412": {
+  "tr": "Mezuniyet koşulu sağlanmadı: devam eden dersler var.",
+  "en": "Graduation requirement not met: courses in progress."
+ },
+ "Err50414": {
+  "tr": "Mezuniyet koşulu sağlanmadı: eksik zorunlu dersler var.",
+  "en": "Graduation requirement not met: required courses missing."
+ },
+ "Err50420": {
+  "tr": "Yalnızca aktif öğrenci ders talep edebilir.",
+  "en": "Only an active student can request registration."
+ },
+ "Err50421": {
+  "tr": "Bu ders için bekleyen bir talebiniz zaten var.",
+  "en": "You already have a pending request for this course."
+ },
+ "Err50422": {
+  "tr": "Bu ders başka bir dönemde zaten devam ediyor.",
+  "en": "This course is already in progress in another term."
+ },
+ "Err50423": {
+  "tr": "Ders saatleri programınızdaki şu derslerle çakışıyor: {0}",
+  "en": "The course times clash with: {0}"
+ },
+ "Err50424": {
+  "tr": "Dönemlik AKTS sınırı aşılıyor.",
+  "en": "The semester ECTS limit would be exceeded."
+ },
+ "Err50425": {
+  "tr": "Bekleyen talep bulunamadı.",
+  "en": "Pending request not found."
+ },
+ "Err50428": {
+  "tr": "Ret için öğrenciye açıklama yazılmalı.",
+  "en": "A rejection needs a note for the student."
+ },
+ "Err50430": {
+  "tr": "Talep zaten sonuçlandırılmış.",
+  "en": "The request was already decided."
+ },
+ "Err50431": {
+  "tr": "Öğrencinin başka bir kayıt işlemi sürüyor; lütfen tekrar deneyin.",
+  "en": "Another registration for this student is in progress; please try again."
+ },
+ "Err50451": {
+  "tr": "Lütfen transkriptin kullanım amacını yazın.",
+  "en": "Please state the purpose of the transcript."
+ },
+ "Err50452": {
+  "tr": "Bekleyen bir transkript talebiniz zaten var.",
+  "en": "A transcript request is already pending."
+ },
+ "Err50455": {
+  "tr": "Bekleyen transkript talebi bulunamadı.",
+  "en": "Pending transcript request not found."
+ },
+ "Err50457": {
+  "tr": "Düzenlenmiş transkript bulunamadı.",
+  "en": "Issued transcript not found."
+ },
+ "Err50458": {
+  "tr": "Bu transkript içerik dondurma özelliğinden önce düzenlendiği için yeniden basılamaz; lütfen yeni bir resmî transkript talep edin.",
+  "en": "This transcript was issued before content snapshots existed and cannot be reprinted; please request a new official transcript."
+ },
+ "Err50459": {
+  "tr": "Transkript içeriği dondurulamadı.",
+  "en": "The transcript content could not be frozen."
+ },
+ "Err50460": {
+  "tr": "Kullanıcı adı en az 3 karakter olmalı.",
+  "en": "The username needs at least 3 characters."
+ },
+ "Err50461": {
+  "tr": "E-posta adresi geçerli değil.",
+  "en": "The e-mail address is not valid."
+ },
+ "Err50472": {
+  "tr": "Bitiş saati başlangıçtan sonra olmalı.",
+  "en": "End time must be after start time."
+ },
+ "Err50473": {
+  "tr": "Derslik zorunlu.",
+  "en": "A room is required."
+ },
+ "Err50474": {
+  "tr": "Derslik bu saatte dolu ({0}).",
+  "en": "The room is already booked at this time ({0})."
+ },
+ "Err50475": {
+  "tr": "Öğretim üyesinin bu saatte başka dersi var ({0}).",
+  "en": "The instructor teaches another course at this time ({0})."
+ },
+ "Err50477": {
+  "tr": "Bu saat, derse kayıtlı öğrencilerin şu dersleriyle çakışıyor: {0}",
+  "en": "This time clashes with registered students' courses: {0}"
+ },
+ "Err50481": {
+  "tr": "Sınav tarihi dönem (veya sınav haftası) içinde olmalı.",
+  "en": "The exam date must fall within the term (or exam period)."
+ },
+ "Err50483": {
+  "tr": "Kayıtlı öğrencilerin bu saatte başka sınavı var: {0}",
+  "en": "Registered students already have an exam at this time: {0}"
+ },
+ "Err50484": {
+  "tr": "Dersin öğretim üyesinin bu saatte başka sınavı var: {0}",
+  "en": "An instructor of this course already has an exam at this time: {0}"
+ },
+ "ErrorRef": {
+  "tr": "Hata referansı",
+  "en": "Error reference"
+ },
+ "ErrorText": {
+  "tr": "Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.",
+  "en": "An unexpected error occurred. Please try again later."
+ },
+ "ErrorTitle": {
+  "tr": "Bir şeyler ters gitti",
+  "en": "Something went wrong"
+ },
+ "ExamCalendar": {
+  "tr": "Sınav takvimi",
+  "en": "Exam calendar"
+ },
+ "ExamNotifyNote": {
+  "tr": "Kaydedildiğinde dersteki tüm öğrencilere bildirim gider.",
+  "en": "All students in the course are notified when saved."
+ },
+ "ExamScheduled": {
+  "tr": "Sınav planlandı ve öğrencilere bildirildi.",
+  "en": "Exam scheduled and students notified."
+ },
+ "ExamSlot": {
+  "tr": "Sınav zamanı",
+  "en": "Exam slot"
+ },
+ "ExamsSub": {
+  "tr": "Planlanmış sınavlar ve değerlendirme sonuçlarınız.",
+  "en": "Scheduled exams and your assessment results."
+ },
+ "ExpectedGpa": {
+  "tr": "Beklenen ortalama",
+  "en": "Expected GPA"
+ },
+ "ExpectedGrade": {
+  "tr": "Beklenen not",
+  "en": "Expected grade"
+ },
+ "FacultiesDepartments": {
+  "tr": "Fakülteler ve bölümler",
+  "en": "Faculties & departments"
+ },
+ "FacultiesShort": {
+  "tr": "fakülte",
+  "en": "faculties"
+ },
+ "Faculty": {
+  "tr": "Fakülte",
+  "en": "Faculty"
+ },
+ "FailedN": {
+  "tr": "{0} hatalı giriş",
+  "en": "{0} failed sign-ins"
+ },
+ "FailedOnly": {
+  "tr": "Yalnızca başarısız",
+  "en": "Failed only"
+ },
+ "Filter": {
+  "tr": "Filtrele",
+  "en": "Filter"
+ },
+ "Final": {
+  "tr": "Sonuç",
+  "en": "Result"
+ },
+ "FinalGrade": {
+  "tr": "Ders sonu notu",
+  "en": "Final grade"
+ },
+ "FinalizeDone": {
+  "tr": "Harf notları verildi.",
+  "en": "Letter grades issued."
+ },
+ "FinalizeGrades": {
+  "tr": "Notları kesinleştir",
+  "en": "Finalize grades"
+ },
+ "FinalizePartial": {
+  "tr": "{0} öğrencinin notu verilemedi:",
+  "en": "{0} students could not be graded:"
+ },
+ "FirstName": {
+  "tr": "Ad",
+  "en": "First name"
+ },
+ "FooterNote": {
+  "tr": "Tüm notlar sürümlenir ve denetlenir.",
+  "en": "All grades are versioned and audited."
+ },
+ "Full": {
+  "tr": "Kontenjan dolu",
+  "en": "Full"
+ },
+ "FutureCredits": {
+  "tr": "Sonraki dönemlerde alınacak AKTS",
+  "en": "ECTS in later semesters"
+ },
+ "FutureHint": {
+  "tr": "İsteğe bağlı",
+  "en": "Optional"
+ },
+ "FutureSemesters": {
+  "tr": "Sonraki dönemler",
+  "en": "Later semesters"
+ },
+ "FutureSession": {
+  "tr": "Gelecek tarihli oturuma yoklama girilemez.",
+  "en": "Attendance cannot be recorded for a future session."
+ },
+ "Fz_Free": {
+  "tr": "Hedef zaten güvende",
+  "en": "Target already secured"
+ },
+ "Fz_Met": {
+  "tr": "Hedefe zaten ulaşıldı",
+  "en": "Target already met"
+ },
+ "Fz_NoCredits": {
+  "tr": "Hedef tutmuyor; yeni ders yok",
+  "en": "Target not met; no incoming credits"
+ },
+ "Fz_Reachable": {
+  "tr": "Ulaşılabilir",
+  "en": "Reachable"
+ },
+ "Fz_Unreachable": {
+  "tr": "Ulaşılamaz (> 4.00)",
+  "en": "Unreachable (> 4.00)"
+ },
+ "Gpa": {
+  "tr": "DNO",
+  "en": "GPA"
+ },
+ "GpaSimulator": {
+  "tr": "GNO simülatörü",
+  "en": "CGPA simulator"
+ },
+ "GpaTrend": {
+  "tr": "GNO gelişimi",
+  "en": "CGPA trend"
+ },
+ "GpaTrendHint": {
+  "tr": "Dönem ortalaması ve genel ortalama",
+  "en": "Semester GPA and cumulative GPA"
+ },
+ "GpaTrendUni": {
+  "tr": "Dönemlere göre ortalama DNO",
+  "en": "Average GPA by term"
+ },
+ "Grade": {
+  "tr": "Not",
+  "en": "Grade"
+ },
+ "GradeCorrections": {
+  "tr": "Not düzeltmeleri",
+  "en": "Grade corrections"
+ },
+ "GradeDistribution": {
+  "tr": "Not dağılımı",
+  "en": "Grade distribution"
+ },
+ "Gradebook": {
+  "tr": "Not defteri",
+  "en": "Gradebook"
+ },
+ "Graded": {
+  "tr": "Notlanan",
+  "en": "Graded"
+ },
+ "Grades": {
+  "tr": "not",
+  "en": "grades"
+ },
+ "Graduate": {
+  "tr": "Mezun et",
+  "en": "Graduate"
+ },
+ "GraduatesN": {
+  "tr": "{0} mezun",
+  "en": "{0} graduates"
+ },
+ "Graduation": {
+  "tr": "Mezuniyet",
+  "en": "Graduation"
+ },
+ "GraduationAudit": {
+  "tr": "Mezuniyet denetimi",
+  "en": "Graduation audit"
+ },
+ "GraduationCandidates": {
+  "tr": "Mezuniyete uygun",
+  "en": "Graduation candidates"
+ },
+ "GraduationEvalSub": {
+  "tr": "{1} aktif öğrenciden {0} tanesi tüm koşulları sağlıyor.",
+  "en": "{0} of {1} active students meet every requirement."
+ },
+ "GraduationEvaluation": {
+  "tr": "Mezuniyet değerlendirmesi",
+  "en": "Graduation evaluation"
+ },
+ "GraduationNote": {
+  "tr": "Mezuniyet kararı kayıt ofisi tarafından verilir; koşullar veritabanında yeniden denetlenir.",
+  "en": "Graduation is decided by the Registrar; the database checks the rules again."
+ },
+ "GraduationProgress": {
+  "tr": "Mezuniyet durumu",
+  "en": "Graduation progress"
+ },
+ "GraduationRulesNote": {
+  "tr": "Koşullar: program AKTS’si, asgari GNO, tüm zorunlu dersler ve devam eden ders olmaması. Mezuniyet işlemi geri alınamaz.",
+  "en": "Rules: program ECTS, minimum CGPA, all required courses, no courses in progress. Graduation cannot be undone."
+ },
+ "GraduationTerm": {
+  "tr": "Mezuniyet dönemi",
+  "en": "Graduation term"
+ },
+ "Grant": {
+  "tr": "Ver",
+  "en": "Grant"
+ },
+ "Hello": {
+  "tr": "Merhaba",
+  "en": "Hello"
+ },
+ "History": {
+  "tr": "Geçmiş",
+  "en": "History"
+ },
+ "InDays": {
+  "tr": "{0} gün sonra",
+  "en": "in {0} days"
+ },
+ "InProgress": {
+  "tr": "Devam eden",
+  "en": "In progress"
+ },
+ "InProgressN": {
+  "tr": "{0} devam eden ders",
+  "en": "{0} in progress"
+ },
+ "InitialPassword": {
+  "tr": "İlk parola",
+  "en": "Initial password"
+ },
+ "InitialPasswordNote": {
+  "tr": "En az 8 karakter. Kullanıcıya güvenli bir kanalla iletin.",
+  "en": "At least 8 characters. Share it through a secure channel."
+ },
+ "Instructor": {
+  "tr": "Öğretim üyesi",
+  "en": "Instructor"
+ },
+ "InstructorFieldsRequired": {
+  "tr": "Öğretim üyesi için unvan, ad, soyad ve bölüm zorunlu.",
+  "en": "Title, first name, last name and department are required for an instructor."
+ },
+ "InstructorOnly": {
+  "tr": "Yalnızca öğretim üyesi için",
+  "en": "Instructor only"
+ },
+ "InstructorSub": {
+  "tr": "Derslerinizin not, sınav, yoklama ve analizleri.",
+  "en": "Grades, exams, attendance and analytics of your courses."
+ },
+ "Instructors": {
+  "tr": "Öğretim üyeleri",
+  "en": "Instructors"
+ },
+ "InstructorsN": {
+  "tr": "{0} öğretim üyesi",
+  "en": "{0} instructors"
+ },
+ "InvalidInput": {
+  "tr": "Girilen bilgiler geçersiz.",
+  "en": "The input is invalid."
+ },
+ "InvalidNumber": {
+  "tr": "Geçersiz sayı.",
+  "en": "Invalid number."
+ },
+ "Issue": {
+  "tr": "Düzenle",
+  "en": "Issue"
+ },
+ "IssuedAt": {
+  "tr": "Düzenlenme tarihi",
+  "en": "Issued on"
+ },
+ "Item": {
+  "tr": "Kalem",
+  "en": "Item"
+ },
+ "Key": {
+  "tr": "Anahtar",
+  "en": "Key"
+ },
+ "Label": {
+  "tr": "Etiket",
+  "en": "Label"
+ },
+ "Language": {
+  "tr": "Dil",
+  "en": "Language"
+ },
+ "LastLogin": {
+  "tr": "Son giriş",
+  "en": "Last sign-in"
+ },
+ "LastName": {
+  "tr": "Soyad",
+  "en": "Last name"
+ },
+ "LetterDistribution": {
+  "tr": "Harf notu dağılımı",
+  "en": "Letter grade distribution"
+ },
+ "LimitExceeded": {
+  "tr": "Sınır aşıldı",
+  "en": "Limit exceeded"
+ },
+ "Lo_BadPassword": {
+  "tr": "Hatalı parola",
+  "en": "Wrong password"
+ },
+ "Lo_LockedOut": {
+  "tr": "Kilitli hesap",
+  "en": "Locked out"
+ },
+ "Lo_NotActive": {
+  "tr": "Pasif hesap",
+  "en": "Inactive account"
+ },
+ "Lo_Success": {
+  "tr": "Başarılı",
+  "en": "Success"
+ },
+ "Lo_UnknownUser": {
+  "tr": "Bilinmeyen kullanıcı",
+  "en": "Unknown user"
+ },
+ "Login": {
+  "tr": "Giriş yap",
+  "en": "Sign in"
+ },
+ "LoginEvents": {
+  "tr": "Giriş olayları",
+  "en": "Sign-in events"
+ },
+ "LoginFailed": {
+  "tr": "Kullanıcı adı veya parola hatalı.",
+  "en": "Wrong username or password."
+ },
+ "LoginOk": {
+  "tr": "Başarılı",
+  "en": "Successful"
+ },
+ "LoginSubtitle": {
+  "tr": "Kurum hesabınızla oturum açın.",
+  "en": "Sign in with your institutional account."
+ },
+ "LoginTitle": {
+  "tr": "Tekrar hoş geldiniz",
+  "en": "Welcome back"
+ },
+ "Logins14": {
+  "tr": "Son 14 gün girişler",
+  "en": "Sign-ins, last 14 days"
+ },
+ "Logout": {
+  "tr": "Çıkış",
+  "en": "Sign out"
+ },
+ "MainNavigation": {
+  "tr": "Ana menü",
+  "en": "Main navigation"
+ },
+ "Manage": {
+  "tr": "Yönet",
+  "en": "Manage"
+ },
+ "ManageNote": {
+  "tr": "Rol değişiklikleri ve kilitleme kullanıcının açık oturumlarını hemen sonlandırır.",
+  "en": "Role changes and locks end the user's open sessions immediately."
+ },
+ "MarkAllRead": {
+  "tr": "Tümünü okundu say",
+  "en": "Mark all read"
+ },
+ "MarkRead": {
+  "tr": "Okundu",
+  "en": "Mark read"
+ },
+ "MaxAbsences": {
+  "tr": "Devamsızlık sınırı",
+  "en": "Absence limit"
+ },
+ "MaxScore": {
+  "tr": "Tam puan",
+  "en": "Max score"
+ },
+ "MeVsClass": {
+  "tr": "Ben ve sınıf",
+  "en": "Me vs. class"
+ },
+ "MeVsClassHint": {
+  "tr": "{1} dersin {0} tanesinde sınıf ortalamasının üzerinde",
+  "en": "Above class average in {0} of {1} courses"
+ },
+ "Median": {
+  "tr": "Medyan",
+  "en": "Median"
+ },
+ "Menu": {
+  "tr": "Menü",
+  "en": "Menu"
+ },
+ "Met": {
+  "tr": "Sağlandı",
+  "en": "Met"
+ },
+ "MinGpaRule": {
+  "tr": "Asgari GNO",
+  "en": "Minimum CGPA"
+ },
+ "MissingN": {
+  "tr": "{0} eksik",
+  "en": "{0} missing"
+ },
+ "MissingPrereqs": {
+  "tr": "Eksik ön koşul",
+  "en": "Missing prerequisites"
+ },
+ "MissingRequired": {
+  "tr": "Eksik zorunlu ders",
+  "en": "Missing required courses"
+ },
+ "MissingRequiredShort": {
+  "tr": "Eksik zorunlu",
+  "en": "Missing req."
+ },
+ "MyCourses": {
+  "tr": "Derslerim",
+  "en": "My courses"
+ },
+ "MyRequests": {
+  "tr": "Taleplerim",
+  "en": "My requests"
+ },
+ "MyScore": {
+  "tr": "Puanım",
+  "en": "My score"
+ },
+ "MyTranscriptRequests": {
+  "tr": "Transkript taleplerim",
+  "en": "My transcript requests"
+ },
+ "N_AttendanceExceeded": {
+  "tr": "{0} dersinde devamsızlık sınırını aştınız.",
+  "en": "You have exceeded the absence limit in {0}."
+ },
+ "N_AttendanceExceeded_T": {
+  "tr": "Devamsızlık sınırı aşıldı",
+  "en": "Absence limit exceeded"
+ },
+ "N_AttendanceLimit": {
+  "tr": "{0} dersinde devamsızlık sınırına yaklaştınız.",
+  "en": "You are close to the absence limit in {0}."
+ },
+ "N_AttendanceLimit_T": {
+  "tr": "Devamsızlık uyarısı",
+  "en": "Attendance warning"
+ },
+ "N_CorrectionDecided": {
+  "tr": "{0} talebi: {1}",
+  "en": "Request {0}: {1}"
+ },
+ "N_CorrectionDecided_T": {
+  "tr": "Düzeltme talebi sonuçlandı",
+  "en": "Correction request decided"
+ },
+ "N_ExamScheduled": {
+  "tr": "{0}: {1}",
+  "en": "{0}: {1}"
+ },
+ "N_ExamScheduled_T": {
+  "tr": "Sınav planlandı",
+  "en": "Exam scheduled"
+ },
+ "N_GradeCorrected": {
+  "tr": "{0} dersindeki notunuz düzeltildi: {1}",
+  "en": "Your grade in {0} was corrected: {1}"
+ },
+ "N_GradeCorrected_T": {
+  "tr": "Not düzeltildi",
+  "en": "Grade corrected"
+ },
+ "N_GradePosted": {
+  "tr": "{0} dersinin harf notu: {1}",
+  "en": "Your letter grade in {0}: {1}"
+ },
+ "N_GradePosted_T": {
+  "tr": "Harf notu açıklandı",
+  "en": "Letter grade posted"
+ },
+ "N_Graduated": {
+  "tr": "Mezuniyetiniz kayıt ofisi tarafından onaylandı.",
+  "en": "Your graduation was confirmed by the Registrar."
+ },
+ "N_Graduated_T": {
+  "tr": "Tebrikler, mezun oldunuz!",
+  "en": "Congratulations, you graduated!"
+ },
+ "N_RegApproved": {
+  "tr": "{0} dersine kaydınız onaylandı.",
+  "en": "Your registration for {0} was approved."
+ },
+ "N_RegApproved_T": {
+  "tr": "Ders kaydı onaylandı",
+  "en": "Registration approved"
+ },
+ "N_RegRejected": {
+  "tr": "{0} dersi talebiniz reddedildi. {1}",
+  "en": "Your request for {0} was rejected. {1}"
+ },
+ "N_RegRejected_T": {
+  "tr": "Ders kaydı reddedildi",
+  "en": "Registration rejected"
+ },
+ "N_ScorePosted": {
+  "tr": "{0} · {1} puanınız girildi.",
+  "en": "Your {0} · {1} score has been posted."
+ },
+ "N_ScorePosted_T": {
+  "tr": "Yeni puan",
+  "en": "New score"
+ },
+ "N_TranscriptIssued": {
+  "tr": "Resmi transkriptiniz düzenlendi. Doğrulama kodu: {0}",
+  "en": "Your official transcript was issued. Verification code: {0}"
+ },
+ "N_TranscriptIssued_T": {
+  "tr": "Resmi transkript hazır",
+  "en": "Official transcript ready"
+ },
+ "N_TranscriptRejected": {
+  "tr": "Transkript talebiniz reddedildi. {1}",
+  "en": "Your transcript request was rejected. {1}"
+ },
+ "N_TranscriptRejected_T": {
+  "tr": "Transkript talebi reddedildi",
+  "en": "Transcript request rejected"
+ },
+ "N_Welcome": {
+  "tr": "Öğrenci numaranız: {0}",
+  "en": "Your student number: {0}"
+ },
+ "N_Welcome_T": {
+  "tr": "TranscriptDB'ye hoş geldiniz",
+  "en": "Welcome to TranscriptDB"
+ },
+ "Name": {
+  "tr": "Ad",
+  "en": "Name"
+ },
+ "NearLimit": {
+  "tr": "Sınıra yakın",
+  "en": "Near limit"
+ },
+ "NewAcademicYear": {
+  "tr": "Yeni akademik yıl",
+  "en": "New academic year"
+ },
+ "NewAssessment": {
+  "tr": "Yeni değerlendirme",
+  "en": "New assessment"
+ },
+ "NewCorrection": {
+  "tr": "Yeni düzeltme talebi",
+  "en": "New correction request"
+ },
+ "NewCourse": {
+  "tr": "Yeni ders",
+  "en": "New course"
+ },
+ "NewDepartment": {
+  "tr": "Yeni bölüm",
+  "en": "New department"
+ },
+ "NewFaculty": {
+  "tr": "Yeni fakülte",
+  "en": "New faculty"
+ },
+ "NewGrade": {
+  "tr": "Yeni not",
+  "en": "New grade"
+ },
+ "NewOffering": {
+  "tr": "Yeni şube",
+  "en": "New offering"
+ },
+ "NewPassword": {
+  "tr": "Yeni parola",
+  "en": "New password"
+ },
+ "NewPasswordRules": {
+  "tr": "Parola en az 8 karakter olmalı.",
+  "en": "The password must have at least 8 characters."
+ },
+ "NewProgram": {
+  "tr": "Yeni program",
+  "en": "New program"
+ },
+ "NewSemester": {
+  "tr": "Yeni dönem",
+  "en": "New semester"
+ },
+ "NewSession": {
+  "tr": "Yeni ders oturumu",
+  "en": "New class session"
+ },
+ "NewStaffUser": {
+  "tr": "Yeni personel hesabı",
+  "en": "New staff account"
+ },
+ "NewStudent": {
+  "tr": "Yeni öğrenci",
+  "en": "New student"
+ },
+ "NewStudentSub": {
+  "tr": "Öğrenci kaydı ve kullanıcı hesabı tek işlemde oluşturulur.",
+  "en": "The student record and user account are created in one transaction."
+ },
+ "No": {
+  "tr": "Hayır",
+  "en": "No"
+ },
+ "NoAssessments": {
+  "tr": "Henüz değerlendirme yok.",
+  "en": "No assessments yet."
+ },
+ "NoAtRisk": {
+  "tr": "Risk altında öğrenci yok.",
+  "en": "No students at risk."
+ },
+ "NoAttendance": {
+  "tr": "Henüz yoklama kaydı yok.",
+  "en": "No attendance records yet."
+ },
+ "NoCorrections": {
+  "tr": "Düzeltme talebi yok.",
+  "en": "No correction requests."
+ },
+ "NoCoursesYet": {
+  "tr": "Henüz ders yok.",
+  "en": "No courses yet."
+ },
+ "NoCurrentCourses": {
+  "tr": "Bu dönem kayıtlı dersiniz yok.",
+  "en": "You have no registered courses this semester."
+ },
+ "NoCurrentOfferings": {
+  "tr": "Bu dönem atanmış şubeniz yok.",
+  "en": "No assigned offerings this semester."
+ },
+ "NoEnrollments": {
+  "tr": "Kayıt yok.",
+  "en": "No enrollments."
+ },
+ "NoGradesYet": {
+  "tr": "Henüz not yok.",
+  "en": "No grades yet."
+ },
+ "NoIssues": {
+  "tr": "Sorun yok",
+  "en": "No issues"
+ },
+ "NoNotifications": {
+  "tr": "Bildirim yok.",
+  "en": "No notifications."
+ },
+ "NoOfferings": {
+  "tr": "Bu dönemde şube yok.",
+  "en": "No offerings in this term."
+ },
+ "NoOpenCoursesRule": {
+  "tr": "Devam eden ders yok",
+  "en": "No courses in progress"
+ },
+ "NoOpenOfferings": {
+  "tr": "Şu anda seçime açık ders yok.",
+  "en": "No courses are open for selection right now."
+ },
+ "NoPasswordSet": {
+  "tr": "Parola atanmadı",
+  "en": "No password set"
+ },
+ "NoPendingCorrections": {
+  "tr": "Bekleyen düzeltme talebi yok.",
+  "en": "No pending correction requests."
+ },
+ "NoPendingRequests": {
+  "tr": "Bekleyen talep yok.",
+  "en": "No pending requests."
+ },
+ "NoRequests": {
+  "tr": "Talep yok.",
+  "en": "No requests."
+ },
+ "NoResults": {
+  "tr": "Sonuç bulunamadı.",
+  "en": "No results."
+ },
+ "NoRetake": {
+  "tr": "Tekrar yok",
+  "en": "No retake"
+ },
+ "NoRetakeCandidates": {
+  "tr": "Tekrar edilebilecek düşük notlu ders yok.",
+  "en": "No low-graded courses to retake."
+ },
+ "NoSchedule": {
+  "tr": "Bu dönem için ders programınız boş.",
+  "en": "Your timetable for this semester is empty."
+ },
+ "NoScoresYet": {
+  "tr": "Henüz puan yok",
+  "en": "No scores yet"
+ },
+ "NoStudents": {
+  "tr": "Öğrenci yok.",
+  "en": "No students."
+ },
+ "NoUpcomingExams": {
+  "tr": "Yaklaşan sınav yok.",
+  "en": "No upcoming exams."
+ },
+ "NotFoundText": {
+  "tr": "Aradığınız sayfa bulunamadı.",
+  "en": "The page you are looking for was not found."
+ },
+ "NotFoundTitle": {
+  "tr": "Sayfa bulunamadı",
+  "en": "Page not found"
+ },
+ "NotGraded": {
+  "tr": "Notlanmadı",
+  "en": "Not graded"
+ },
+ "NotMet": {
+  "tr": "Sağlanmadı",
+  "en": "Not met"
+ },
+ "NotRecorded": {
+  "tr": "İşlenmedi",
+  "en": "Not recorded"
+ },
+ "NotYetEligible": {
+  "tr": "Henüz uygun değil",
+  "en": "Not yet eligible"
+ },
+ "Note": {
+  "tr": "Not",
+  "en": "Note"
+ },
+ "NothingSelected": {
+  "tr": "Hiçbir satır seçilmedi.",
+  "en": "Nothing selected."
+ },
+ "NothingToSave": {
+  "tr": "Kaydedilecek veri yok.",
+  "en": "Nothing to save."
+ },
+ "Notifications": {
+  "tr": "Bildirimler",
+  "en": "Notifications"
+ },
+ "NotificationsSub": {
+  "tr": "Not, kayıt, devam ve belge süreçlerinden gelen akademik bildirimler.",
+  "en": "Academic notifications from grading, registration, attendance and documents."
+ },
+ "OfProgram": {
+  "tr": "programın",
+  "en": "of program"
+ },
+ "Offering_Final": {
+  "tr": "Tamamlanan veya iptal edilen şubenin durumu değiştirilemez.",
+  "en": "A finished or cancelled offering cannot change status."
+ },
+ "Offering_HasStudents": {
+  "tr": "Öğrencisi olan şube “Planlandı” durumuna döndürülemez.",
+  "en": "An offering with students cannot go back to Planned."
+ },
+ "Offering_NeedsConfirmation": {
+  "tr": "Öğrencisi olan şube için açık onay gerekir.",
+  "en": "An offering with students needs explicit confirmation."
+ },
+ "Offering_NoChange": {
+  "tr": "Durum zaten bu.",
+  "en": "The status is unchanged."
+ },
+ "Offering_NotAllowed": {
+  "tr": "Bu durum geçişine izin verilmiyor.",
+  "en": "This status change is not allowed."
+ },
+ "Offering_UnknownStatus": {
+  "tr": "Geçersiz durum.",
+  "en": "Invalid status."
+ },
+ "Offerings": {
+  "tr": "Açılışlar",
+  "en": "Offerings"
+ },
+ "OfferingsN": {
+  "tr": "{0} şube",
+  "en": "{0} offerings"
+ },
+ "OfferingsSub": {
+  "tr": "Dersleri açın, öğretim üyesi atayın, haftalık saatleri planlayın. Sınıf ve öğretim üyesi çakışmaları engellenir.",
+  "en": "Open courses, assign instructors and plan weekly slots. Room and instructor clashes are blocked."
+ },
+ "OfferingsTimetable": {
+  "tr": "Şubeler ve ders programı",
+  "en": "Offerings & timetable"
+ },
+ "OfficialDesc": {
+  "tr": "Kayıt ofisi onayından sonra doğrulama kodlu ve QR doğrulanabilir resmi transkript düzenlenir.",
+  "en": "After Registrar approval, an official transcript with a verification code is issued."
+ },
+ "OfficialDocuments": {
+  "tr": "Resmi belgeler",
+  "en": "Official documents"
+ },
+ "OfficialFooter": {
+  "tr": "Bu belge TranscriptDB kayıt ofisi tarafından düzenlenmiştir; doğrulama kodu ile kontrol edilebilir.",
+  "en": "Issued by the TranscriptDB Registrar's Office; verifiable with the code above."
+ },
+ "OfficialTranscript": {
+  "tr": "Resmi transkript",
+  "en": "Official transcript"
+ },
+ "OfficialTranscripts": {
+  "tr": "Resmi transkriptler",
+  "en": "Official transcripts"
+ },
+ "OpenCourses": {
+  "tr": "Seçime açık dersler",
+  "en": "Courses open for selection"
+ },
+ "OpenQueue": {
+  "tr": "Kuyruğu aç",
+  "en": "Open queue"
+ },
+ "Operation": {
+  "tr": "İşlem",
+  "en": "Operation"
+ },
+ "Os_Cancelled": {
+  "tr": "İptal",
+  "en": "Cancelled"
+ },
+ "Os_Closed": {
+  "tr": "Kayda kapalı",
+  "en": "Closed"
+ },
+ "Os_Finished": {
+  "tr": "Tamamlandı",
+  "en": "Finished"
+ },
+ "Os_Open": {
+  "tr": "Kayda açık",
+  "en": "Open"
+ },
+ "Os_Planned": {
+  "tr": "Planlandı",
+  "en": "Planned"
+ },
+ "Other": {
+  "tr": "Diğer",
+  "en": "Other"
+ },
+ "OutsideProgram": {
+  "tr": "Program dışı",
+  "en": "Outside program"
+ },
+ "OverrideWindow": {
+  "tr": "Kayıt süresi dışında kaydet (kayıt ofisi yetkisi)",
+  "en": "Register outside the window (Registrar override)"
+ },
+ "Overview": {
+  "tr": "Genel bakış",
+  "en": "Overview"
+ },
+ "PassRateByDept": {
+  "tr": "Bölümlere göre geçme oranı (%)",
+  "en": "Pass rate by department (%)"
+ },
+ "Passive": {
+  "tr": "Pasif",
+  "en": "Inactive"
+ },
+ "Password": {
+  "tr": "Parola",
+  "en": "Password"
+ },
+ "PasswordReset": {
+  "tr": "Parola sıfırlandı.",
+  "en": "Password reset."
+ },
+ "PasswordSub": {
+  "tr": "Parolanızı değiştirdiğinizde diğer oturumlarınız kapanır.",
+  "en": "Changing your password signs out your other sessions."
+ },
+ "PastOfferings": {
+  "tr": "Diğer dönemler",
+  "en": "Other terms"
+ },
+ "PendingCorrections": {
+  "tr": "Bekleyen düzeltmeler",
+  "en": "Pending corrections"
+ },
+ "PendingCredits": {
+  "tr": "Onay bekleyen AKTS",
+  "en": "Pending ECTS"
+ },
+ "PendingRegistrations": {
+  "tr": "Onay bekleyen kayıtlar",
+  "en": "Pending registrations"
+ },
+ "PendingRequests": {
+  "tr": "Bekleyen talepler",
+  "en": "Pending requests"
+ },
+ "PendingTranscripts": {
+  "tr": "Bekleyen transkript talepleri",
+  "en": "Pending transcript requests"
+ },
+ "Performance": {
+  "tr": "Performans",
+  "en": "Performance"
+ },
+ "PerformanceSub": {
+  "tr": "Dönem ortalamalarınız, not dağılımınız ve sınıfla karşılaştırma.",
+  "en": "Your term averages, grade distribution and comparison with the class."
+ },
+ "PersonalInfo": {
+  "tr": "Kişisel bilgiler",
+  "en": "Personal details"
+ },
+ "PickSession": {
+  "tr": "Yoklama girmek için sağdan bir oturum seçin veya yeni oturum açın.",
+  "en": "Pick a session on the right or create a new one to take attendance."
+ },
+ "PlanSemN": {
+  "tr": "{0}. yarıyıl",
+  "en": "Semester {0}"
+ },
+ "PlanSemester": {
+  "tr": "Plan yarıyılı",
+  "en": "Plan semester"
+ },
+ "Points": {
+  "tr": "Katsayı",
+  "en": "Grade pts"
+ },
+ "PolicyImpact": {
+  "tr": "Tekrar politikası {0} olarak değişirse {1} öğrencinin GNO, kredi veya geçilen ders bilgisi değişecek ({2} mezun; mezuniyet kayıtları değişmez). Onaylıyor musunuz?",
+  "en": "Switching the repeat policy to {0} changes the GPA, credits or passed courses of {1} students ({2} graduates; graduation records stay unchanged). Confirm?"
+ },
+ "Pr_Completed": {
+  "tr": "Tamamlandı",
+  "en": "Completed"
+ },
+ "Pr_Failed": {
+  "tr": "Başarısız",
+  "en": "Failed"
+ },
+ "Pr_InProgress": {
+  "tr": "Devam ediyor",
+  "en": "In progress"
+ },
+ "Pr_NotTaken": {
+  "tr": "Alınmadı",
+  "en": "Not taken"
+ },
+ "Pr_Passed": {
+  "tr": "Geçildi",
+  "en": "Passed"
+ },
+ "Prereq": {
+  "tr": "Ön koşul",
+  "en": "Prerequisite"
+ },
+ "Prerequisites": {
+  "tr": "Ön koşullar",
+  "en": "Prerequisites"
+ },
+ "PrintedOn": {
+  "tr": "Basım tarihi",
+  "en": "Printed on"
+ },
+ "Profile": {
+  "tr": "Profil",
+  "en": "Profile"
+ },
+ "Program": {
+  "tr": "Program",
+  "en": "Program"
+ },
+ "Programs": {
+  "tr": "Programlar",
+  "en": "Programs"
+ },
+ "ProgramsShort": {
+  "tr": "program",
+  "en": "programs"
+ },
+ "ProjectedCgpa": {
+  "tr": "Tahmini GNO",
+  "en": "Projected CGPA"
+ },
+ "Proposed": {
+  "tr": "Önerilen",
+  "en": "Proposed"
+ },
+ "ProposedValue": {
+  "tr": "Önerilen değer",
+  "en": "Proposed value"
+ },
+ "Purpose": {
+  "tr": "Amaç",
+  "en": "Purpose"
+ },
+ "PurposeHint": {
+  "tr": "Örn. yüksek lisans başvurusu",
+  "en": "e.g. graduate school application"
+ },
+ "QualityPoints": {
+  "tr": "Kalite puanı",
+  "en": "Quality points"
+ },
+ "QueueEmpty": {
+  "tr": "Onay bekleyen kayıt talebi yok.",
+  "en": "No registration requests are waiting."
+ },
+ "QueueNote": {
+  "tr": "Onay sırasında kontenjan, ön koşul, çakışma ve kredi sınırı veritabanında yeniden denetlenir; uygun olmayan talepler onaylanmaz.",
+  "en": "On approval the database re-checks capacity, prerequisites, clashes and credit limits; invalid requests are not approved."
+ },
+ "QueueSub": {
+  "tr": "{0} talep onay bekliyor.",
+  "en": "{0} requests are waiting."
+ },
+ "Reason": {
+  "tr": "Gerekçe",
+  "en": "Reason"
+ },
+ "RegCancelled": {
+  "tr": "Talep iptal edildi.",
+  "en": "Request cancelled."
+ },
+ "RegCloses": {
+  "tr": "Kayıt bitişi",
+  "en": "Registration closes"
+ },
+ "RegOpens": {
+  "tr": "Kayıt başlangıcı",
+  "en": "Registration opens"
+ },
+ "RegRequested": {
+  "tr": "Ders talebiniz alındı.",
+  "en": "Your course request was submitted."
+ },
+ "RegRequests": {
+  "tr": "Kayıt talepleri",
+  "en": "Registration requests"
+ },
+ "RegRequests14": {
+  "tr": "Son 14 gün kayıt talepleri",
+  "en": "Registration requests, last 14 days"
+ },
+ "RegSubApproval": {
+  "tr": "Seçtiğiniz dersler danışman/kayıt ofisi onayına gider. Ön koşul, kontenjan, çakışma ve AKTS sınırı anında denetlenir.",
+  "en": "Selected courses go to the Registrar for approval. Prerequisites, seats, clashes and ECTS limit are checked immediately."
+ },
+ "RegSubDirect": {
+  "tr": "Seçtiğiniz dersler doğrudan kaydedilir. Ön koşul, kontenjan, çakışma ve AKTS sınırı denetlenir.",
+  "en": "Selected courses are registered directly. Prerequisites, seats, clashes and ECTS limit are checked."
+ },
+ "RegWindow": {
+  "tr": "Kayıt penceresi",
+  "en": "Registration window"
+ },
+ "Register": {
+  "tr": "Kaydet",
+  "en": "Register"
+ },
+ "RegisterToCourse": {
+  "tr": "Derse kaydet",
+  "en": "Register to a course"
+ },
+ "RegisteredCredits": {
+  "tr": "Kayıtlı AKTS",
+  "en": "Registered ECTS"
+ },
+ "RegistrarHome": {
+  "tr": "Kayıt ofisi",
+  "en": "Registrar's office"
+ },
+ "RegistrarRegisterNote": {
+  "tr": "Kayıt ofisi kaydı onay gerektirmez; diğer kurallar geçerlidir.",
+  "en": "Registrar registrations need no approval; all other rules apply."
+ },
+ "RegistrarSub": {
+  "tr": "Onay kuyrukları ve öğrenci kayıtları.",
+  "en": "Approval queues and student records."
+ },
+ "RegistrationApprovals": {
+  "tr": "Kayıt onayları",
+  "en": "Registration approvals"
+ },
+ "RegistrationQueue": {
+  "tr": "Kayıt onay kuyruğu",
+  "en": "Registration queue"
+ },
+ "RegistrationTerm": {
+  "tr": "Ders seçimi dönemi",
+  "en": "Registration term"
+ },
+ "Reject": {
+  "tr": "Reddet",
+  "en": "Reject"
+ },
+ "RejectSelected": {
+  "tr": "Seçilenleri reddet",
+  "en": "Reject selected"
+ },
+ "RemainingAbsences": {
+  "tr": "Kalan hak",
+  "en": "Remaining"
+ },
+ "RemainingWeight": {
+  "tr": "Kalan ağırlık: %{0}",
+  "en": "Remaining weight: {0}%"
+ },
+ "Remove": {
+  "tr": "Kaldır",
+  "en": "Remove"
+ },
+ "RepeatPolicy": {
+  "tr": "Tekrar politikası",
+  "en": "Repeat policy"
+ },
+ "RequestCorrection": {
+  "tr": "Düzeltme talebi",
+  "en": "Request a correction"
+ },
+ "RequestCourse": {
+  "tr": "Talep et",
+  "en": "Request"
+ },
+ "RequestOfficial": {
+  "tr": "Resmi transkript iste",
+  "en": "Request official transcript"
+ },
+ "RequestedAt": {
+  "tr": "Talep tarihi",
+  "en": "Requested"
+ },
+ "RequestedBy": {
+  "tr": "Talep eden",
+  "en": "Requested by"
+ },
+ "RequiredCoursesRule": {
+  "tr": "Tüm zorunlu dersler",
+  "en": "All required courses"
+ },
+ "RequiredEcts": {
+  "tr": "Gerekli AKTS",
+  "en": "Required ECTS"
+ },
+ "RequiredGpa": {
+  "tr": "Gereken ortalama",
+  "en": "Required GPA"
+ },
+ "Requirements": {
+  "tr": "Koşullar",
+  "en": "Requirements"
+ },
+ "ResetPassword": {
+  "tr": "Şifre sıfırla",
+  "en": "Reset password"
+ },
+ "Result": {
+  "tr": "Sonuç",
+  "en": "Result"
+ },
+ "Retake": {
+  "tr": "Tekrar al",
+  "en": "Retake"
+ },
+ "RetakeHint": {
+  "tr": "Düşük notlu dersleri tekrar alırsanız",
+  "en": "If you retake low-graded courses"
+ },
+ "RetakeOf": {
+  "tr": "Tekrar ({0})",
+  "en": "Retake ({0})"
+ },
+ "RetakePlan": {
+  "tr": "Ders tekrarı planı",
+  "en": "Retake plan"
+ },
+ "Revoke": {
+  "tr": "Geri al",
+  "en": "Revoke"
+ },
+ "Role": {
+  "tr": "Rol",
+  "en": "Role"
+ },
+ "RoleNeedsRecord": {
+  "tr": "Öğrenci ve öğretim üyesi rolleri ilgili kayıt oluşturulurken verilir.",
+  "en": "Student and instructor roles are granted when the record is created."
+ },
+ "Role_Administrator": {
+  "tr": "Yönetici",
+  "en": "Administrator"
+ },
+ "Role_Instructor": {
+  "tr": "Öğretim üyesi",
+  "en": "Instructor"
+ },
+ "Role_Registrar": {
+  "tr": "Kayıt ofisi",
+  "en": "Registrar"
+ },
+ "Role_Student": {
+  "tr": "Öğrenci",
+  "en": "Student"
+ },
+ "Roles": {
+  "tr": "Roller",
+  "en": "Roles"
+ },
+ "RolesChanged": {
+  "tr": "Roller güncellendi.",
+  "en": "Roles updated."
+ },
+ "Room": {
+  "tr": "Derslik",
+  "en": "Room"
+ },
+ "Rq_Approved": {
+  "tr": "Onaylandı",
+  "en": "Approved"
+ },
+ "Rq_Cancelled": {
+  "tr": "İptal edildi",
+  "en": "Cancelled"
+ },
+ "Rq_Issued": {
+  "tr": "Düzenlendi",
+  "en": "Issued"
+ },
+ "Rq_Pending": {
+  "tr": "Bekliyor",
+  "en": "Pending"
+ },
+ "Rq_Rejected": {
+  "tr": "Reddedildi",
+  "en": "Rejected"
+ },
+ "Save": {
+  "tr": "Kaydet",
+  "en": "Save"
+ },
+ "SaveAttendance": {
+  "tr": "Yoklamayı kaydet",
+  "en": "Save attendance"
+ },
+ "SaveScores": {
+  "tr": "Puanları kaydet",
+  "en": "Save scores"
+ },
+ "Saved": {
+  "tr": "Kaydedildi.",
+  "en": "Saved."
+ },
+ "Sc_ALL": {
+  "tr": "Tüm denemeler sayılır",
+  "en": "All attempts count"
+ },
+ "Sc_BEST": {
+  "tr": "En iyi not (yükselirse)",
+  "en": "Best grade (if improved)"
+ },
+ "Sc_BESTNO": {
+  "tr": "En iyi not (yükselmezse)",
+  "en": "Best grade (not improved)"
+ },
+ "Sc_LATEST": {
+  "tr": "Son not geçerli",
+  "en": "Latest grade counts"
+ },
+ "Schedule": {
+  "tr": "Program",
+  "en": "Schedule"
+ },
+ "ScheduleExam": {
+  "tr": "Sınav planla",
+  "en": "Schedule exam"
+ },
+ "ScheduleSub": {
+  "tr": "{0} ders · haftada {1} saat",
+  "en": "{0} courses · {1} hours a week"
+ },
+ "Scheme": {
+  "tr": "Not ölçeği",
+  "en": "Grading scheme"
+ },
+ "Score": {
+  "tr": "Puan",
+  "en": "Score"
+ },
+ "ScoresNote": {
+  "tr": "Boş bırakılanlar kaydedilmez. Puanlar 0–{0} aralığında olmalı; kaydedilen puan yalnızca düzeltme talebiyle değişir.",
+  "en": "Blank fields are skipped. Scores must be 0–{0}; a saved score changes only through a correction request."
+ },
+ "ScoresSaved": {
+  "tr": "{0} puan kaydedildi.",
+  "en": "{0} scores saved."
+ },
+ "Search": {
+  "tr": "Ara",
+  "en": "Search"
+ },
+ "SearchCourse": {
+  "tr": "Ders kodu veya adı…",
+  "en": "Course code or name…"
+ },
+ "SearchStudent": {
+  "tr": "Numara, ad veya kullanıcı adı…",
+  "en": "Number, name or username…"
+ },
+ "Seats": {
+  "tr": "Kontenjan",
+  "en": "Seats"
+ },
+ "Sec_AppUser": {
+  "tr": "Uygulama, yalnızca EXECUTE yetkili transcript_app kullanıcısıyla bağlanır",
+  "en": "The app runs as transcript_app with EXECUTE-only rights"
+ },
+ "Sec_Audit": {
+  "tr": "Kritik tablolarda tetikleyici tabanlı denetim kaydı",
+  "en": "Trigger-based audit log on critical tables"
+ },
+ "Sec_Cookie": {
+  "tr": "HttpOnly, SameSite çerez; sunucu tarafı oturum, rol değişince anında geçersiz",
+  "en": "HttpOnly SameSite cookie; server-side sessions revoked on role change"
+ },
+ "Sec_Csp": {
+  "tr": "Content-Security-Policy ve güvenlik başlıkları; satır içi betik yok",
+  "en": "Content-Security-Policy and security headers; no inline scripts"
+ },
+ "Sec_Csrf": {
+  "tr": "Tüm formlarda CSRF (antiforgery) koruması",
+  "en": "CSRF (antiforgery) protection on every form"
+ },
+ "Sec_Deny": {
+  "tr": "Bildirim, talep ve giriş tablolarına doğrudan okuma kapalı",
+  "en": "Direct reads of notification, request and sign-in tables are denied"
+ },
+ "Sec_Lockout": {
+  "tr": "Hatalı girişlerde geçici hesap kilidi ve giriş kaydı",
+  "en": "Temporary lockout after failed sign-ins, with a sign-in log"
+ },
+ "Sec_NoDelete": {
+  "tr": "Not, kayıt ve talep satırları silinemez",
+  "en": "Grade, enrollment and request rows cannot be deleted"
+ },
+ "Sec_Pbkdf2": {
+  "tr": "Parolalar PBKDF2-SHA256 (600.000 tekrar) ile özetlenir",
+  "en": "Passwords hashed with PBKDF2-SHA256 (600,000 iterations)"
+ },
+ "Sec_ProcAuth": {
+  "tr": "Her prosedür @actor_user_id ile rolü yeniden denetler",
+  "en": "Every procedure re-checks the role via @actor_user_id"
+ },
+ "Sec_Roles": {
+  "tr": "Her controller rol ile korunur; öğrenci kimliği URL'den değil oturumdan alınır",
+  "en": "Every controller is role-gated; student id comes from the session, not the URL"
+ },
+ "Sec_Versioned": {
+  "tr": "Puanlar ve harf notları sürümlenir; eski sürüm saklanır",
+  "en": "Scores and letter grades are versioned; old versions are kept"
+ },
+ "Section": {
+  "tr": "Şube",
+  "en": "Section"
+ },
+ "Sections": {
+  "tr": "Bölümler",
+  "en": "Sections"
+ },
+ "Security": {
+  "tr": "Güvenlik",
+  "en": "Security"
+ },
+ "SecurityPolicy": {
+  "tr": "Güvenlik önlemleri",
+  "en": "Security controls"
+ },
+ "SecuritySub": {
+  "tr": "Veri değişikliklerinin denetim izi ve oturum açma olayları.",
+  "en": "Audit trail of data changes and sign-in events."
+ },
+ "SeeAll": {
+  "tr": "Tümü",
+  "en": "See all"
+ },
+ "Semester": {
+  "tr": "Dönem",
+  "en": "Semester"
+ },
+ "SemesterAverage": {
+  "tr": "Dönem ortalaması (puan)",
+  "en": "Semester average (score)"
+ },
+ "SemesterGpa": {
+  "tr": "Dönem not ortalaması",
+  "en": "Semester GPA"
+ },
+ "SemesterTable": {
+  "tr": "Dönem tablosu",
+  "en": "Semester table"
+ },
+ "Semesters": {
+  "tr": "Dönemler",
+  "en": "Semesters"
+ },
+ "SessionCreated": {
+  "tr": "Ders oturumu oluşturuldu.",
+  "en": "Class session created."
+ },
+ "Sessions": {
+  "tr": "Oturumlar",
+  "en": "Sessions"
+ },
+ "SessionsRecorded": {
+  "tr": "{0}/{1} oturum işlendi",
+  "en": "{0}/{1} sessions recorded"
+ },
+ "SetD_attendance_fail_on_limit": {
+  "tr": "Evet: devamsızlık sınırını aşan öğrenciye not kesinleştirilirken en düşük başarısız not verilir. Hayır: yaptırım uygulanmaz.",
+  "en": "Yes: a student over the absence limit receives the lowest failing grade at finalization. No: no sanction."
+ },
+ "SetD_graduation_min_gpa": {
+  "tr": "0.00–4.00 arası.",
+  "en": "Between 0.00 and 4.00."
+ },
+ "SetD_lockout_minutes": {
+  "tr": "Geçici kilidin süresi.",
+  "en": "Length of the temporary lockout."
+ },
+ "SetD_max_failed_logins": {
+  "tr": "Bu sayıda hatalı girişten sonra hesap geçici olarak kilitlenir.",
+  "en": "The account is locked temporarily after this many failures."
+ },
+ "SetD_max_semester_credits": {
+  "tr": "Bir öğrencinin bir dönemde kayıtlı + bekleyen toplam AKTS üst sınırı.",
+  "en": "Maximum registered + pending ECTS per student per term."
+ },
+ "SetD_registration_requires_approval": {
+  "tr": "Evet: öğrenci seçimleri kayıt ofisi onayına gider. Hayır: anında kaydedilir.",
+  "en": "Yes: student selections wait for Registrar approval. No: registered immediately."
+ },
+ "SetD_repeat_policy": {
+  "tr": "GNO hesabında tekrar edilen dersin hangi notunun sayılacağı: LATEST (son), BEST (en iyi) veya ALL (tümü).",
+  "en": "Which attempt counts in the CGPA: LATEST, BEST or ALL."
+ },
+ "Set_attendance_fail_on_limit": {
+  "tr": "Devamsızlık sınırı aşılınca başarısız not",
+  "en": "Fail on exceeding the absence limit"
+ },
+ "Set_graduation_min_gpa": {
+  "tr": "Mezuniyet için asgari GNO",
+  "en": "Minimum CGPA to graduate"
+ },
+ "Set_lockout_minutes": {
+  "tr": "Kilit süresi (dakika)",
+  "en": "Lockout length (minutes)"
+ },
+ "Set_max_failed_logins": {
+  "tr": "Hatalı giriş sınırı",
+  "en": "Failed sign-in limit"
+ },
+ "Set_max_semester_credits": {
+  "tr": "Dönemlik AKTS sınırı",
+  "en": "Semester ECTS limit"
+ },
+ "Set_registration_requires_approval": {
+  "tr": "Ders kaydı onayı",
+  "en": "Registration approval"
+ },
+ "Set_repeat_policy": {
+  "tr": "Ders tekrarı politikası",
+  "en": "Course repeat policy"
+ },
+ "SettingsNote": {
+  "tr": "Dönem ayarları için:",
+  "en": "For term settings:"
+ },
+ "SettingsSub": {
+  "tr": "Değişiklikler veritabanında doğrulanır ve denetim kaydına yazılır.",
+  "en": "Changes are validated in the database and audited."
+ },
+ "SignIn": {
+  "tr": "Giriş yap",
+  "en": "Sign in"
+ },
+ "Simulator": {
+  "tr": "GNO simülatörü",
+  "en": "CGPA simulator"
+ },
+ "SimulatorNote": {
+  "tr": "Simülatör kayıtlarınızı değiştirmez. Sunucu doğrulaması veritabanındaki usp_TargetGpa ile aynı formülü kullanır.",
+  "en": "The simulator never changes your records. Server verification uses the same formula as usp_TargetGpa."
+ },
+ "SimulatorSub": {
+  "tr": "Bu dönemki beklenen notlarınızı, ders tekrarlarını ve sonraki dönemleri girerek genel ortalamanızı öngörün.",
+  "en": "Project your CGPA from expected grades, retakes and later semesters."
+ },
+ "SimulatorTitle": {
+  "tr": "Hedef GNO simülatörü",
+  "en": "Target CGPA simulator"
+ },
+ "SkipToContent": {
+  "tr": "İçeriğe geç",
+  "en": "Skip to content"
+ },
+ "SlotConflictNote": {
+  "tr": "Aynı derslikte veya aynı öğretim üyesinde çakışan saat kaydedilmez.",
+  "en": "Clashing slots in the same room or for the same instructor are rejected."
+ },
+ "St_Active": {
+  "tr": "Aktif",
+  "en": "Active"
+ },
+ "St_Graduated": {
+  "tr": "Mezun",
+  "en": "Graduated"
+ },
+ "St_Suspended": {
+  "tr": "Uzaklaştırılmış",
+  "en": "Suspended"
+ },
+ "St_Withdrawn": {
+  "tr": "Ayrılmış",
+  "en": "Withdrawn"
+ },
+ "Standing": {
+  "tr": "Güncel %",
+  "en": "Standing %"
+ },
+ "StandingDistribution": {
+  "tr": "Güncel başarı dağılımı",
+  "en": "Standing distribution"
+ },
+ "StandingSoFar": {
+  "tr": "Şu ana kadarki başarı",
+  "en": "Standing so far"
+ },
+ "Start": {
+  "tr": "Başlangıç",
+  "en": "Start"
+ },
+ "Status": {
+  "tr": "Durum",
+  "en": "Status"
+ },
+ "StatusChanged": {
+  "tr": "Durum güncellendi.",
+  "en": "Status updated."
+ },
+ "StatusNote": {
+  "tr": "Mezuniyet yalnızca mezuniyet değerlendirmesinden yapılır.",
+  "en": "Graduation is done only from the graduation evaluation."
+ },
+ "Structure": {
+  "tr": "Yapı",
+  "en": "Structure"
+ },
+ "StructureSub": {
+  "tr": "Fakülte, bölüm, program, müfredat ve ders kataloğu.",
+  "en": "Faculties, departments, programs, curricula and the course catalog."
+ },
+ "Student": {
+  "tr": "Öğrenci",
+  "en": "Student"
+ },
+ "StudentCreated": {
+  "tr": "Öğrenci kaydı oluşturuldu.",
+  "en": "Student created."
+ },
+ "StudentGraduated": {
+  "tr": "Öğrenci mezun edildi.",
+  "en": "Student graduated."
+ },
+ "StudentNumber": {
+  "tr": "Öğrenci no",
+  "en": "Student no."
+ },
+ "StudentRegistered": {
+  "tr": "Öğrenci derse kaydedildi.",
+  "en": "Student registered."
+ },
+ "StudentStatuses": {
+  "tr": "Öğrenci durumları",
+  "en": "Student statuses"
+ },
+ "Students": {
+  "tr": "Öğrenciler",
+  "en": "Students"
+ },
+ "StudentsByRegistrar": {
+  "tr": "Öğrenci hesapları kayıt ofisi tarafından açılır.",
+  "en": "Student accounts are created by the Registrar."
+ },
+ "StudentsN": {
+  "tr": "{0} öğrenci",
+  "en": "{0} students"
+ },
+ "Submit": {
+  "tr": "Gönder",
+  "en": "Submit"
+ },
+ "SystemSettings": {
+  "tr": "Sistem ayarları",
+  "en": "System settings"
+ },
+ "Table": {
+  "tr": "Tablo",
+  "en": "Table"
+ },
+ "TargetCgpa": {
+  "tr": "Hedef GNO",
+  "en": "Target CGPA"
+ },
+ "TeachingRole": {
+  "tr": "Görev",
+  "en": "Teaching role"
+ },
+ "TempLocked": {
+  "tr": "Geçici kilitli",
+  "en": "Temporarily locked"
+ },
+ "Term": {
+  "tr": "Dönem",
+  "en": "Term"
+ },
+ "TermSettingNote": {
+  "tr": "“Otomatik” seçildiğinde tarih aralığına göre belirlenir.",
+  "en": "“Automatic” uses the date ranges."
+ },
+ "TermSettings": {
+  "tr": "Dönem ayarları",
+  "en": "Term settings"
+ },
+ "TermShort_Fall": {
+  "tr": "Güz",
+  "en": "Fall"
+ },
+ "TermShort_Spring": {
+  "tr": "Bahar",
+  "en": "Spring"
+ },
+ "TermShort_Summer": {
+  "tr": "Yaz",
+  "en": "Summer"
+ },
+ "Term_Fall": {
+  "tr": "Güz",
+  "en": "Fall"
+ },
+ "Term_Spring": {
+  "tr": "Bahar",
+  "en": "Spring"
+ },
+ "Term_Summer": {
+  "tr": "Yaz",
+  "en": "Summer"
+ },
+ "TermsSub": {
+  "tr": "Akademik yıllar, dönemler ve geçerli dönem ayarı.",
+  "en": "Academic years, terms and the current-term setting."
+ },
+ "ThisSemester": {
+  "tr": "Bu dönem",
+  "en": "This semester"
+ },
+ "ThisSemesterGrades": {
+  "tr": "Bu dönemin beklenen notları",
+  "en": "Expected grades this semester"
+ },
+ "ThisSemesterHint": {
+  "tr": "Boş bırakılan ders hesaba katılmaz",
+  "en": "Blank courses are not counted"
+ },
+ "Time": {
+  "tr": "Zaman",
+  "en": "Time"
+ },
+ "TimeConflict": {
+  "tr": "Saat çakışması",
+  "en": "Time clash"
+ },
+ "Title": {
+  "tr": "Unvan",
+  "en": "Title"
+ },
+ "Today": {
+  "tr": "Bugün",
+  "en": "Today"
+ },
+ "ToggleTheme": {
+  "tr": "Tema değiştir",
+  "en": "Toggle theme"
+ },
+ "Topic": {
+  "tr": "Konu",
+  "en": "Topic"
+ },
+ "Total": {
+  "tr": "Toplam",
+  "en": "Total"
+ },
+ "Tr_Assistant": {
+  "tr": "Asistan",
+  "en": "Assistant"
+ },
+ "Tr_Coordinator": {
+  "tr": "Koordinatör",
+  "en": "Coordinator"
+ },
+ "Tr_Issued": {
+  "tr": "Düzenlendi",
+  "en": "Issued"
+ },
+ "Tr_Lecturer": {
+  "tr": "Öğretim üyesi",
+  "en": "Lecturer"
+ },
+ "Tr_Pending": {
+  "tr": "Bekliyor",
+  "en": "Pending"
+ },
+ "Tr_Rejected": {
+  "tr": "Reddedildi",
+  "en": "Rejected"
+ },
+ "Transcript": {
+  "tr": "Transkript",
+  "en": "Transcript"
+ },
+ "TranscriptPdf": {
+  "tr": "Transkript PDF",
+  "en": "Transcript PDF"
+ },
+ "TranscriptRequested": {
+  "tr": "Resmi transkript talebiniz alındı.",
+  "en": "Your official transcript request was submitted."
+ },
+ "TranscriptsSub": {
+  "tr": "Öğrencilerin resmi transkript talepleri. Düzenlenen belge doğrulama koduyla herkesçe doğrulanabilir.",
+  "en": "Students' official transcript requests. Issued documents can be verified publicly by code."
+ },
+ "Type": {
+  "tr": "Tür",
+  "en": "Type"
+ },
+ "UnassignedDepartments": {
+  "tr": "Fakülteye bağlı olmayan bölümler",
+  "en": "Departments without a faculty"
+ },
+ "Unlock": {
+  "tr": "Kilidi aç",
+  "en": "Unlock"
+ },
+ "UnofficialDesc": {
+  "tr": "Tüm dönemler, harf notları ve GNO ile anlık transkript. Resmi işlemler için geçerli değildir.",
+  "en": "Instant transcript with all terms, letter grades and CGPA. Not valid for official use."
+ },
+ "UnofficialFooter": {
+  "tr": "Gayriresmi belgedir; resmi işlemlerde kullanılamaz.",
+  "en": "Unofficial document; not valid for official use."
+ },
+ "UnofficialPdf": {
+  "tr": "Gayriresmi PDF",
+  "en": "Unofficial PDF"
+ },
+ "UnofficialTranscript": {
+  "tr": "Gayriresmi transkript",
+  "en": "Unofficial transcript"
+ },
+ "UpcomingExams": {
+  "tr": "Yaklaşan sınavlar",
+  "en": "Upcoming exams"
+ },
+ "UpdatedAt": {
+  "tr": "Güncelleme",
+  "en": "Updated"
+ },
+ "User": {
+  "tr": "Kullanıcı",
+  "en": "User"
+ },
+ "UserCreated": {
+  "tr": "Kullanıcı oluşturuldu.",
+  "en": "User created."
+ },
+ "UserUnlocked": {
+  "tr": "Kullanıcının kilidi açıldı.",
+  "en": "User unlocked."
+ },
+ "Username": {
+  "tr": "Kullanıcı adı",
+  "en": "Username"
+ },
+ "UsersRoles": {
+  "tr": "Kullanıcılar ve roller",
+  "en": "Users & roles"
+ },
+ "UsersSub": {
+  "tr": "Personel hesapları, roller, kilitler ve parola sıfırlama.",
+  "en": "Staff accounts, roles, locks and password resets."
+ },
+ "VerificationCode": {
+  "tr": "Doğrulama kodu",
+  "en": "Verification code"
+ },
+ "Verify": {
+  "tr": "Doğrula",
+  "en": "Verify"
+ },
+ "VerifyAt": {
+  "tr": "Doğrulama adresi",
+  "en": "Verify at"
+ },
+ "VerifyHint": {
+  "tr": "Resmi transkriptteki 16 karakterlik kodu girin.",
+  "en": "Enter the 16-character code from the official transcript."
+ },
+ "VerifyNotFound": {
+  "tr": "Bu koda ait düzenlenmiş bir transkript bulunamadı.",
+  "en": "No issued transcript matches this code."
+ },
+ "VerifyOnServer": {
+  "tr": "Sunucuda doğrula",
+  "en": "Verify on server"
+ },
+ "VerifySub": {
+  "tr": "Resmi transkriptin gerçekliğini kontrol edin.",
+  "en": "Check that an official transcript is genuine."
+ },
+ "VerifyTranscript": {
+  "tr": "Transkript doğrulama",
+  "en": "Transcript verification"
+ },
+ "VerifyValid": {
+  "tr": "Geçerli resmi transkript",
+  "en": "Valid official transcript"
+ },
+ "ViewOnline": {
+  "tr": "Çevrimiçi görüntüle",
+  "en": "View online"
+ },
+ "WeeklySchedule": {
+  "tr": "Haftalık ders programı",
+  "en": "Weekly timetable"
+ },
+ "WeightComplete": {
+  "tr": "Ağırlıklar tamam (%100)",
+  "en": "Weights complete (100%)"
+ },
+ "WeightDefined": {
+  "tr": "Tanımlı ağırlık",
+  "en": "Weight defined"
+ },
+ "WeightMustBe100": {
+  "tr": "Not verebilmek için toplam %100 olmalı",
+  "en": "Must total 100% before finalizing"
+ },
+ "WeightPct": {
+  "tr": "Ağırlık (%)",
+  "en": "Weight (%)"
+ },
+ "Welcome": {
+  "tr": "Hoş geldiniz",
+  "en": "Welcome"
+ },
+ "WindowClosed": {
+  "tr": "Kayıt penceresi kapalı",
+  "en": "Registration window closed"
+ },
+ "Withdraw": {
+  "tr": "Çekilme işle",
+  "en": "Withdraw"
+ },
+ "WithinLimit": {
+  "tr": "Sınır içinde",
+  "en": "Within limit"
+ },
+ "Yes": {
+  "tr": "Evet",
+  "en": "Yes"
+ }
 }

@@ -1,20 +1,57 @@
-@model List<OfferingRow>
-@{ ViewData["Title"] = L["NavInstructor"]; bool mine = ViewBag.MineOnly == true; }
-<h1>@(mine ? L["MyOfferings"] : L["AllOfferings"])</h1>
-<div class="table-responsive">
-<table class="table table-sm table-hover align-middle border">
-    <thead><tr><th>@L["Term"]</th><th>@L["Code"]</th><th>@L["Course"]</th><th>@L["Section"]</th><th>@L["Status"]</th><th class="num">@L["RegisteredCount"]</th><th class="num">@L["GradedCount"]</th><th class="num">@L["ClassAverage"]</th><th>@L["Difficulty"]</th><th></th></tr></thead>
-    <tbody>
-    @foreach (var r in Model)
-    {
-        <tr>
-            <td>@r.YearLabel @L["Term_" + r.TermName]</td><td>@r.CourseCode</td><td>@r.CourseName</td><td>@r.SectionCode</td>
-            <td><span class="badge @Fmt.Badge(r.OfferingStatus)">@L["Off_" + r.OfferingStatus]</span></td>
-            <td class="num">@r.Registered</td><td class="num">@(r.GradedStudents ?? 0)</td><td class="num">@Fmt.N(r.ClassAverage)</td><td>@r.Difficulty</td>
-            <td><a class="btn btn-sm @(r.Assigned ? "btn-primary" : "btn-outline-secondary")" asp-action="Offering" asp-route-id="@r.OfferingId">@(r.Assigned ? L["Manage"] : L["View"])</a></td>
-        </tr>
-    }
-    @if (Model.Count == 0) { <tr><td colspan="10" class="text-secondary">@L["NoAssignedOfferings"]</td></tr> }
-    </tbody>
-</table>
+@model InstructorHomeVm
+@{
+    ViewData["Title"] = L["MyCourses"]; ViewData["Crumb"] = L["Role_Instructor"];
+    var current = Model.Offerings.Where(o => o.SemesterId == Model.CurrentSemesterId).ToList();
+    var students = current.Sum(o => o.Students);
+    var pending = Model.Corrections.Count(c => c.RequestStatus == "Pending");
+    var avg = new { labels = current.Select(o => o.CourseCode + " " + o.SectionCode).ToArray(), min = 0, max = 100, dec = 1, showValues = true,
+        series = new object[] { new { name = L["ClassStanding"].Value, values = current.Select(o => o.ClassAverage).ToArray(), color = "c1" } } };
+}
+<div class="head"><div><div class="eyebrow">@L["Role_Instructor"]</div><h1>@L["MyCourses"]</h1><p class="sub">@L["InstructorSub"]</p></div></div>
+<div class="grid g4 reveal">
+    <div class="card kpi accent"><div class="label"><svg class="i"><use href="#i-book" /></svg>@L["CurrentOfferings"]</div><div class="value num" data-count="@current.Count">@current.Count</div></div>
+    <div class="card kpi"><div class="label"><svg class="i"><use href="#i-users" /></svg>@L["Students"]</div><div class="value num" data-count="@students">@students</div></div>
+    <div class="card kpi"><div class="label"><svg class="i"><use href="#i-pen" /></svg>@L["PendingCorrections"]</div><div class="value num">@pending</div></div>
+    <div class="card kpi"><div class="label"><svg class="i"><use href="#i-chart" /></svg>@L["AllOfferings"]</div><div class="value num">@Model.Offerings.Count</div></div>
+</div>
+<div class="grid g-main mt">
+    <div class="stack">
+        <div class="card"><div class="card-h"><h2>@L["ThisSemester"]</h2></div>
+            @if (current.Count == 0) { <p class="muted">@L["NoCurrentOfferings"]</p> }
+            <div class="grid g2">
+            @foreach (var o in current)
+            {
+                <a class="card flat" style="text-decoration:none;color:inherit" asp-action="Course" asp-route-id="@o.OfferingId">
+                    <div class="card-h" style="margin-bottom:6px"><b class="mono">@o.CourseCode · @o.SectionCode</b><span class="badge @Fmt.Badge(o.OfferingStatus)">@L["Os_" + o.OfferingStatus]</span></div>
+                    <div>@o.CourseName</div>
+                    <small class="muted">@foreach (var s in Fmt.Slots(o.Slots, L)) { @s<br /> }</small>
+                    <div class="meter-row" style="margin-top:10px"><small>@L["WeightDefined"]</small><span class="num">%@Fmt.N(o.WeightDefined, 0)</span><div class="bar @(o.WeightDefined == 100 ? "ok" : "warn")"><span style="width:@Fmt.Pct(o.WeightDefined, 100)%"></span></div></div>
+                    <small>@L["StudentsN", o.Registered] · @L["ClassStanding"]: <b class="num">@Fmt.N(o.ClassAverage, 1)</b>@if (o.PendingCorrections > 0) { <span> · </span><span class="badge b-warn">@L["CorrectionsN", o.PendingCorrections]</span> }</small>
+                </a>
+            }
+            </div>
+        </div>
+        @if (current.Any(o => o.ClassAverage is not null))
+        {
+            <div class="card"><div class="card-h"><h2>@L["ClassStanding"]</h2><span class="hint">@L["ClassStandingHint"]</span></div>
+                <script type="application/json" id="avg">@Fmt.Json(avg)</script><div class="chart" data-chart="bar" data-src="avg" data-height="230"></div></div>
+        }
+    </div>
+    <div class="stack">
+        <div class="card"><div class="card-h"><h2>@L["PastOfferings"]</h2></div>
+            <div class="table-wrap" style="max-height:420px;overflow:auto"><table class="t"><tbody>
+            @foreach (var o in Model.Offerings.Where(o => o.SemesterId != Model.CurrentSemesterId).OrderByDescending(o => o.SemesterStart))
+            {
+                <tr><td><a asp-action="Course" asp-route-id="@o.OfferingId"><b class="mono">@o.CourseCode</b></a> <small>@o.SectionCode</small><br /><small>@Fmt.Term(o.YearLabel, o.TermName, L)</small></td>
+                    <td><span class="badge @Fmt.Badge(o.OfferingStatus)">@L["Os_" + o.OfferingStatus]</span></td><td class="r num">@o.Students</td></tr>
+            }
+            </tbody></table></div></div>
+        <div class="card"><div class="card-h"><h2>@L["CorrectionRequests"]</h2></div>
+            @if (Model.Corrections.Count == 0) { <p class="muted">@L["NoCorrections"]</p> }
+            <ul class="list">@foreach (var c in Model.Corrections.Take(6))
+            {
+                <li><div><b class="mono">@c.CourseCode</b> · @c.FirstName @c.LastName<br /><small>@(c.AssessmentName ?? L["FinalGrade"].Value): @Fmt.N(c.CurrentScore ?? c.CurrentFinalScore, 1) → <b>@Fmt.N(c.ProposedScore ?? c.ProposedFinalScore, 1)</b></small></div>
+                    <span class="when"><span class="badge @Fmt.Badge(c.RequestStatus)">@L["Rq_" + c.RequestStatus]</span></span></li>
+            }</ul></div>
+    </div>
 </div>

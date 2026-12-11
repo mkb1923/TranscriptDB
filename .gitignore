@@ -38,6 +38,10 @@ secrets.json
 _backup_*/
 *_backup_*/
 
+# Published application (setup.ps1 -> .\app; may hold appsettings.Local.json) and release archives
+/app/
+*.zip
+
 # Logs (run_all.ps1 output contains the server name and full data dumps)
 logs/
 *.log
@@ -62,3 +66,9 @@ Desktop.ini
 
 # Entire old Flask prototype
 /web/
+
+# v2 installer output
+app/
+logs/
+*.bak
+appsettings.Local.json

@@ -1,0 +1,81 @@
+@model StructureVm
+@{ ViewData["Title"] = L["AcademicStructure"]; ViewData["Crumb"] = L["Role_Administrator"]; var tab = Context.Request.Query["tab"].ToString(); if (tab == "") tab = "units"; }
+<div class="head"><div><div class="eyebrow">@L["Role_Administrator"]</div><h1>@L["AcademicStructure"]</h1><p class="sub">@L["StructureSub"]</p></div></div>
+<nav class="tabs"><a class="@(tab == "units" ? "on" : "")" href="?tab=units">@L["FacultiesDepartments"]</a><a class="@(tab == "programs" ? "on" : "")" href="?tab=programs">@L["Programs"]</a><a class="@(tab == "courses" ? "on" : "")" href="?tab=courses">@L["CourseCatalog"]</a></nav>
+@if (tab == "units")
+{
+<div class="grid g-main reveal">
+    <div class="stack">
+    @foreach (var f in Model.Faculties)
+    {
+        <div class="card"><div class="card-h"><h2><svg class="i"><use href="#i-building" /></svg>@f.FacultyName</h2><span class="badge">@f.FacultyCode</span></div>
+            <div class="table-wrap"><table class="t"><thead><tr><th>@L["Department"]</th><th class="r">@L["Programs"]</th><th class="r">@L["Courses"]</th><th class="r">@L["Instructors"]</th></tr></thead><tbody>
+            @foreach (var d in Model.Departments.Where(d => d.FacultyId == f.FacultyId)) { <tr><td><b class="mono">@d.DepartmentCode</b> @d.DepartmentName</td><td class="r num">@d.Programs</td><td class="r num">@d.Courses</td><td class="r num">@d.Instructors</td></tr> }
+            </tbody></table></div></div>
+    }
+    @{ var orphan = Model.Departments.Where(d => d.FacultyId is null).ToList(); }
+    @if (orphan.Count > 0)
+    {
+        <div class="card"><div class="card-h"><h2>@L["UnassignedDepartments"]</h2></div>
+            @foreach (var d in orphan)
+            {
+                <form method="post" asp-action="SetDepartmentFaculty" class="toolbar"><input type="hidden" name="departmentId" value="@d.DepartmentId" /><span style="flex:1"><b class="mono">@d.DepartmentCode</b> @d.DepartmentName</span>
+                    <select name="facultyId" style="width:auto" aria-label="@L["Faculty"]">@foreach (var f in Model.Faculties) { <option value="@f.FacultyId">@f.FacultyCode</option> }</select><button class="btn sm">@L["Assign"]</button></form>
+            }</div>
+    }
+    </div>
+    <div class="stack">
+        <div class="card"><div class="card-h"><h2>@L["NewFaculty"]</h2></div>
+            <form method="post" asp-action="CreateFaculty"><div class="form-row"><div class="field"><label for="fc">@L["Code"]</label><input id="fc" name="code" required maxlength="10" /></div><div class="field"><label for="fnm">@L["Name"]</label><input id="fnm" name="name" required maxlength="120" /></div></div><button class="btn primary block">@L["Create"]</button></form></div>
+        <div class="card"><div class="card-h"><h2>@L["NewDepartment"]</h2></div>
+            <form method="post" asp-action="CreateDepartment"><div class="form-row"><div class="field"><label for="dc">@L["Code"]</label><input id="dc" name="code" required maxlength="10" /></div><div class="field"><label for="df">@L["Faculty"]</label><select id="df" name="facultyId">@foreach (var f in Model.Faculties) { <option value="@f.FacultyId">@f.FacultyCode</option> }</select></div></div>
+                <div class="field"><label for="dn">@L["Name"]</label><input id="dn" name="name" required maxlength="120" /></div><button class="btn primary block">@L["Create"]</button></form></div>
+    </div>
+</div>
+}
+else if (tab == "programs")
+{
+<div class="grid g-main reveal">
+    <div class="card pad0"><div class="table-wrap"><table class="t"><thead><tr><th>@L["Program"]</th><th>@L["Department"]</th><th class="r">@L["RequiredEcts"]</th><th style="min-width:150px">@L["Curriculum"]</th><th class="r">@L["Students"]</th></tr></thead><tbody>
+    @foreach (var p in Model.Programs)
+    {
+        <tr><td><a asp-action="Program" asp-route-id="@p.ProgramId"><b class="mono">@p.ProgramCode</b></a><br /><small>@p.ProgramName · @p.DegreeLevel</small></td><td>@p.DepartmentCode</td><td class="r num">@Fmt.N(p.RequiredCredits, 0)</td>
+            <td><div class="meter-row" style="margin:0"><small class="num">@p.CurriculumCourses · @Fmt.N(p.CurriculumCredits, 0) @L["ECTS"]</small><span></span><div class="bar @(p.CurriculumCredits >= p.RequiredCredits ? "ok" : "warn")"><span style="width:@Fmt.Pct(p.CurriculumCredits, p.RequiredCredits)%"></span></div></div></td>
+            <td class="r num">@p.Students</td></tr>
+    }
+    </tbody></table></div></div>
+    <div class="card"><div class="card-h"><h2>@L["NewProgram"]</h2></div>
+        <form method="post" asp-action="CreateProgram">
+            <div class="form-row"><div class="field"><label for="pc">@L["Code"]</label><input id="pc" name="code" required maxlength="20" /></div><div class="field"><label for="pd">@L["Department"]</label><select id="pd" name="departmentId">@foreach (var d in Model.Departments) { <option value="@d.DepartmentId">@d.DepartmentCode</option> }</select></div></div>
+            <div class="field"><label for="pn">@L["Name"]</label><input id="pn" name="name" required maxlength="150" /></div>
+            <div class="form-row"><div class="field"><label for="pl">@L["DegreeLevel"]</label><select id="pl" name="level"><option>Bachelor</option><option>Master</option><option>Doctorate</option><option>Associate</option></select></div><div class="field"><label for="pcr">@L["RequiredEcts"]</label><input id="pcr" type="number" name="credits" value="240" min="1" step="1" required /></div></div>
+            <button class="btn primary block">@L["Create"]</button></form></div>
+</div>
+}
+else
+{
+<div class="grid g-main reveal">
+    <div class="card pad0"><div class="card-h" style="padding:16px 20px 0"><h2>@L["CourseCatalog"]</h2><input type="search" data-filter="#courses" placeholder="@L["Search"]" style="max-width:220px" /></div>
+        <div class="table-wrap"><table class="t" id="courses"><thead><tr><th>@L["Course"]</th><th>@L["Department"]</th><th class="r">@L["ECTS"]</th><th>@L["Prereq"]</th><th>@L["Status"]</th><th></th></tr></thead><tbody>
+        @foreach (var c in Model.Courses)
+        {
+            <tr><td><b class="mono">@c.CourseCode</b> @c.CourseName</td><td>@c.DepartmentCode</td><td class="r num">@Fmt.N(c.Credits, 0)</td><td><small>@c.Prerequisites</small></td>
+                <td><span class="badge @(c.IsActive ? "b-ok" : "b-err")">@(c.IsActive ? L["Active"] : L["Passive"])</span></td>
+                <td class="r"><form method="post" asp-action="CourseActive"><input type="hidden" name="id" value="@c.CourseId" /><input type="hidden" name="active" value="@(!c.IsActive)" /><button class="btn sm ghost">@(c.IsActive ? L["Deactivate"] : L["Activate"])</button></form></td></tr>
+        }
+        </tbody></table></div></div>
+    <div class="stack">
+        <div class="card"><div class="card-h"><h2>@L["NewCourse"]</h2></div>
+            <form method="post" asp-action="CreateCourse">
+                <div class="form-row"><div class="field"><label for="cc">@L["Code"]</label><input id="cc" name="code" required maxlength="20" /></div><div class="field"><label for="cd">@L["Department"]</label><select id="cd" name="departmentId">@foreach (var d in Model.Departments) { <option value="@d.DepartmentId">@d.DepartmentCode</option> }</select></div></div>
+                <div class="field"><label for="cn">@L["Name"]</label><input id="cn" name="name" required maxlength="150" /></div>
+                <div class="field"><label for="ccr">@L["ECTS"]</label><input id="ccr" type="number" name="credits" value="6" min="0.5" step="0.5" required /></div>
+                <button class="btn primary block">@L["Create"]</button></form></div>
+        <div class="card"><div class="card-h"><h2>@L["Prerequisites"]</h2></div>
+            <form method="post" asp-action="Prerequisite">
+                <div class="field"><label for="pq1">@L["Course"]</label><select id="pq1" name="courseId">@foreach (var c in Model.Courses) { <option value="@c.CourseId">@c.CourseCode</option> }</select></div>
+                <div class="field"><label for="pq2">@L["Prereq"]</label><select id="pq2" name="prerequisiteId">@foreach (var c in Model.Courses) { <option value="@c.CourseId">@c.CourseCode</option> }</select></div>
+                <div class="actions"><button class="btn ok" name="add" value="true">@L["Add"]</button><button class="btn danger" name="add" value="false">@L["Remove"]</button></div></form></div>
+    </div>
+</div>
+}

@@ -1,0 +1,31 @@
+@model TranscriptVm
+@{
+    var groups = Model.Courses.GroupBy(c => (c.YearLabel, c.TermName)).ToList();
+}
+@if (groups.Count == 0) { <div class="empty"><svg class="i"><use href="#i-doc" /></svg><p>@L["NoCoursesYet"]</p></div> }
+@foreach (var sem in groups)
+{
+    var st = Model.Semesters.FirstOrDefault(x => x.YearLabel == sem.Key.YearLabel && x.TermName == sem.Key.TermName);
+    <div class="card pad0 mt">
+        <div class="card-h" style="padding:16px 20px 0">
+            <h3>@sem.Key.YearLabel · @L["Term_" + sem.Key.TermName]</h3>
+            <span class="hint num">@L["ECTS"] @Fmt.N(st?.Credits, 0) · @L["Average"] @Fmt.N(st?.SemesterAverage) · @L["Gpa"] <b>@Fmt.N(st?.SemesterGpa)</b></span>
+        </div>
+        <div style="padding:0 20px 18px"><div class="table-wrap"><table class="t">
+            <thead><tr><th>@L["Code"]</th><th>@L["Course"]</th><th class="r">@L["ECTS"]</th><th class="c">@L["Attempt"]</th><th class="r">@L["Score"]</th><th class="c">@L["Grade"]</th><th class="r">@L["Points"]</th><th>@L["Status"]</th></tr></thead>
+            <tbody>
+            @foreach (var c in sem)
+            {
+                <tr>
+                    <td><b>@c.CourseCode</b></td><td>@c.CourseName</td><td class="r num">@Fmt.N(c.CreditsAtOffering, 0)</td>
+                    <td class="c">@if (c.AttemptNumber > 1) { <span class="badge b-copper">@c.AttemptNumber.</span> } else { <span class="muted">1</span> }</td>
+                    <td class="r num">@Fmt.N(c.FinalScore)</td>
+                    <td class="c">@if (c.LetterGrade is not null) { <span class="grade @Fmt.Grade(c.LetterGrade)">@c.LetterGrade</span> } else { <span class="muted">–</span> }</td>
+                    <td class="r num">@Fmt.N(c.GradePoint)</td>
+                    <td><span class="badge @Fmt.Badge(c.EnrollmentStatus)">@L["En_" + c.EnrollmentStatus]</span></td>
+                </tr>
+            }
+            </tbody>
+        </table></div></div>
+    </div>
+}

@@ -1,0 +1,32 @@
+@model RegistrarHomeVm
+@{
+    ViewData["Title"] = L["RegistrarHome"]; ViewData["Crumb"] = L["Role_Registrar"];
+    var o = Model.Overview;
+    var st = new { items = Model.Statuses.Select(x => new { label = L["St_" + x.Label].Value, value = x.Value, color = x.Label switch { "Active" => "c4", "Graduated" => "c5", "Suspended" => "c6", _ => "c3" } }), center = new { value = Model.Statuses.Sum(x => x.Value).ToString(), label = L["Students"].Value } };
+    var days = Enumerable.Range(0, 14).Select(i => DateTime.UtcNow.Date.AddDays(i - 13)).ToList();
+    var req = new { labels = days.Select(d => d.ToString("dd.MM")).ToArray(), dec = 0, series = new object[] { new { name = L["RegRequests"].Value, values = days.Select(d => (decimal?)(Model.Requests.FirstOrDefault(r => r.Day.Date == d)?.Requests ?? 0)).ToArray(), color = "c1" } } };
+}
+<div class="head"><div><div class="eyebrow">@L["Role_Registrar"]</div><h1>@L["RegistrarHome"]</h1><p class="sub">@L["RegistrarSub"]</p></div>
+    <div class="actions"><a class="btn primary" asp-action="NewStudent"><svg class="i"><use href="#i-plus" /></svg>@L["NewStudent"]</a></div></div>
+<div class="grid g3 reveal">
+    <a class="card kpi accent" asp-action="Registrations" style="text-decoration:none"><div class="label"><svg class="i"><use href="#i-inbox" /></svg>@L["PendingRegistrations"]</div><div class="value num" data-count="@o.PendingRegistrations">@o.PendingRegistrations</div><div class="foot-note">@L["OpenQueue"] →</div></a>
+    <a class="card kpi" asp-action="Corrections" style="text-decoration:none;color:inherit"><div class="label"><svg class="i"><use href="#i-pen" /></svg>@L["PendingCorrections"]</div><div class="value num">@o.PendingCorrections</div></a>
+    <a class="card kpi" asp-action="Transcripts" style="text-decoration:none;color:inherit"><div class="label"><svg class="i"><use href="#i-stamp" /></svg>@L["PendingTranscripts"]</div><div class="value num">@o.PendingTranscripts</div></a>
+    <a class="card kpi" asp-action="Graduation" style="text-decoration:none;color:inherit"><div class="label"><svg class="i"><use href="#i-cap" /></svg>@L["GraduationCandidates"]</div><div class="value num">@o.GraduationCandidates</div></a>
+    <a class="card kpi" asp-action="Students" style="text-decoration:none;color:inherit"><div class="label"><svg class="i"><use href="#i-users" /></svg>@L["ActiveStudents"]</div><div class="value num" data-count="@o.ActiveStudents">@o.ActiveStudents</div></a>
+    <div class="card kpi"><div class="label"><svg class="i"><use href="#i-alert" /></svg>@L["AttendanceViolations"]</div><div class="value num">@o.AttendanceViolations</div></div>
+</div>
+<div class="grid g-main mt">
+    <div class="stack">
+        <div class="card"><div class="card-h"><h2>@L["RegRequests14"]</h2></div><script type="application/json" id="req">@Fmt.Json(req)</script><div class="chart" data-chart="bar" data-src="req" data-height="220"></div></div>
+        <div class="card"><div class="card-h"><h2>@L["RegistrationQueue"]</h2><a asp-action="Registrations">@L["SeeAll"] →</a></div>
+            @if (Model.Queue.Count == 0) { <p class="muted">@L["QueueEmpty"]</p> }
+            <ul class="list">@foreach (var q in Model.Queue) { <li><div class="avatar" style="background:var(--copper-soft);color:var(--copper)">@Fmt.Initials(q.FirstName + " " + q.LastName)</div><div><b>@q.FirstName @q.LastName</b> → <span class="mono">@q.CourseCode</span><br /><small>@q.StudentNumber · @q.ProgramCode</small></div><span class="when">@Fmt.Dt(q.RequestedAt)</span></li> }</ul></div>
+    </div>
+    <div class="stack">
+        <div class="card"><div class="card-h"><h2>@L["StudentStatuses"]</h2></div><script type="application/json" id="st">@Fmt.Json(st)</script><div class="chart" data-chart="donut" data-src="st" data-height="200"></div></div>
+        <div class="card"><div class="card-h"><h2>@L["PendingCorrections"]</h2><a asp-action="Corrections">@L["SeeAll"] →</a></div>
+            @if (Model.Corrections.Count == 0) { <p class="muted">@L["NoCorrections"]</p> }
+            <ul class="list">@foreach (var c in Model.Corrections.Take(5)) { <li><div><b class="mono">@c.CourseCode</b> · @c.FirstName @c.LastName<br /><small>@(c.AssessmentName ?? L["FinalGrade"].Value): @Fmt.N(c.CurrentScore ?? c.CurrentFinalScore, 1) → <b>@Fmt.N(c.ProposedScore ?? c.ProposedFinalScore, 1)</b> · @c.RequestedBy</small></div></li> }</ul></div>
+    </div>
+</div>

@@ -1,0 +1,17 @@
+@model StudentCreateVm
+@{ ViewData["Title"] = L["NewStudent"]; ViewData["Crumb"] = L["Role_Registrar"]; }
+<div class="head"><div><div class="eyebrow">@L["Role_Registrar"]</div><h1>@L["NewStudent"]</h1><p class="sub">@L["NewStudentSub"]</p></div></div>
+<form method="post" class="card reveal" style="max-width:820px" autocomplete="off">
+    <h3>@L["PersonalInfo"]</h3>
+    <div class="form-row mt"><div class="field"><label for="fn">@L["FirstName"]</label><input id="fn" name="firstName" required maxlength="50" /></div><div class="field"><label for="ln">@L["LastName"]</label><input id="ln" name="lastName" required maxlength="50" /></div></div>
+    <div class="form-row"><div class="field"><label for="dob">@L["DateOfBirth"]</label><input id="dob" type="date" name="dateOfBirth" max="@DateTime.Today.AddYears(-15).ToString("yyyy-MM-dd")" /></div><div class="field"><label for="em">E-posta / Email</label><input id="em" type="email" name="email" required maxlength="120" /></div></div>
+    <h3 class="mt">@L["AcademicInfo"]</h3>
+    <div class="form-row mt"><div class="field"><label for="sn">@L["StudentNumber"]</label><input id="sn" name="studentNumber" required maxlength="20" pattern="[0-9]{6,20}" /></div>
+        <div class="field"><label for="pr">@L["Program"]</label><select id="pr" name="programId" required>@foreach (var p in Model.Programs) { <option value="@p.Id">@p.Text</option> }</select></div></div>
+    <div class="field"><label for="se">@L["AdmissionTerm"]</label><select id="se" name="admissionSemesterId" required>@foreach (var s in Model.Semesters) { <option value="@s.Id">@Fmt.SemLabel(s.Text, L)</option> }</select></div>
+    <h3 class="mt">@L["AccountInfo"]</h3>
+    <div class="form-row mt"><div class="field"><label for="un">@L["Username"]</label><input id="un" name="username" required maxlength="50" pattern="[a-z0-9._-]{3,50}" /></div>
+        <div class="field"><label for="pw">@L["InitialPassword"]</label><input id="pw" type="password" name="password" required minlength="8" autocomplete="new-password" /></div></div>
+    <p class="muted" style="font-size:12.5px">@L["InitialPasswordNote"]</p>
+    <div class="actions mt"><button class="btn primary">@L["Create"]</button><a class="btn ghost" asp-action="Students">@L["Cancel"]</a></div>
+</form>

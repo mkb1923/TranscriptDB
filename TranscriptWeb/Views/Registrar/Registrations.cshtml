@@ -1,0 +1,28 @@
+@model List<RegQueueRow>
+@{ ViewData["Title"] = L["RegistrationQueue"]; ViewData["Crumb"] = L["Role_Registrar"]; }
+<div class="head"><div><div class="eyebrow">@L["Role_Registrar"]</div><h1>@L["RegistrationQueue"]</h1><p class="sub">@L["QueueSub", Model.Count]</p></div></div>
+@if (Model.Count == 0) { <div class="card"><div class="empty"><svg class="i"><use href="#i-inbox" /></svg><p>@L["QueueEmpty"]</p></div></div> }
+else
+{
+<form method="post" asp-action="DecideRegistrations" class="reveal">
+    <div class="card toolbar">
+        <div class="field" style="flex:1;min-width:220px"><label for="note">@L["DecisionNote"]</label><input id="note" name="note" maxlength="300" placeholder="@L["DecisionNoteHint"]" /></div>
+        <button class="btn ok" name="decision" value="Approved"><svg class="i"><use href="#i-check" /></svg>@L["ApproveSelected"]</button>
+        <button class="btn danger" name="decision" value="Rejected"><svg class="i"><use href="#i-x" /></svg>@L["RejectSelected"]</button>
+        <input type="search" placeholder="@L["Search"]" data-filter="#queue" style="max-width:200px" />
+    </div>
+    <div class="card pad0 mt"><div class="table-wrap"><table class="t" id="queue"><thead><tr><th><input type="checkbox" data-check-all="ids" aria-label="@L["All"]" /></th><th>@L["Student"]</th><th>@L["Course"]</th><th>@L["Semester"]</th><th class="r">@L["ECTS"]</th><th class="r">@L["Seats"]</th><th>@L["Checks"]</th><th>@L["RequestedAt"]</th></tr></thead><tbody>
+    @foreach (var q in Model)
+    {
+        var full = q.Capacity is not null && q.SeatsTaken >= q.Capacity;
+        <tr><td><input type="checkbox" name="ids" value="@q.RequestId" aria-label="@q.StudentNumber @q.CourseCode" /></td>
+            <td><b>@q.FirstName @q.LastName</b><br /><small class="mono">@q.StudentNumber · @q.ProgramCode</small></td>
+            <td><b class="mono">@q.CourseCode</b> @q.SectionCode<br /><small>@q.CourseName</small></td><td>@Fmt.Term(q.YearLabel, q.TermName, L)</td>
+            <td class="r num">@Fmt.N(q.CreditsAtOffering, 0)</td><td class="r num">@q.SeatsTaken@(q.Capacity is null ? "" : "/" + q.Capacity)</td>
+            <td>@if (full) { <span class="badge b-err">@L["Full"]</span> } @if (!string.IsNullOrEmpty(q.Conflicts)) { <span class="badge b-err" title="@q.Conflicts">@L["TimeConflict"]: @q.Conflicts</span> } @if (!full && string.IsNullOrEmpty(q.Conflicts)) { <span class="badge b-ok">@L["NoIssues"]</span> }</td>
+            <td><small>@Fmt.Dt(q.RequestedAt)</small></td></tr>
+    }
+    </tbody></table></div></div>
+    <p class="muted mt" style="font-size:12.5px">@L["QueueNote"]</p>
+</form>
+}

@@ -1,0 +1,45 @@
+@model List<UserRow>
+@{ ViewData["Title"] = L["UsersRoles"]; ViewData["Crumb"] = L["Role_Administrator"]; var deps = (List<Option>)ViewBag.Departments; var me = User.UserId(); }
+<div class="head"><div><div class="eyebrow">@L["Role_Administrator"]</div><h1>@L["UsersRoles"]</h1><p class="sub">@L["UsersSub"]</p></div>
+    <div class="actions"><button type="button" class="btn primary" data-open-dialog="newuser"><svg class="i"><use href="#i-plus" /></svg>@L["NewStaffUser"]</button></div></div>
+<form method="get" class="card toolbar"><div class="field" style="flex:1"><label for="q">@L["Search"]</label><input type="search" id="q" name="q" value="@ViewBag.Q" /></div><button class="btn">@L["Filter"]</button></form>
+<div class="card pad0 mt reveal"><div class="table-wrap"><table class="t"><thead><tr><th>@L["User"]</th><th>@L["Roles"]</th><th>@L["Status"]</th><th>@L["LastLogin"]</th><th class="r">@L["Actions"]</th></tr></thead><tbody>
+@foreach (var u in Model)
+{
+    var roles = (u.Roles ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    var locked = u.LockedUntil is not null && u.LockedUntil > DateTime.UtcNow;
+    <tr><td><b>@(u.DisplayName ?? u.Username)</b><br /><small class="mono">@u.Username</small> <small>@u.Email</small></td>
+        <td>@foreach (var r in roles) { <span class="badge b-info">@L["Role_" + r]</span> }</td>
+        <td><span class="badge @Fmt.Badge(u.AccountStatus)">@L["As_" + u.AccountStatus]</span>@if (locked) { <br /><span class="badge b-err">@L["TempLocked"]</span> }@if (u.NeedsPassword) { <br /><span class="badge b-warn">@L["NoPasswordSet"]</span> }</td>
+        <td><small>@Fmt.Dt(u.LastLoginAt)</small>@if (u.FailedLoginCount > 0) { <br /><small style="color:var(--err)">@L["FailedN", u.FailedLoginCount]</small> }</td>
+        <td class="r" style="white-space:nowrap">
+            @if (locked) { <form method="post" asp-action="Unlock" asp-route-id="@u.UserId"><button class="btn sm ghost"><svg class="i"><use href="#i-lock" /></svg>@L["Unlock"]</button></form> }
+            <button type="button" class="btn sm ghost" data-open-dialog="manage" data-set-id="@u.UserId" data-set-who="@u.Username" data-set-status="@u.AccountStatus" @(u.UserId == me ? "disabled" : "")>@L["Manage"]</button>
+        </td></tr>
+}
+</tbody></table></div></div>
+
+<dialog id="manage">
+    <h3>@L["Manage"]: <span data-field="who"></span></h3>
+    <form method="post" asp-action="AccountStatus" class="toolbar mt" data-confirm="@L["ConfirmAccountStatus"]">
+        <input type="hidden" name="id" /><div class="field" style="flex:1"><label for="mst">@L["AccountStatus"]</label><select id="mst" name="status">@foreach (var s in new[] { "Active", "Locked", "Closed" }) { <option value="@s">@L["As_" + s]</option> }</select></div><button class="btn">@L["Save"]</button></form>
+    <form method="post" asp-action="Role" class="toolbar">
+        <input type="hidden" name="id" /><div class="field" style="flex:1"><label for="mr">@L["Role"]</label><select id="mr" name="role"><option value="Administrator">@L["Role_Administrator"]</option><option value="Registrar">@L["Role_Registrar"]</option><option value="Instructor">@L["Role_Instructor"]</option><option value="Student">@L["Role_Student"]</option></select></div>
+        <button class="btn ok" name="grant" value="true">@L["Grant"]</button><button class="btn danger" name="grant" value="false">@L["Revoke"]</button></form>
+    <form method="post" asp-action="ResetPassword" class="toolbar" data-confirm="@L["ConfirmResetPassword"]">
+        <input type="hidden" name="id" /><div class="field" style="flex:1"><label for="mpw">@L["NewPassword"]</label><input id="mpw" type="password" name="password" minlength="8" required autocomplete="new-password" /></div><button class="btn">@L["ResetPassword"]</button></form>
+    <p class="muted" style="font-size:12.5px">@L["ManageNote"]</p>
+    <div class="actions" style="justify-content:flex-end"><button type="button" class="btn ghost" data-close-dialog>@L["Close"]</button></div>
+</dialog>
+
+<dialog id="newuser"><form method="post" asp-action="CreateUser" autocomplete="off">
+    <h3>@L["NewStaffUser"]</h3>
+    <div class="form-row mt"><div class="field"><label for="nu">@L["Username"]</label><input id="nu" name="username" required pattern="[a-z0-9._-]{3,50}" /></div><div class="field"><label for="ne">E-posta / Email</label><input id="ne" type="email" name="email" required /></div></div>
+    <div class="form-row"><div class="field"><label for="nr">@L["Role"]</label><select id="nr" name="role"><option value="Instructor">@L["Role_Instructor"]</option><option value="Registrar">@L["Role_Registrar"]</option><option value="Administrator">@L["Role_Administrator"]</option></select></div>
+        <div class="field"><label for="np">@L["InitialPassword"]</label><input id="np" type="password" name="password" minlength="8" required autocomplete="new-password" /></div></div>
+    <fieldset style="border:1px dashed var(--line-2);border-radius:10px;padding:10px 12px"><legend class="muted" style="font-size:12.5px">@L["InstructorOnly"]</legend>
+        <div class="form-row"><div class="field"><label for="nt">@L["Title"]</label><input id="nt" name="title" placeholder="Dr." /></div><div class="field"><label for="nd">@L["Department"]</label><select id="nd" name="departmentId"><option value="">—</option>@foreach (var d in deps) { <option value="@d.Id">@d.Text</option> }</select></div></div>
+        <div class="form-row"><div class="field"><label for="nf">@L["FirstName"]</label><input id="nf" name="firstName" /></div><div class="field"><label for="nl">@L["LastName"]</label><input id="nl" name="lastName" /></div></div></fieldset>
+    <p class="muted" style="font-size:12.5px;margin-top:8px">@L["StudentsByRegistrar"]</p>
+    <div class="actions mt" style="justify-content:flex-end"><button type="button" class="btn ghost" data-close-dialog>@L["Cancel"]</button><button class="btn primary">@L["Create"]</button></div>
+</form></dialog>

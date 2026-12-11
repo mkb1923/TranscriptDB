@@ -1,0 +1,42 @@
+@model SecurityVm
+@{ ViewData["Title"] = L["AuditSecurity"]; ViewData["Crumb"] = L["Role_Administrator"]; var tab = Context.Request.Query["tab"].ToString(); if (tab == "") tab = "audit";
+   var tables = new[] { "Users", "User_Roles", "Students", "Enrollments", "Final_Grades", "Assessment_Results", "Grade_Correction_Requests", "Registration_Requests", "Transcript_Requests", "Course_Offerings", "System_Settings" };
+   var failed = Model.Logins.Count(l => !l.Succeeded); }
+<div class="head"><div><div class="eyebrow">@L["Role_Administrator"]</div><h1>@L["AuditSecurity"]</h1><p class="sub">@L["SecuritySub"]</p></div></div>
+<nav class="tabs"><a class="@(tab == "audit" ? "on" : "")" href="?tab=audit">@L["AuditLog"]</a><a class="@(tab == "logins" ? "on" : "")" href="?tab=logins">@L["LoginEvents"] @if (failed > 0) { <span class="badge b-err">@failed</span> }</a><a class="@(tab == "policy" ? "on" : "")" href="?tab=policy">@L["SecurityPolicy"]</a></nav>
+@if (tab == "audit")
+{
+    <form method="get" class="card toolbar"><input type="hidden" name="tab" value="audit" />
+        <div class="field"><label for="tb">@L["Table"]</label><select id="tb" name="table" data-autosubmit><option value="">@L["All"]</option>@foreach (var t in tables) { <option selected="@(Model.Table == t)">@t</option> }</select></div>
+        <input type="search" data-filter="#audit" placeholder="@L["Search"]" style="max-width:240px" /></form>
+    <div class="card pad0 mt reveal"><div class="table-wrap"><table class="t" id="audit"><thead><tr><th>@L["Time"]</th><th>@L["Table"]</th><th>@L["Operation"]</th><th>@L["Key"]</th><th>@L["Actor"]</th><th>@L["Change"]</th></tr></thead><tbody>
+    @foreach (var a in Model.Audit)
+    {
+        <tr><td><small>@Fmt.Dt(a.EventTime)</small></td><td class="mono">@a.TableName</td><td><span class="badge @(a.Operation == "DELETE" ? "b-err" : a.Operation == "INSERT" ? "b-ok" : "b-warn")">@a.Operation</span></td><td class="mono"><small>@a.RowKey</small></td>
+            <td>@(a.ActorUsername ?? "—")<br /><small class="muted">@a.DbUser</small></td>
+            <td style="max-width:420px"><details><summary><small>@L["Details"]</small></summary>@if (a.OldValues is not null) { <pre class="mono" style="white-space:pre-wrap;font-size:11.5px;color:var(--err)">@a.OldValues</pre> }@if (a.NewValues is not null) { <pre class="mono" style="white-space:pre-wrap;font-size:11.5px;color:var(--ok)">@a.NewValues</pre> }</details></td></tr>
+    }
+    @if (Model.Audit.Count == 0) { <tr><td colspan="6" class="muted">@L["NoResults"]</td></tr> }
+    </tbody></table></div></div>
+}
+else if (tab == "logins")
+{
+    <form method="get" class="card toolbar"><input type="hidden" name="tab" value="logins" />
+        <div class="seg"><a class="btn sm @(Model.FailedOnly ? "ghost" : "")" href="?tab=logins">@L["All"]</a><a class="btn sm @(Model.FailedOnly ? "" : "ghost")" href="?tab=logins&failedOnly=true">@L["FailedOnly"]</a></div></form>
+    <div class="card pad0 mt reveal"><div class="table-wrap"><table class="t"><thead><tr><th>@L["Time"]</th><th>@L["Username"]</th><th>@L["Result"]</th><th>IP</th></tr></thead><tbody>
+    @foreach (var l in Model.Logins)
+    {
+        <tr><td><small>@Fmt.Dt(l.EventTime)</small></td><td class="mono">@l.Username</td><td><span class="badge @(l.Succeeded ? "b-ok" : "b-err")">@L["Lo_" + l.Outcome]</span></td><td class="mono"><small>@l.ClientIp</small></td></tr>
+    }
+    @if (Model.Logins.Count == 0) { <tr><td colspan="4" class="muted">@L["NoResults"]</td></tr> }
+    </tbody></table></div></div>
+}
+else
+{
+    <div class="grid g2 reveal">
+        <div class="card"><div class="card-h"><h2><svg class="i"><use href="#i-shield" /></svg>@L["AppLayer"]</h2></div><ul class="list" style="font-size:13.5px">
+            @foreach (var k in new[] { "Sec_Pbkdf2", "Sec_Lockout", "Sec_Cookie", "Sec_Csrf", "Sec_Csp", "Sec_Roles" }) { <li><svg class="i" style="color:var(--ok)"><use href="#i-check" /></svg><span>@L[k]</span></li> }</ul></div>
+        <div class="card"><div class="card-h"><h2><svg class="i"><use href="#i-lock" /></svg>@L["DbLayer"]</h2></div><ul class="list" style="font-size:13.5px">
+            @foreach (var k in new[] { "Sec_AppUser", "Sec_ProcAuth", "Sec_Audit", "Sec_NoDelete", "Sec_Versioned", "Sec_Deny" }) { <li><svg class="i" style="color:var(--ok)"><use href="#i-check" /></svg><span>@L[k]</span></li> }</ul></div>
+    </div>
+}

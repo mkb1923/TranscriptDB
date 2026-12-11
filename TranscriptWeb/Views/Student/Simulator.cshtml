@@ -1,0 +1,90 @@
+@model SimulatorVm
+@{
+    ViewData["Title"] = L["Simulator"]; ViewData["Crumb"] = L["Role_Student"];
+    var cum = Model.Cumulative;
+    var repeatCodes = Model.Repeatable.Select(r => r.CourseCode).ToHashSet();
+    var data = new
+    {
+        policy = cum?.RepeatPolicy ?? "LATEST",
+        credits = cum?.CountedCredits ?? 0,
+        points = cum?.QualityPoints ?? 0,
+        bands = Model.Bands.OrderByDescending(b => b.GradePoint).Select(b => new { l = b.LetterGrade, p = b.GradePoint }),
+        repeat = Model.Repeatable.Select(r => new { id = r.CourseId, code = r.CourseCode, cr = r.CreditsAtOffering, gp = r.GradePoint }),
+        fz = new Dictionary<string, string> {
+            ["Reachable"] = L["Fz_Reachable"].Value, ["Unreachable (> 4.00)"] = L["Fz_Unreachable"].Value,
+            ["Target already met"] = L["Fz_Met"].Value, ["Target not met; no incoming credits"] = L["Fz_NoCredits"].Value,
+            ["No additional positive grade-point requirement"] = L["Fz_Free"].Value },
+        sc = new Dictionary<string, string> { ["ALL"] = L["Sc_ALL"].Value, ["LATEST_REPLACE"] = L["Sc_LATEST"].Value, ["BEST_REPLACE_IF_IMPROVED"] = L["Sc_BEST"].Value, ["BEST_NO_REPLACEMENT"] = L["Sc_BESTNO"].Value },
+        required = L["RequiredGpa"].Value, ects = L["ECTS"].Value
+    };
+}
+<div class="head"><div><div class="eyebrow">@L["Role_Student"]</div><h1>@L["SimulatorTitle"]</h1><p class="sub">@L["SimulatorSub"]</p></div>
+    <div class="actions"><span class="chip">@L["RepeatPolicy"]: <b>@(cum?.RepeatPolicy ?? "–")</b></span></div></div>
+<script type="application/json" id="sim-data">@Fmt.Json(data)</script>
+@Html.AntiForgeryToken()
+<div class="grid g-main reveal" id="sim">
+    <div class="stack">
+        <div class="card">
+            <div class="card-h"><h2>@L["ThisSemesterGrades"]</h2><span class="hint">@L["ThisSemesterHint"]</span></div>
+            @if (Model.Courses.Count == 0) { <div class="empty"><svg class="i"><use href="#i-book" /></svg><p>@L["NoCurrentCourses"]</p></div> }
+            else
+            {
+                <div class="table-wrap"><table class="t"><thead><tr><th>@L["Course"]</th><th class="r">@L["ECTS"]</th><th>@L["ExpectedGrade"]</th></tr></thead><tbody>
+                @foreach (var c in Model.Courses)
+                {
+                    var rep = Model.Repeatable.FirstOrDefault(r => r.CourseCode == c.CourseCode);
+                    <tr><td><b class="mono">@c.CourseCode</b> <small>@c.CourseName</small>@if (rep is not null) { <br /><span class="badge b-warn">@L["RetakeOf", rep.LetterGrade]</span> }</td>
+                        <td class="r num">@Fmt.N(c.CreditsAtOffering, 0)</td>
+                        <td style="width:130px"><select data-sim-course data-cr="@c.CreditsAtOffering.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-rep="@(rep?.CourseId)">
+                            <option value="">—</option>
+                            @foreach (var b in Model.Bands.OrderByDescending(b => b.GradePoint)) { <option value="@b.GradePoint.ToString(System.Globalization.CultureInfo.InvariantCulture)">@b.LetterGrade (@Fmt.N(b.GradePoint))</option> }
+                        </select></td></tr>
+                }
+                </tbody></table></div>
+            }
+        </div>
+        <div class="card">
+            <div class="card-h"><h2>@L["RetakePlan"]</h2><span class="hint">@L["RetakeHint"]</span></div>
+            @{ var others = Model.Repeatable.Where(r => !Model.Courses.Any(c => c.CourseCode == r.CourseCode)).ToList(); }
+            @if (others.Count == 0) { <p class="muted">@L["NoRetakeCandidates"]</p> }
+            else
+            {
+                <div class="table-wrap"><table class="t"><thead><tr><th>@L["Course"]</th><th>@L["CurrentGrade"]</th><th class="r">@L["ECTS"]</th><th>@L["NewGrade"]</th></tr></thead><tbody>
+                @foreach (var r in others)
+                {
+                    <tr><td class="mono"><b>@r.CourseCode</b></td><td><span class="grade @Fmt.Grade(r.LetterGrade)">@r.LetterGrade</span></td><td class="r num">@Fmt.N(r.CreditsAtOffering, 0)</td>
+                        <td style="width:130px"><select data-sim-repeat="@r.CourseId" data-cr="@r.CreditsAtOffering.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-old="@r.GradePoint.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                            <option value="">@L["NoRetake"]</option>
+                            @foreach (var b in Model.Bands.Where(b => b.IsPassing).OrderByDescending(b => b.GradePoint)) { <option value="@b.GradePoint.ToString(System.Globalization.CultureInfo.InvariantCulture)">@b.LetterGrade (@Fmt.N(b.GradePoint))</option> }
+                        </select></td></tr>
+                }
+                </tbody></table></div>
+            }
+        </div>
+        <div class="card">
+            <div class="card-h"><h2>@L["FutureSemesters"]</h2><span class="hint">@L["FutureHint"]</span></div>
+            <div class="form-row">
+                <div class="field"><label for="fx-cr">@L["FutureCredits"]: <b class="num" id="fx-cr-v">0</b> @L["ECTS"]</label><input type="range" id="fx-cr" min="0" max="180" step="6" value="0" /></div>
+                <div class="field"><label for="fx-gp">@L["ExpectedGpa"]: <b class="num" id="fx-gp-v">3.00</b></label><input type="range" id="fx-gp" min="0" max="4" step="0.05" value="3" /></div>
+            </div>
+        </div>
+    </div>
+    <div class="stack">
+        <div class="card feature">
+            <small>@L["ProjectedCgpa"]</small>
+            <div class="big num" id="sim-proj">@Fmt.N(cum?.CumulativeGpa)</div>
+            <p class="muted" style="margin-top:4px">@L["CurrentCgpa"]: <b class="num">@Fmt.N(cum?.CumulativeGpa)</b> · <span id="sim-delta"></span></p>
+            <div class="bar" style="margin-top:14px;background:rgba(255,255,255,.12)"><span id="sim-bar" style="width:@Fmt.Pct(cum?.CumulativeGpa, 4)%"></span></div>
+            <p class="muted" style="margin-top:10px;font-size:12.5px">@L["CountedCredits"]: <b class="num" id="sim-cr">@Fmt.N(cum?.CountedCredits, 0)</b> @L["ECTS"]</p>
+        </div>
+        <div class="card">
+            <div class="card-h"><h2>@L["TargetCgpa"]</h2></div>
+            <div class="field"><label for="tg">@L["TargetCgpa"]: <b class="num" id="tg-v">3.00</b></label><input type="range" id="tg" min="1" max="4" step="0.01" value="3" /></div>
+            <p id="tg-out" class="muted" style="margin:10px 0 14px"></p>
+            <button type="button" class="btn ghost block" id="tg-verify"><svg class="i"><use href="#i-shield" /></svg>@L["VerifyOnServer"]</button>
+            <ul class="list" id="tg-server" style="margin-top:12px;font-size:13.5px"></ul>
+            <p class="muted" style="font-size:12px;margin-top:10px">@L["SimulatorNote"]</p>
+        </div>
+    </div>
+</div>
+@section Scripts { <script src="~/js/simulator.js" asp-append-version="true"></script> }

@@ -1,0 +1,27 @@
+@model List<NotificationRow>
+@{ ViewData["Title"] = L["Notifications"]; ViewData["Crumb"] = L["Account"]; }
+<div class="head">
+    <div><div class="eyebrow">@L["Account"]</div><h1>@L["Notifications"]</h1><p class="sub">@L["NotificationsSub"]</p></div>
+    @if (Model.Any(n => n.ReadAt is null))
+    {
+        <form method="post" asp-action="Read"><button class="btn">@L["MarkAllRead"]</button></form>
+    }
+</div>
+<div class="card">
+    @if (Model.Count == 0) { <div class="empty"><svg class="i"><use href="#i-inbox" /></svg><p>@L["NoNotifications"]</p></div> }
+    else
+    {
+        <ul class="list">
+            @foreach (var n in Model)
+            {
+                <li class="@(n.ReadAt is null ? "unread" : "")">
+                    <partial name="_Notification" model="n" />
+                    @if (n.ReadAt is null)
+                    {
+                        <form method="post" asp-action="Read" asp-route-id="@n.NotificationId"><button class="btn sm ghost" title="@L["MarkRead"]"><svg class="i"><use href="#i-check" /></svg></button></form>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</div>

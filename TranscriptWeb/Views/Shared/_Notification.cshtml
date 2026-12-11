@@ -1,0 +1,11 @@
+@model NotificationRow
+@{
+    var icon = Model.Category switch { "Grade" => "i-chart", "Registration" => "i-plus", "Attendance" => "i-check", "Exam" => "i-pen", "Correction" => "i-pen", "Transcript" => "i-stamp", "Graduation" => "i-cap", _ => "i-bell" };
+    var arg2 = Model.MessageKey == "N_CorrectionDecided" && Model.Arg2 is not null ? L["Rq_" + Model.Arg2].Value : Model.Arg2;
+}
+<span class="ico"><svg class="i"><use href="#@icon" /></svg></span>
+<div style="min-width:0;flex:1">
+    <div><b>@L[Model.MessageKey + "_T"]</b></div>
+    <div class="muted" style="font-size:13.5px">@L[Model.MessageKey, Model.Arg1 ?? "", arg2 ?? ""]</div>
+</div>
+<span class="when">@Fmt.Dt(Model.CreatedAt)</span>

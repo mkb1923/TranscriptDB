@@ -13,15 +13,25 @@ DefaultTypeMap.MatchNamesWithUnderscores = true;   // user_id -> UserId
 
 // Maintenance command (writes Users.password_hash through usp_SetPasswordHash):
 //   dotnet run -- set-password <username> [--actor admin]
+//   dotnet run -- seed-demo-passwords      (installer: sets every account that still has the demo placeholder)
 if (args.Length > 0 && args[0] == "set-password")
     return await SetPasswordCommand.RunAsync(args);
+if (args.Length > 0 && args[0] == "seed-demo-passwords")
+    return await SetPasswordCommand.SeedDemoAsync();
 
 var builder = WebApplication.CreateBuilder(args);
+// appsettings.Local.json is written by setup.ps1 (SQL Server instance, demo flag); environment variables still win
+builder.Configuration.AddJsonFile(Path.Combine(AppContext.BaseDirectory, "appsettings.Local.json"), optional: true)
+    .AddEnvironmentVariables();
 
 builder.Services.AddHttpContextAccessor();   // Db sets the signed-in user's id as SESSION_CONTEXT (audit logging)
 builder.Services.AddSingleton<Db>();
+builder.Services.AddScoped<TranscriptWeb.Services.TranscriptPdf>();
 builder.Services.AddSingleton<IStringLocalizerFactory, JsonStringLocalizerFactory>();
 builder.Services.AddLocalization();
+// emit Turkish characters as-is instead of &#x...; entities (Razor still HTML-encodes markup characters)
+builder.Services.Configure<Microsoft.Extensions.WebEncoders.WebEncoderOptions>(o =>
+    o.TextEncoderSettings = new System.Text.Encodings.Web.TextEncoderSettings(System.Text.Unicode.UnicodeRanges.All));
 builder.Services.AddControllersWithViews(o => o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()))
     .AddViewLocalization();
 
@@ -69,6 +79,16 @@ if (!(app.Environment.IsDevelopment() && app.Configuration.GetValue("ShowDetaile
 if (!app.Environment.IsDevelopment())
     app.UseHsts();
 app.UseStatusCodePagesWithReExecute("/Home/Status/{0}");
+// Security headers on every response (no framing, no MIME sniffing, strict referrer, same-origin resources only).
+app.Use(async (ctx, next) =>
+{
+    var h = ctx.Response.Headers;
+    h["X-Content-Type-Options"] = "nosniff";
+    h["X-Frame-Options"] = "DENY";
+    h["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    h["Content-Security-Policy"] = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'";
+    await next();
+});
 app.UseStaticFiles();
 app.UseRequestLocalization();
 app.UseRouting();

@@ -72,6 +72,9 @@ function Invoke-Sqlcmd-Checked([string[]]$extraArgs, [string]$label, [string]$lo
 
 try {
     if (-not $NoRebuild) {
+        # v2 safety: this developer script deletes TranscriptDB; ask first (the end-user installer is Kurulum.cmd and never drops data)
+        Write-Host "run_all.ps1 TranscriptDB veritabanini SILER ve eski demo verisiyle yeniden kurar. Normal kurulum icin Kurulum.cmd kullanin." -ForegroundColor Yellow
+        if ((Read-Host "Devam etmek icin SIL yazin") -cne "SIL") { throw "Cancelled: TranscriptDB was not touched." }
         $drop = "IF DB_ID(N'TranscriptDB') IS NOT NULL BEGIN ALTER DATABASE TranscriptDB SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE TranscriptDB; END"
         Invoke-Sqlcmd-Checked @("-Q", $drop) "drop TranscriptDB (clean rebuild)" (Join-Path $logDir "_drop.log")
     }
