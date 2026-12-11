@@ -1,33 +1,37 @@
+using System.Data;
+using System.Diagnostics;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using TranscriptWeb.Data;
 using TranscriptWeb.Localization;
+using TranscriptWeb.Models;
 using TranscriptWeb.Security;
 
 namespace TranscriptWeb.Controllers;
 
-[Authorize]
 public class HomeController(Db db, IStringLocalizer<SharedResource> l) : AppController(db, l)
 {
-    /// <summary>Students land on their dashboard; staff see a role overview.</summary>
-    public IActionResult Index()
+    /// <summary>Sends every signed-in user to the home of their role; anonymous users to the sign-in page.</summary>
+    [AllowAnonymous]
+    public IActionResult Index() =>
+        User.Identity?.IsAuthenticated == true ? RedirectToAction("Index", User.HomeController()) : RedirectToAction("Login", "Account");
+
+    /// <summary>Public verification of an official transcript by its code (printed on the PDF).</summary>
+    [AllowAnonymous]
+    public async Task<IActionResult> Verify(string? code)
     {
-        if (User.IsInRole(Roles.Student) && User.StudentId() is int sid
-            && !User.IsInRole(Roles.Registrar) && !User.IsInRole(Roles.Administrator) && !User.IsInRole(Roles.Instructor))
-            return RedirectToAction("Dashboard", "Student", new { id = sid });
-        return View();
+        VerifyRow? row = null;
+        code = (code ?? "").Trim().ToUpperInvariant();
+        if (code.Length == 16 && code.All(Uri.IsHexDigit))
+            row = await Db.QuerySingleAsync<VerifyRow>("dbo.usp_VerifyTranscript", new { code }, CommandType.StoredProcedure);
+        ViewBag.Code = code;
+        return View(row);
     }
 
-    // Re-executed by the error / status-code middleware with the original method (also POST), so no antiforgery check.
-    [AllowAnonymous, IgnoreAntiforgeryToken]
-    public IActionResult Error() => View("Message", (L["ErrorTitle"].Value, L["ErrorText"].Value));
+    [AllowAnonymous]
+    public IActionResult Error() => View("Status", Activity.Current?.Id ?? HttpContext.TraceIdentifier);
 
-    [AllowAnonymous, IgnoreAntiforgeryToken]
-    public IActionResult Status(int id) => id switch
-    {
-        404 => View("Message", (L["NotFoundTitle"].Value, L["NotFoundText"].Value)),
-        403 => View("Message", (L["DeniedTitle"].Value, L["DeniedText"].Value)),
-        _ => View("Message", (L["ErrorTitle"].Value, L["ErrorText"].Value)),
-    };
+    [AllowAnonymous]
+    public IActionResult Status(int id) { Response.StatusCode = id; return View("Status", id.ToString()); }
 }

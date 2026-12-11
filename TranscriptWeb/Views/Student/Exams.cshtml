@@ -1,0 +1,57 @@
+@model ExamsVm
+@{
+    ViewData["Title"] = L["ExamCalendar"]; ViewData["Crumb"] = L["Role_Student"];
+    var today = DateTime.Today;
+    var dated = Model.Items.Where(x => x.ExamDate is not null).OrderBy(x => x.ExamDate).ThenBy(x => x.StartTime).ToList();
+    var upcoming = dated.Where(x => x.ExamDate >= today).ToList();
+    var months = dated.Select(x => new DateTime(x.ExamDate!.Value.Year, x.ExamDate.Value.Month, 1)).Distinct().Where(m => m >= new DateTime(today.Year, today.Month, 1)).Take(2).ToList();
+    if (months.Count == 0) months.Add(new DateTime(today.Year, today.Month, 1));
+}
+<div class="head"><div><div class="eyebrow">@L["Role_Student"]</div><h1>@L["ExamCalendar"]</h1><p class="sub">@L["ExamsSub"]</p></div></div>
+<div class="grid g-main reveal">
+    <div class="stack">
+        @foreach (var m in months)
+        {
+            var first = m.AddDays(-(((int)m.DayOfWeek + 6) % 7));
+            <div class="card"><div class="card-h"><h2>@m.ToString("MMMM yyyy")</h2></div>
+                <div class="cal">
+                    @for (var d = 1; d <= 7; d++) { <div class="dh">@L["DowShort_" + d]</div> }
+                    @for (var day = first; day < m.AddMonths(1) || ((int)day.DayOfWeek + 6) % 7 != 0; day = day.AddDays(1))
+                    {
+                        var ev = dated.Where(x => x.ExamDate!.Value.Date == day).ToList();
+                        <div class="dc @(day.Month != m.Month ? "out" : "") @(day == today ? "today" : "") @(ev.Count > 0 ? "has" : "")"><b>@day.Day</b>
+                            @foreach (var x in ev) { <span class="ev" title="@x.CourseCode @x.AssessmentName @x.StartTime @x.Room">@x.StartTime @x.CourseCode</span> }
+                        </div>
+                    }
+                </div></div>
+        }
+    </div>
+    <div class="stack">
+        <div class="card"><div class="card-h"><h2>@L["UpcomingExams"]</h2></div>
+            @if (upcoming.Count == 0) { <p class="muted">@L["NoUpcomingExams"]</p> }
+            else
+            {
+                <ul class="list">@foreach (var x in upcoming)
+                {
+                    var days = (x.ExamDate!.Value.Date - today).Days;
+                    <li><div class="date-tile"><span>@x.ExamDate.Value.ToString("MMM")</span><b>@x.ExamDate.Value.Day</b></div>
+                        <div><b>@x.CourseCode</b> · @x.AssessmentName<br /><small>@x.StartTime–@x.EndTime · @x.Room · %@Fmt.N(x.WeightPercent, 0)</small></div>
+                        <span class="when">@(days == 0 ? L["Today"] : L["InDays", days])</span></li>
+                }</ul>
+            }
+        </div>
+        <div class="card"><div class="card-h"><h2>@L["AssessmentResults"]</h2></div>
+            @if (Model.Items.Count == 0) { <p class="muted">@L["NoAssessments"]</p> }
+            else
+            {
+                <div class="table-wrap"><table class="t"><thead><tr><th>@L["Course"]</th><th>@L["Assessment"]</th><th class="r">%</th><th class="r">@L["Score"]</th></tr></thead><tbody>
+                @foreach (var x in Model.Items.OrderBy(x => x.CourseCode).ThenBy(x => x.ExamDate ?? DateTime.MaxValue))
+                {
+                    <tr><td class="mono">@x.CourseCode</td><td>@x.AssessmentName<br /><small>@L["At_" + x.AssessmentType]</small></td><td class="r num">@Fmt.N(x.WeightPercent, 0)</td>
+                        <td class="r num">@if (x.Score is null) { <small class="muted">@L["NotGraded"]</small> } else { <b>@Fmt.N(x.Score, 1)</b><small>/@Fmt.N(x.MaxScore, 0)</small> }</td></tr>
+                }
+                </tbody></table></div>
+            }
+        </div>
+    </div>
+</div>

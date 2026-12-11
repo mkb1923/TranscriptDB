@@ -7,7 +7,7 @@ using TranscriptWeb.Security;
 
 namespace TranscriptWeb.Controllers;
 
-/// <summary>Shared helpers: run a write procedure and report its THROW message, parse decimals in tr/en.</summary>
+/// <summary>Shared helpers: run a write procedure and report its THROW message, parse numbers in tr/en.</summary>
 public abstract class AppController(Db db, IStringLocalizer<SharedResource> l) : Controller
 {
     protected Db Db { get; } = db;
@@ -17,19 +17,26 @@ public abstract class AppController(Db db, IStringLocalizer<SharedResource> l) :
     protected void Success(string key, params object[] args) => TempData["Ok"] = L[key, args].Value;
     protected void Fail(string message) => TempData["Error"] = message;
 
-    /// <summary>Text for a database error: the procedure's THROW text, or the localized constraint message.</summary>
-    protected string Describe(DbRuleException ex) => ex.MessageKey is { } key ? L[key].Value : ex.Message;
+    /// <summary>Text for a database error: a localized text for known rule numbers, else the procedure's own THROW text.</summary>
+    protected string Describe(DbRuleException ex)
+    {
+        if (ex.MessageKey is { } key) return L[key].Value;
+        // course codes named in a dynamic THROW text (timetable / room clashes) are passed on as {0}
+        var detail = string.Join(", ", System.Text.RegularExpressions.Regex.Matches(ex.Message, @"\b[A-Z]{2,6}\s?\d{3}[A-Z]?\b").Select(m => m.Value).Distinct());
+        var local = L[$"Err{ex.Number}", detail];
+        return local.ResourceNotFound ? ex.Message : local.Value;
+    }
 
     /// <summary>
-    /// Runs a usp_* call; a THROW 50xxx or a constraint violation (duplicate, CHECK ...) becomes a flash message.
-    /// Anything else is a program/infrastructure error and goes to the generic error page (and the log).
+    /// Runs a usp_* call; a THROW 50xxx or a constraint violation becomes a flash message. Anything else is a
+    /// program/infrastructure error and goes to the generic error page (and the log).
     /// </summary>
-    protected async Task<bool> RunAsync(Func<Task> action, string? successKey = null)
+    protected async Task<bool> RunAsync(Func<Task> action, string? successKey = null, params object[] args)
     {
         try
         {
             await action();
-            if (successKey is not null) Success(successKey);
+            if (successKey is not null) Success(successKey, args);
             return true;
         }
         catch (DbRuleException ex)
@@ -51,4 +58,6 @@ public abstract class AppController(Db db, IStringLocalizer<SharedResource> l) :
         }
         return false;
     }
+
+    protected IActionResult Back(string action, object? route = null) => RedirectToAction(action, route);
 }

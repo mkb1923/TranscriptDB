@@ -1,0 +1,34 @@
+@model AdminHomeVm
+@{
+    ViewData["Title"] = L["AdminHome"]; ViewData["Crumb"] = L["Role_Administrator"];
+    var k = Model.Kpi;
+    var trend = Model.Trend.OrderBy(t => t.StartDate).ToList();
+    var tl = trend.Select(t => Fmt.Term(t.YearLabel, t.TermName, L)).ToArray();
+    var enr = new { labels = tl, dec = 0, series = new object[] { new { name = L["Enrollments"].Value, values = trend.Select(t => (decimal?)t.Enrollments).ToArray(), color = "c3" } } };
+    var gpa = new { labels = tl, min = 0, max = 4, dec = 2, series = new object[] { new { name = L["AvgGpa"].Value, values = trend.Select(t => t.AvgGpa).ToArray(), color = "c1", area = true } } };
+    var pass = new { items = Model.Departments.Select(d => new { label = d.DepartmentCode, value = d.PassRate ?? 0, color = "c4" }), max = 100, suffix = "%" };
+    var letters = new { items = Model.Letters.OrderBy(x => x.LetterGrade == "FF" ? "ZZ" : x.LetterGrade).Select(x => new { label = x.LetterGrade, value = x.Attempts, color = x.LetterGrade switch { "AA" => "c4", "BA" => "c5", "BB" => "c3", "CB" => "c7", "CC" => "c2", "DC" => "c1", _ => "c6" } }), center = new { value = Model.Letters.Sum(x => x.Attempts).ToString(), label = L["Grades"].Value } };
+    var days = Enumerable.Range(0, 14).Select(i => DateTime.UtcNow.Date.AddDays(i - 13)).ToList();
+    var logins = new { labels = days.Select(d => d.ToString("dd.MM")).ToArray(), dec = 0, series = new object[] {
+        new { name = L["LoginOk"].Value, values = days.Select(d => (decimal?)(Model.Logins.FirstOrDefault(x => x.Day.Date == d)?.Ok ?? 0)).ToArray(), color = "c4" },
+        new { name = L["LoginFailed"].Value, values = days.Select(d => (decimal?)(Model.Logins.FirstOrDefault(x => x.Day.Date == d)?.Failed ?? 0)).ToArray(), color = "c6" } } };
+}
+<div class="head"><div><div class="eyebrow">@L["Role_Administrator"] · @Fmt.SemLabel(k.CurrentSemester, L)</div><h1>@L["AdminHome"]</h1><p class="sub">@L["AdminSub"]</p></div></div>
+<div class="grid g4 reveal">
+    <div class="card kpi accent"><div class="label"><svg class="i"><use href="#i-users" /></svg>@L["ActiveStudents"]</div><div class="value num" data-count="@k.ActiveStudents">@k.ActiveStudents</div><div class="foot-note">@L["GraduatesN", k.Graduates]</div></div>
+    <div class="card kpi"><div class="label"><svg class="i"><use href="#i-book" /></svg>@L["CurrentOfferings"]</div><div class="value num">@k.CurrentOfferings</div><div class="foot-note">@L["EnrollmentsN", k.CurrentEnrollments]</div></div>
+    <div class="card kpi"><div class="label"><svg class="i"><use href="#i-building" /></svg>@L["Structure"]</div><div class="value num">@k.Faculties<small>@L["FacultiesShort"]</small> @k.Programs<small>@L["ProgramsShort"]</small></div><div class="foot-note">@L["CoursesN", k.ActiveCourses] · @L["InstructorsN", k.Instructors]</div></div>
+    <div class="card kpi"><div class="label"><svg class="i"><use href="#i-chart" /></svg>@L["AvgCgpa"]</div><div class="value num">@Fmt.N(k.AvgCgpa)</div><div class="foot-note">@L["ActiveUsersN", k.ActiveUsers]</div></div>
+</div>
+<div class="grid g2 mt">
+    <div class="card"><div class="card-h"><h2>@L["EnrollmentTrend"]</h2></div><script type="application/json" id="enr">@Fmt.Json(enr)</script><div class="chart" data-chart="bar" data-src="enr" data-height="240"></div></div>
+    <div class="card"><div class="card-h"><h2>@L["GpaTrendUni"]</h2></div><script type="application/json" id="gpa">@Fmt.Json(gpa)</script><div class="chart" data-chart="line" data-src="gpa" data-height="240"></div></div>
+    <div class="card"><div class="card-h"><h2>@L["PassRateByDept"]</h2></div><script type="application/json" id="pass">@Fmt.Json(pass)</script><div class="chart" data-chart="hbar" data-src="pass"></div></div>
+    <div class="card"><div class="card-h"><h2>@L["LetterDistribution"]</h2></div><script type="application/json" id="let">@Fmt.Json(letters)</script><div class="chart" data-chart="donut" data-src="let" data-height="200"></div></div>
+    <div class="card"><div class="card-h"><h2>@L["Programs"]</h2></div>
+        <div class="table-wrap"><table class="t"><thead><tr><th>@L["Program"]</th><th>@L["Faculty"]</th><th class="r">@L["St_Active"]</th><th class="r">@L["St_Graduated"]</th><th class="r">@L["Other"]</th></tr></thead><tbody>
+        @foreach (var p in Model.Programs) { <tr><td><b class="mono">@p.ProgramCode</b><br /><small>@p.ProgramName</small></td><td><small>@p.FacultyName</small></td><td class="r num">@p.Active</td><td class="r num">@p.Graduated</td><td class="r num">@p.Other</td></tr> }
+        </tbody></table></div></div>
+    <div class="card"><div class="card-h"><h2>@L["Logins14"]</h2><a asp-action="Security">@L["Security"] →</a></div><script type="application/json" id="log">@Fmt.Json(logins)</script><div class="chart" data-chart="bar" data-src="log" data-height="200"></div>
+        <div class="legend-inline mt">@foreach (var r in Model.Roles) { <span>@L["Role_" + r.RoleName]: <b class="num">@r.Users</b></span> }</div></div>
+</div>

@@ -1,0 +1,18 @@
+@model List<StudentListRow>
+@{ ViewData["Title"] = L["Students"]; ViewData["Crumb"] = L["Role_Registrar"]; }
+<div class="head"><div><div class="eyebrow">@L["Role_Registrar"]</div><h1>@L["Students"]</h1><p class="sub">@L["StudentsN", Model.Count]</p></div>
+    <div class="actions"><a class="btn primary" asp-action="NewStudent"><svg class="i"><use href="#i-plus" /></svg>@L["NewStudent"]</a></div></div>
+<form method="get" class="card toolbar">
+    <div class="field" style="flex:1;min-width:220px"><label for="q">@L["Search"]</label><input type="search" id="q" name="q" value="@ViewBag.Q" placeholder="@L["SearchStudent"]" /></div>
+    <div class="field"><label for="status">@L["Status"]</label><select id="status" name="status" data-autosubmit><option value="">@L["All"]</option>@foreach (var s in new[] { "Active", "Graduated", "Suspended", "Withdrawn" }) { <option value="@s" selected="@(ViewBag.Status == s)">@L["St_" + s]</option> }</select></div>
+    <div class="field"><label for="program">@L["Program"]</label><select id="program" name="program" data-autosubmit><option value="">@L["All"]</option>@foreach (string p in ViewBag.Programs) { <option selected="@(ViewBag.Program == p)">@p</option> }</select></div>
+    <button class="btn">@L["Filter"]</button>
+</form>
+<div class="card pad0 mt"><div class="table-wrap"><table class="t"><thead><tr><th>@L["StudentNumber"]</th><th>@L["Name"]</th><th>@L["Program"]</th><th>@L["Admission"]</th><th class="r">@L["ECTS"]</th><th class="r">CGPA</th><th>@L["Status"]</th></tr></thead><tbody>
+@foreach (var s in Model)
+{
+    <tr><td class="mono"><a asp-action="Student" asp-route-id="@s.StudentId">@s.StudentNumber</a></td><td><a asp-action="Student" asp-route-id="@s.StudentId"><b>@s.FirstName @s.LastName</b></a></td><td>@s.ProgramCode</td><td><small>@Fmt.SemLabel(s.AdmissionTerm, L)</small></td>
+        <td class="r num">@Fmt.N(s.CompletedCredits, 0)</td><td class="r num"><b>@Fmt.N(s.CumulativeGpa)</b></td><td><span class="badge @Fmt.Badge(s.AcademicStatus)">@L["St_" + s.AcademicStatus]</span></td></tr>
+}
+@if (Model.Count == 0) { <tr><td colspan="7" class="muted">@L["NoResults"]</td></tr> }
+</tbody></table></div></div>

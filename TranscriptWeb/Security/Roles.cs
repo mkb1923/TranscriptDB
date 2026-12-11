@@ -10,8 +10,7 @@ public static class Roles
     public const string Registrar = "Registrar";
     public const string Administrator = "Administrator";
 
-    public const string StaffAny = Instructor + "," + Registrar + "," + Administrator;
-    public const string RegistrarOrAdmin = Registrar + "," + Administrator;
+    public static readonly string[] All = [Student, Instructor, Registrar, Administrator];
 }
 
 public static class ClaimTypesEx
@@ -28,7 +27,12 @@ public static class UserExtensions
     public static int? StudentId(this ClaimsPrincipal user) =>
         int.TryParse(user.FindFirstValue(ClaimTypesEx.StudentId), out var id) ? id : null;
 
-    /// <summary>UI-side mirror of dbo.fn_CanViewStudent (the procedures check again).</summary>
+    /// <summary>UI-side mirror of dbo.fn_CanViewStudent (v2: the student themself or a Registrar; the procedures check again).</summary>
     public static bool CanViewStudent(this ClaimsPrincipal user, int studentId) =>
-        user.IsInRole(Roles.Registrar) || user.IsInRole(Roles.Administrator) || user.StudentId() == studentId;
+        user.IsInRole(Roles.Registrar) || user.StudentId() == studentId;
+
+    /// <summary>Landing area of a user: the first role in this order (a person can hold several roles).</summary>
+    public static string HomeController(this ClaimsPrincipal user) =>
+        user.IsInRole(Roles.Student) ? "Student" : user.IsInRole(Roles.Instructor) ? "Instructor"
+        : user.IsInRole(Roles.Registrar) ? "Registrar" : user.IsInRole(Roles.Administrator) ? "Admin" : "Account";
 }

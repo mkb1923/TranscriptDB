@@ -31,6 +31,7 @@ public static class SetPasswordCommand
             .SetBasePath(AppContext.BaseDirectory)
             .AddJsonFile("appsettings.json", optional: true)
             .AddJsonFile(Path.Combine(Directory.GetCurrentDirectory(), "appsettings.json"), optional: true)
+            .AddJsonFile("appsettings.Local.json", optional: true)   // written by the Windows installer (server name)
             .AddUserSecrets(typeof(SetPasswordCommand).Assembly, optional: true)
             .AddEnvironmentVariables()
             .Build();
@@ -70,6 +71,37 @@ public static class SetPasswordCommand
         // 60-second re-check, because the password stamp no longer matches.
         Console.WriteLine($"AUDIT password-set utc={DateTime.UtcNow:O} actor={actor} actor_user_id={admin.UserId} " +
                           $"target={username} target_user_id={target.UserId} os_user={Environment.UserName}");
+        return 0;
+    }
+
+    /// <summary>
+    /// Installer helper: every account whose verifier is still the demo placeholder gets the same demo password
+    /// (read from TDB_DEMO_PASSWORD, else asked at a hidden prompt). Accounts with a real password are never touched.
+    /// </summary>
+    public static async Task<int> SeedDemoAsync()
+    {
+        var config = new ConfigurationBuilder()
+            .SetBasePath(AppContext.BaseDirectory)
+            .AddJsonFile("appsettings.json", optional: true)
+            .AddJsonFile(Path.Combine(Directory.GetCurrentDirectory(), "appsettings.json"), optional: true)
+            .AddJsonFile("appsettings.Local.json", optional: true)   // written by the Windows installer (server name)
+            .AddUserSecrets(typeof(SetPasswordCommand).Assembly, optional: true)
+            .AddEnvironmentVariables()
+            .Build();
+        var db = new Db(config);
+        await db.VerifyRestrictedAsync();
+        var admin = await db.QuerySingleAsync<LoginInfo>("dbo.usp_GetLoginInfo", new { username = "admin" }, CommandType.StoredProcedure);
+        if (admin is null) { Console.Error.WriteLine("Account 'admin' not found."); return 1; }
+        var users = await db.ProcAsync<UserRow>("dbo.usp_ListUsers", new { actor_user_id = admin.UserId, search = (string?)null });
+        var todo = users.Where(u => u.NeedsPassword).ToList();
+        if (todo.Count == 0) { Console.WriteLine("No account has a placeholder password; nothing changed."); return 0; }
+        var password = Environment.GetEnvironmentVariable("TDB_DEMO_PASSWORD");
+        if (string.IsNullOrEmpty(password)) password = ReadPassword($"Demo password for {todo.Count} demo accounts (min. 8 characters): ");
+        if (password.Length < 8) { Console.Error.WriteLine("Password must be at least 8 characters."); return 1; }
+        // the admin account last: its own verifier authorizes nothing here (the role does), but keep the order obvious
+        foreach (var u in todo.OrderBy(u => u.UserId == admin.UserId))
+            await db.ExecAsync("dbo.usp_SetPasswordHash", new { actor_user_id = admin.UserId, user_id = u.UserId, password_hash = PasswordHasher.Hash(password) });
+        Console.WriteLine($"Demo password set for {todo.Count} accounts.");
         return 0;
     }
 

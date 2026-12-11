@@ -1,21 +1,24 @@
 @model LoginViewModel
-@{ ViewData["Title"] = L["Login"]; }
-<div class="card login-card shadow-sm">
-    <div class="card-body p-4">
-        <h1 class="mb-1">@L["Login"]</h1>
-        <p class="text-secondary small mb-4">@L["LoginSubtitle"]</p>
-        <div asp-validation-summary="All" class="text-danger small mb-2"></div>
-        <form method="post" asp-action="Login">
-            <input type="hidden" asp-for="ReturnUrl">
-            <div class="mb-3">
-                <label asp-for="Username" class="form-label">@L["Username"]</label>
-                <input asp-for="Username" class="form-control" autocomplete="username" required autofocus>
-            </div>
-            <div class="mb-3">
-                <label asp-for="Password" class="form-label">@L["Password"]</label>
-                <input asp-for="Password" type="password" class="form-control" autocomplete="current-password" required>
-            </div>
-            <button class="btn btn-primary w-100">@L["SignIn"]</button>
-        </form>
+@inject Microsoft.Extensions.Configuration.IConfiguration Config
+@{ ViewData["Title"] = L["Login"]; Layout = "_AuthLayout"; }
+<div class="eyebrow">@L["Welcome"]</div>
+<h2>@L["LoginTitle"]</h2>
+<p class="muted">@L["LoginSubtitle"]</p>
+<form method="post" asp-action="Login" class="mt" novalidate>
+    <input type="hidden" asp-for="ReturnUrl" />
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="flash err" role="alert"><svg class="i"><use href="#i-alert" /></svg><span>@foreach (var e in ViewData.ModelState.Values.SelectMany(v => v.Errors)) { @e.ErrorMessage }</span></div>
+    }
+    <div class="field"><label for="u">@L["Username"]</label><input id="u" type="text" asp-for="Username" autocomplete="username" autofocus required /></div>
+    <div class="field"><label for="p">@L["Password"]</label><input id="p" type="password" asp-for="Password" autocomplete="current-password" required /></div>
+    <button class="btn primary block" type="submit" style="margin-top:6px">@L["SignIn"]</button>
+</form>
+<p class="muted" style="font-size:12.5px;margin-top:14px">@L["VerifyHint"] <a asp-controller="Home" asp-action="Verify">@L["VerifyTranscript"]</a></p>
+@if (Config.GetValue("Demo:ShowAccounts", false))
+{
+    <div class="demo-accounts">
+        <b>@L["DemoAccounts"]</b> · @L["DemoAccountsHint"]<br />
+        <code>admin</code> · <code>registrar</code> · <code>akara</code> (@L["Role_Instructor"]) · <code>ayse.yildiz</code> · <code>emre.dogan</code> · <code>nisan.ekinci</code> (@L["Role_Student"])
     </div>
-</div>
+}

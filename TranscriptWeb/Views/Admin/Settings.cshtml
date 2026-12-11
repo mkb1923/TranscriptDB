@@ -1,32 +1,29 @@
 @model List<SettingRow>
-@{ ViewData["Title"] = L["NavAdminSettings"]; }
-<h1>@L["NavAdminSettings"]</h1>
-<div class="table-responsive">
-<table class="table table-sm align-middle border">
-    <thead><tr><th>@L["Key"]</th><th>@L["Value"]</th><th>@L["Type"]</th><th>@L["Description"]</th><th>@L["UpdatedAt"]</th></tr></thead>
-    <tbody>
-    @foreach (var r in Model)
-    {
-        <tr>
-            <td><code>@r.SettingKey</code></td>
-            <td>
-                <form method="post" asp-action="SaveSetting" class="d-inline-flex gap-1">
-                    <input type="hidden" name="settingKey" value="@r.SettingKey">
-                    @if (r.SettingKey == "repeat_policy")
-                    {
-                        <select name="settingValue" class="form-select form-select-sm w-auto">@foreach (var p in new[] { "LATEST", "BEST", "ALL" }) { <option value="@p" selected="@(p == r.SettingValue)">@p</option> }</select>
-                    }
-                    else
-                    {
-                        <input name="settingValue" value="@r.SettingValue" class="form-control form-control-sm" style="width:8rem">
-                    }
-                    <button class="btn btn-sm btn-primary">@L["Save"]</button>
-                </form>
-            </td>
-            <td>@r.ValueType</td><td>@r.Description</td><td>@Fmt.Dt(r.UpdatedAt)</td>
-        </tr>
-    }
-    </tbody>
-</table>
+@{ ViewData["Title"] = L["SystemSettings"]; ViewData["Crumb"] = L["Role_Administrator"]; var hidden = new[] { "current_semester_id", "registration_semester_id", "schema_version", "gpa_max_points", "score_decimal_places" }; }
+<div class="head"><div><div class="eyebrow">@L["Role_Administrator"]</div><h1>@L["SystemSettings"]</h1><p class="sub">@L["SettingsSub"]</p></div></div>
+@if (TempData["PolicyValue"] is string pv)
+{
+    <form method="post" asp-action="Setting" class="card" style="margin-bottom:16px" role="alert">
+        <div class="card-h"><h3>@L["Set_repeat_policy"]: @pv</h3></div>
+        <p>@L["PolicyImpact", pv, TempData["PolicyAffected"] ?? 0, TempData["PolicyGraduates"] ?? 0]</p>
+        <input type="hidden" name="key" value="repeat_policy" /><input type="hidden" name="value" value="@pv" /><input type="hidden" name="confirm" value="@TempData["PolicyAffected"]" />
+        <div class="toolbar" style="margin:0"><button class="btn primary">@L["ConfirmPolicyChange"]</button><a class="btn ghost" asp-action="Settings">@L["Cancel"]</a></div>
+    </form>
+}
+<div class="grid g2 reveal">
+@foreach (var s in Model.Where(s => !hidden.Contains(s.SettingKey)))
+{
+    <form method="post" asp-action="Setting" class="card" data-confirm="@L["ConfirmSetting", s.SettingKey]">
+        <div class="card-h"><h3>@L["Set_" + s.SettingKey]</h3><span class="badge mono">@s.SettingKey</span></div>
+        <p class="muted" style="font-size:13px;margin-bottom:10px">@L["SetD_" + s.SettingKey]</p>
+        <input type="hidden" name="key" value="@s.SettingKey" />
+        <div class="toolbar" style="margin:0">
+            @if (s.SettingKey == "repeat_policy") { <select name="value" style="flex:1" aria-label="@s.SettingKey">@foreach (var v in new[] { "LATEST", "BEST", "ALL" }) { <option selected="@(s.SettingValue == v)">@v</option> }</select> }
+            else if (s.ValueType == "bool") { <select name="value" style="flex:1" aria-label="@s.SettingKey"><option value="1" selected="@(s.SettingValue == "1")">@L["Yes"]</option><option value="0" selected="@(s.SettingValue == "0")">@L["No"]</option></select> }
+            else { <input name="value" value="@s.SettingValue" style="flex:1" required aria-label="@s.SettingKey" /> }
+            <button class="btn">@L["Save"]</button></div>
+        <small class="muted">@L["UpdatedAt"]: @Fmt.Dt(s.UpdatedAt)</small>
+    </form>
+}
 </div>
-<p class="text-secondary small">@L["RepeatPolicyNote"]</p>
+<p class="muted mt" style="font-size:12.5px">@L["SettingsNote"] <a asp-action="Terms">@L["AcademicTerms"]</a> · v@(Model.FirstOrDefault(s => s.SettingKey == "schema_version")?.SettingValue)</p>

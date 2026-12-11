@@ -1,0 +1,36 @@
+@model PerformanceVm
+@{
+    ViewData["Title"] = L["Performance"]; ViewData["Crumb"] = L["Role_Student"];
+    var labels = Model.Semesters.Select(x => Fmt.Term(x.YearLabel, x.TermName, L)).ToArray();
+    var gpa = new { labels, min = 0, max = 4, dec = 2, series = new object[] {
+        new { name = L["SemesterGpa"].Value, values = Model.Semesters.Select(x => x.SemesterGpa).ToArray(), color = "c3" },
+        new { name = "CGPA", values = Model.Cgpa.Select(x => x.CumulativeGpa).ToArray(), color = "c1", area = true } } };
+    var avg = new { labels, min = 0, max = 100, dec = 0, series = new object[] { new { name = L["SemesterAverage"].Value, values = Model.Semesters.Select(x => x.SemesterAverage).ToArray(), color = "c2" } }, showValues = true };
+    var vs = new { labels = Model.VsClass.Select(x => x.CourseCode).ToArray(), min = 0, max = 100, dec = 0, series = new object[] {
+        new { name = L["MyScore"].Value, values = Model.VsClass.Select(x => (decimal?)x.MyScore).ToArray(), color = "c1" },
+        new { name = L["ClassAverage"].Value, values = Model.VsClass.Select(x => (decimal?)x.ClassAverage).ToArray(), color = "c3" } } };
+    var diff = new { items = Model.Difficulty.Select(x => new { label = L["Diff_" + x.Difficulty].Value, value = x.OfferingsTaken, color = x.Difficulty switch { "Easy" => "c4", "Medium" => "c3", "Hard" => "c6", _ => "c5" } }) };
+    var letters = new { items = Model.Letters.OrderBy(x => x.LetterGrade == "FF" ? "ZZ" : x.LetterGrade).Select(x => new { label = x.LetterGrade, value = x.Attempts, color = x.LetterGrade switch { "AA" => "c4", "BA" => "c5", "BB" => "c3", "CB" => "c7", "CC" => "c2", "DC" => "c1", _ => "c6" } }), max = (int?)null };
+    var above = Model.VsClass.Count(x => x.MyScore >= x.ClassAverage);
+}
+<div class="head"><div><div class="eyebrow">@Model.Student.ProgramCode</div><h1>@L["Performance"]</h1><p class="sub">@L["PerformanceSub"]</p></div></div>
+<div class="grid g2 reveal">
+    <div class="card span2"><div class="card-h"><h2>@L["GpaTrend"]</h2><span class="hint">@L["GpaTrendHint"]</span></div>
+        <script type="application/json" id="gpa">@Fmt.Json(gpa)</script><div class="chart" data-chart="line" data-src="gpa" data-height="280" data-empty="@L["NoGradesYet"]"></div></div>
+    <div class="card"><div class="card-h"><h2>@L["SemesterAverage"]</h2></div>
+        <script type="application/json" id="avg">@Fmt.Json(avg)</script><div class="chart" data-chart="bar" data-src="avg" data-height="240" data-empty="@L["NoGradesYet"]"></div></div>
+    <div class="card"><div class="card-h"><h2>@L["LetterDistribution"]</h2></div>
+        <script type="application/json" id="letters">@Fmt.Json(letters)</script><div class="chart" data-chart="hbar" data-src="letters" data-empty="@L["NoGradesYet"]"></div></div>
+    <div class="card span2"><div class="card-h"><h2>@L["MeVsClass"]</h2><span class="hint">@L["MeVsClassHint", above, Model.VsClass.Count]</span></div>
+        <script type="application/json" id="vs">@Fmt.Json(vs)</script><div class="chart" data-chart="bar" data-src="vs" data-height="280" data-empty="@L["NoGradesYet"]"></div></div>
+    <div class="card"><div class="card-h"><h2>@L["CourseDifficulty"]</h2><span class="hint">@L["CourseDifficultyHint"]</span></div>
+        <script type="application/json" id="diff">@Fmt.Json(diff)</script><div class="chart" data-chart="donut" data-src="diff" data-height="200" data-empty="@L["NoGradesYet"]"></div></div>
+    <div class="card"><div class="card-h"><h2>@L["SemesterTable"]</h2></div>
+        <div class="table-wrap"><table class="t"><thead><tr><th>@L["Semester"]</th><th class="r">@L["ECTS"]</th><th class="r">@L["Average"]</th><th class="r">GPA</th><th class="r">CGPA</th></tr></thead><tbody>
+        @for (var i = 0; i < Model.Semesters.Count; i++)
+        {
+            var x = Model.Semesters[i];
+            <tr><td>@x.YearLabel @L["Term_" + x.TermName]</td><td class="r num">@Fmt.N(Model.Cgpa.ElementAtOrDefault(i)?.CountedCredits, 0)</td><td class="r num">@Fmt.N(x.SemesterAverage)</td><td class="r num"><b>@Fmt.N(x.SemesterGpa)</b></td><td class="r num">@Fmt.N(Model.Cgpa.ElementAtOrDefault(i)?.CumulativeGpa)</td></tr>
+        }
+        </tbody></table></div></div>
+</div>

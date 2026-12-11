@@ -1,0 +1,5 @@
+@model int
+<a class="icon-btn" asp-controller="Notifications" asp-action="Index" title="@L["Notifications"]" aria-label="@L["Notifications"] (@Model)">
+    <svg class="i"><use href="#i-bell" /></svg>
+    @if (Model > 0) { <span class="dot">@(Model > 99 ? "99+" : Model.ToString())</span> }
+</a>

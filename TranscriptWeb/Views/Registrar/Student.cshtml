@@ -1,0 +1,48 @@
+@model StudentRecordVm
+@{
+    var s = Model.Student; var g = Model.Audit;
+    ViewData["Title"] = s.FullName; ViewData["Crumb"] = L["Role_Registrar"];
+}
+<div class="head"><div><div class="eyebrow"><a asp-action="Students">@L["Students"]</a> · <span class="mono">@s.StudentNumber</span></div><h1>@s.FullName</h1>
+    <p class="sub">@s.ProgramName · @s.DepartmentName · <span class="badge @Fmt.Badge(s.AcademicStatus)">@L["St_" + s.AcademicStatus]</span></p></div>
+    <div class="actions"><a class="btn ghost" asp-action="TranscriptPdf" asp-route-id="@s.StudentId"><svg class="i"><use href="#i-download" /></svg>@L["UnofficialPdf"]</a></div></div>
+<div class="grid g4 reveal">
+    <div class="card kpi accent"><div class="label">@L["Cgpa"]</div><div class="value num">@Fmt.N(Model.Transcript.Cumulative?.CumulativeGpa)</div></div>
+    <div class="card kpi"><div class="label">@L["CompletedCredits"]</div><div class="value num">@Fmt.N(g?.CompletedCredits, 0)<small>/ @Fmt.N(s.RequiredCredits, 0)</small></div></div>
+    <div class="card kpi"><div class="label">@L["InProgress"]</div><div class="value num">@(g?.InProgressEnrollments ?? 0)</div></div>
+    <div class="card kpi"><div class="label">@L["GraduationAudit"]</div><div class="value" style="font-size:18px;margin-top:14px">@if (g?.MeetsRequirements == true) { <span class="badge b-ok">@L["EligibleToGraduate"]</span> } else { <span class="badge b-warn">@L["NotYetEligible"]</span> }</div></div>
+</div>
+<div class="grid g-main mt">
+    <div class="stack">
+        <div class="card"><div class="card-h"><h2>@L["ActiveEnrollments"]</h2></div>
+            <div class="table-wrap"><table class="t"><thead><tr><th>@L["Course"]</th><th>@L["Semester"]</th><th class="r">@L["ECTS"]</th><th>@L["Status"]</th><th></th></tr></thead><tbody>
+            @foreach (var e in Model.Enrollments)
+            {
+                <tr><td><b class="mono">@e.CourseCode</b> @e.SectionCode <small>@e.CourseName</small></td><td>@Fmt.Term(e.YearLabel, e.TermName, L)</td><td class="r num">@Fmt.N(e.CreditsAtOffering, 0)</td>
+                    <td><span class="badge @Fmt.Badge(e.EnrollmentStatus)">@L["En_" + e.EnrollmentStatus]</span></td>
+                    <td class="r">@if (e.EnrollmentStatus == "Registered") { <form method="post" asp-action="Withdraw" asp-route-id="@s.StudentId" data-confirm="@L["ConfirmWithdraw", e.CourseCode]"><input type="hidden" name="enrollmentId" value="@e.EnrollmentId" /><button class="btn sm danger">@L["Withdraw"]</button></form> }</td></tr>
+            }
+            @if (Model.Enrollments.Count == 0) { <tr><td colspan="5" class="muted">@L["NoEnrollments"]</td></tr> }
+            </tbody></table></div></div>
+    </div>
+    <div class="stack">
+        <div class="card"><div class="card-h"><h2>@L["Profile"]</h2></div>
+            <dl class="kv"><dt>@L["StudentNumber"]</dt><dd class="mono">@s.StudentNumber</dd><dt>@L["Username"]</dt><dd class="mono">@s.Username</dd><dt>E-posta</dt><dd>@s.Email</dd>
+                <dt>@L["DateOfBirth"]</dt><dd>@Fmt.D(s.DateOfBirth)</dd><dt>@L["Faculty"]</dt><dd>@s.FacultyName</dd><dt>@L["Admission"]</dt><dd>@Fmt.SemLabel(s.AdmissionTerm, L)</dd></dl></div>
+        <div class="card"><div class="card-h"><h2>@L["AcademicStatus"]</h2></div>
+            <form method="post" asp-action="SetStatus" asp-route-id="@s.StudentId" data-confirm="@L["ConfirmStatus"]" class="toolbar" style="margin:0">
+                <div class="field" style="flex:1"><select name="status" aria-label="@L["Status"]">@foreach (var st in new[] { "Active", "Suspended", "Withdrawn" }) { <option value="@st" selected="@(s.AcademicStatus == st)">@L["St_" + st]</option> }</select></div>
+                <button class="btn" @(s.AcademicStatus == "Graduated" ? "disabled" : "")>@L["Save"]</button></form>
+            <p class="muted" style="font-size:12.5px;margin-top:8px">@L["StatusNote"]</p></div>
+        <div class="card"><div class="card-h"><h2>@L["RegisterToCourse"]</h2></div>
+            <form method="post" asp-action="Register" asp-route-id="@s.StudentId">
+                <div class="field"><select name="offeringId" aria-label="@L["Course"]" required>@foreach (var o in Model.OpenOfferings) { <option value="@o.Id">@Fmt.SemLabel(o.Text, L)</option> }</select></div>
+                <label class="check"><input type="checkbox" name="overrideWindow" value="true" /> @L["OverrideWindow"]</label>
+                <button class="btn primary block mt" @(s.AcademicStatus == "Active" && Model.OpenOfferings.Count > 0 ? "" : "disabled")>@L["Register"]</button></form>
+            <p class="muted" style="font-size:12.5px;margin-top:8px">@L["RegistrarRegisterNote"]</p></div>
+        <div class="card"><div class="card-h"><h2>@L["OfficialTranscripts"]</h2></div>
+            @if (Model.TranscriptRequests.Count == 0) { <p class="muted">@L["NoRequests"]</p> }
+            <ul class="list">@foreach (var r in Model.TranscriptRequests) { <li><div>@r.Purpose<br /><small>@Fmt.Dt(r.RequestedAt)</small></div><span class="when"><span class="badge @Fmt.Badge(r.RequestStatus)">@L["Tr_" + r.RequestStatus]</span>@if (r.RequestStatus == "Issued") { <a asp-action="Official" asp-route-id="@r.RequestId"> PDF</a> }</span></li> }</ul></div>
+    </div>
+</div>
+<div class="card mt"><div class="card-h"><h2>@L["Transcript"]</h2><span class="hint">@L["RepeatPolicy"]: @Model.Transcript.Cumulative?.RepeatPolicy</span></div><partial name="_TranscriptTable" model="Model.Transcript" /></div>

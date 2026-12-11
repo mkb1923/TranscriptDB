@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using TranscriptWeb.Data;
+using TranscriptWeb.Helpers;
 using TranscriptWeb.Localization;
 using TranscriptWeb.Models;
 using TranscriptWeb.Security;
@@ -21,26 +22,35 @@ public class AccountController(Db db, IStringLocalizer<SharedResource> l, Server
     [AllowAnonymous, HttpPost]
     public async Task<IActionResult> Login(LoginViewModel model)
     {
-        var info = string.IsNullOrWhiteSpace(model.Username) ? null
-            : await Db.QuerySingleAsync<LoginInfo>("dbo.usp_GetLoginInfo", new { username = model.Username.Trim() }, CommandType.StoredProcedure);
+        var username = (model.Username ?? "").Trim();
+        var info = username.Length == 0 ? null
+            : await Db.QuerySingleAsync<LoginInfo>("dbo.usp_GetLoginInfo", new { username }, CommandType.StoredProcedure);
+        var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
 
         // Same PBKDF2 cost for unknown users (no username enumeration by timing).
-        var ok = PasswordHasher.Verify(model.Password ?? "", info?.PasswordHash ?? PasswordHasher.Dummy) && info is not null;
-        if (!ok)
-        {
-            ModelState.AddModelError("", L["LoginFailed"]);
-            return View(model);
-        }
-        if (info!.AccountStatus != "Active")
-        {
-            ModelState.AddModelError("", L["AccountNotActive"]);
-            return View(model);
-        }
+        var passwordOk = PasswordHasher.Verify(model.Password ?? "", info?.PasswordHash ?? PasswordHasher.Dummy) && info is not null;
+        // Atomically reserves this attempt (counted before the result is known), so parallel requests cannot exceed the limit.
+        var lockedUntil = info is null ? null
+            : await Db.QuerySingleAsync<DateTime?>("dbo.usp_BeginLoginAttempt", new { user_id = info.UserId }, CommandType.StoredProcedure);
 
-        await Db.ExecAsync("dbo.usp_RecordLogin", new { user_id = info.UserId });
+        string outcome = info is null ? "UnknownUser" : lockedUntil is not null ? "LockedOut" : !passwordOk ? "BadPassword"
+                       : info.AccountStatus != "Active" ? "NotActive" : "Success";
+        if (username.Length > 0)
+            await Db.ExecAsync("dbo.usp_RecordLoginAttempt", new { username, user_id = info?.UserId, succeeded = outcome == "Success", client_ip = ip, outcome, reserved = info is not null });
+
+        if (outcome != "Success")
+        {
+            ModelState.AddModelError("", outcome switch
+            {
+                "LockedOut" => L["AccountLockedTemp", Fmt.Dt(lockedUntil)].Value,
+                "NotActive" => L["AccountNotActive"].Value,
+                _ => L["LoginFailed"].Value
+            });
+            return View(model);
+        }
 
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
-            UserClaims.Create(info), CookieRevalidation.FreshProperties());
+            UserClaims.Create(info!), CookieRevalidation.FreshProperties());
 
         return Url.IsLocalUrl(model.ReturnUrl) ? LocalRedirect(model.ReturnUrl!) : RedirectToAction("Index", "Home");
     }

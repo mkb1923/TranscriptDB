@@ -1,0 +1,27 @@
+@model ProgramVm
+@{ var p = Model.Program; ViewData["Title"] = p.ProgramCode; ViewData["Crumb"] = L["Role_Administrator"]; }
+<div class="head"><div><div class="eyebrow"><a asp-action="Structure" asp-route-tab="programs">@L["Programs"]</a></div><h1>@p.ProgramCode <em>@p.ProgramName</em></h1>
+    <p class="sub">@p.DegreeLevel · @p.DepartmentCode · @L["RequiredEcts"]: @Fmt.N(p.RequiredCredits, 0) · @L["Curriculum"]: @p.CurriculumCourses / @Fmt.N(p.CurriculumCredits, 0) @L["ECTS"]</p></div></div>
+<div class="grid g-main reveal">
+    <div class="plan">
+    @for (var s = 1; s <= 8; s++)
+    {
+        var items = Model.Curriculum.Where(c => c.PlanSemester == s).ToList();
+        <div class="term"><h3><span>@L["PlanSemN", s]</span><small class="num">@Fmt.N(items.Sum(c => c.Credits), 0)</small></h3>
+            @foreach (var c in items)
+            {
+                <div class="pc" title="@c.CourseName"><span class="mono">@c.CourseCode@(c.CourseCategory == "Elective" ? "*" : "")</span>
+                    <form method="post" asp-action="RemoveProgramCourse" asp-route-id="@p.ProgramId" data-confirm="@L["ConfirmRemoveCourse", c.CourseCode]"><input type="hidden" name="courseId" value="@c.CourseId" /><button class="btn sm ghost" style="padding:0 6px;min-height:22px" aria-label="@L["Remove"]">×</button></form></div>
+            }
+            @if (items.Count == 0) { <small class="muted">—</small> }
+        </div>
+    }
+    </div>
+    <div class="card"><div class="card-h"><h2>@L["AddToCurriculum"]</h2></div>
+        <form method="post" asp-action="SetProgramCourse" asp-route-id="@p.ProgramId">
+            <div class="field"><label for="c">@L["Course"]</label><select id="c" name="courseId">@foreach (var c in Model.Courses) { <option value="@c.Id">@c.Text</option> }</select></div>
+            <div class="form-row"><div class="field"><label for="s">@L["PlanSemester"]</label><select id="s" name="semester">@for (var s = 1; s <= 8; s++) { <option value="@s">@s</option> }</select></div>
+                <div class="field"><label for="k">@L["Category"]</label><select id="k" name="category"><option value="Required">@L["Cat_Required"]</option><option value="Elective">@L["Cat_Elective"]</option></select></div></div>
+            <button class="btn primary block">@L["Save"]</button>
+            <p class="muted" style="font-size:12.5px;margin-top:8px">@L["CurriculumNote"]</p></form></div>
+</div>

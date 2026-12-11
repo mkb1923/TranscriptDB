@@ -1,0 +1,41 @@
+@model GraduationVm
+@{
+    ViewData["Title"] = L["GraduationProgress"]; ViewData["Crumb"] = L["Role_Student"];
+    var g = Model.Audit;
+    var ring = new { value = g?.CompletedCredits ?? 0, max = g?.RequiredCredits ?? 240, text = g is null ? "–" : $"{(int)Math.Round(g.CompletedCredits / Math.Max(1, g.RequiredCredits) * 100)}%", label = L["OfProgram"].Value, color = "c1" };
+    var done = Model.Curriculum.Count(c => c.Progress == "Passed");
+}
+<div class="head"><div><div class="eyebrow">@g?.ProgramCode</div><h1>@L["GraduationProgress"]</h1><p class="sub">@g?.ProgramName</p></div>
+    @if (g is not null) { <span class="badge @(g.AcademicStatus == "Graduated" ? "b-info" : g.MeetsRequirements ? "b-ok" : "b-warn")" style="font-size:13px;padding:6px 12px">@(g.AcademicStatus == "Graduated" ? L["St_Graduated"] : g.MeetsRequirements ? L["EligibleToGraduate"] : L["NotYetEligible"])</span> }</div>
+@if (g is not null)
+{
+<div class="grid g-main reveal">
+    <div class="card"><div class="card-h"><h2>@L["Curriculum"]</h2><span class="hint">@L["CurriculumDone", done, Model.Curriculum.Count]</span></div>
+        <div class="legend-inline" style="margin-bottom:12px"><span><i style="background:var(--ok-soft);border:1px solid var(--ok)"></i>@L["Pr_Passed"]</span><span><i style="background:var(--warn-soft);border:1px solid var(--warn)"></i>@L["Pr_InProgress"]</span><span><i style="background:var(--err-soft);border:1px solid var(--err)"></i>@L["Pr_Failed"]</span><span><i style="background:var(--surface-2);border:1px solid var(--line-2)"></i>@L["Pr_NotTaken"]</span></div>
+        <div class="plan">
+        @foreach (var t in Model.Curriculum.GroupBy(c => c.PlanSemester).OrderBy(t => t.Key))
+        {
+            <div class="term"><h3><span>@L["PlanSemN", t.Key]</span><small class="num">@Fmt.N(t.Sum(c => c.Credits), 0) @L["ECTS"]</small></h3>
+                @foreach (var c in t.OrderBy(c => c.CourseCategory).ThenBy(c => c.CourseCode))
+                {
+                    <div class="pc @c.Progress" title="@c.CourseName · @L["Cat_" + c.CourseCategory] · @L["Pr_" + c.Progress]"><span class="mono">@c.CourseCode@(c.CourseCategory == "Elective" ? "*" : "")</span>@if (c.LastLetter is not null) { <span class="grade @Fmt.Grade(c.LastLetter)">@c.LastLetter</span> }</div>
+                }
+            </div>
+        }
+        </div>
+        <p class="muted" style="font-size:12px;margin-top:10px">* @L["Cat_Elective"]</p>
+    </div>
+    <div class="stack">
+        <div class="card"><div class="card-h"><h2>@L["Credits"]</h2></div>
+            <script type="application/json" id="ring">@Fmt.Json(ring)</script><div class="chart" data-chart="ring" data-src="ring" data-height="180"></div>
+            <p class="muted" style="text-align:center;margin-top:6px"><b class="num">@Fmt.N(g.CompletedCredits, 0)</b> / @Fmt.N(g.RequiredCredits, 0) @L["ECTS"]</p></div>
+        <div class="card"><div class="card-h"><h2>@L["Requirements"]</h2></div>
+            <div class="stat-line"><span>@L["CreditRule", Fmt.N(g.RequiredCredits, 0)]</span>@if (g.CompletedCredits >= g.RequiredCredits) { <span class="badge b-ok">@L["Met"]</span> } else { <span class="badge b-err">@L["MissingN", Fmt.N(g.RequiredCredits - g.CompletedCredits, 0)]</span> }</div>
+            <div class="stat-line"><span>@L["MinGpaRule"] (≥ @Fmt.N(g.MinGpa))</span>@if ((g.CumulativeGpa ?? 0) >= g.MinGpa) { <span class="badge b-ok">@Fmt.N(g.CumulativeGpa)</span> } else { <span class="badge b-err">@Fmt.N(g.CumulativeGpa)</span> }</div>
+            <div class="stat-line"><span>@L["RequiredCoursesRule"]</span>@if (g.MissingRequired == 0) { <span class="badge b-ok">@L["Met"]</span> } else { <span class="badge b-err">@L["MissingN", g.MissingRequired]</span> }</div>
+            <div class="stat-line"><span>@L["NoOpenCoursesRule"]</span>@if (g.InProgressEnrollments == 0) { <span class="badge b-ok">@L["Met"]</span> } else { <span class="badge b-warn">@L["InProgressN", g.InProgressEnrollments]</span> }</div>
+            <p class="muted" style="font-size:12.5px;margin-top:10px">@L["GraduationNote"]</p>
+        </div>
+    </div>
+</div>
+}

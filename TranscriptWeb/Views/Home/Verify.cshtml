@@ -1,0 +1,31 @@
+@model VerifyRow?
+@{ ViewData["Title"] = L["VerifyTranscript"]; Layout = "_AuthLayout"; string code = ViewBag.Code ?? ""; }
+<div class="eyebrow">@L["OfficialDocuments"]</div>
+<h2>@L["VerifyTranscript"]</h2>
+<p class="muted">@L["VerifySub"]</p>
+<form method="get" asp-action="Verify" class="mt">
+    <div class="field"><label for="code">@L["VerificationCode"]</label><input id="code" name="code" value="@code" maxlength="16" class="mono" placeholder="7AC0CC36EF94949B" autocomplete="off" /></div>
+    <button class="btn primary block">@L["Verify"]</button>
+</form>
+@if (code.Length > 0)
+{
+    if (Model is null)
+    {
+        <div class="flash err mt"><svg class="i"><use href="#i-alert" /></svg><span>@L["VerifyNotFound"]</span></div>
+    }
+    else
+    {
+        <div class="card mt">
+            <div class="card-h"><h3><svg class="i" style="color:var(--ok)"><use href="#i-shield" /></svg>@L["VerifyValid"]</h3><span class="badge b-ok">@L["Rq_Issued"]</span></div>
+            <table class="t"><tbody>
+                <tr><td class="muted">@L["Student"]</td><td><b>@Model.FirstName @Model.LastName</b></td></tr>
+                <tr><td class="muted">@L["StudentNumber"]</td><td class="mono">@Model.StudentNumber</td></tr>
+                <tr><td class="muted">@L["Program"]</td><td>@Model.ProgramName</td></tr>
+                <tr><td class="muted">@L["IssuedAt"]</td><td>@Fmt.Dt(Model.IssuedAt)</td></tr>
+                <tr><td class="muted">@L["Cgpa"]</td><td class="num">@Fmt.N(Model.CgpaSnapshot)</td></tr>
+                <tr><td class="muted">@L["CompletedCredits"]</td><td class="num">@Fmt.N(Model.CreditsSnapshot, 1)</td></tr>
+            </tbody></table>
+        </div>
+    }
+}
+<p class="mt"><a asp-controller="Account" asp-action="Login">← @L["Login"]</a></p>

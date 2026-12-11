@@ -1,25 +1,21 @@
-@model AttendanceViewModel
-@{ ViewData["Title"] = L["TabAttendance"]; }
-<partial name="_StudentHeader" model="Model.Student" />
-<div class="table-responsive">
-<table class="table table-sm align-middle border">
-    <thead><tr><th>@L["Course"]</th><th>@L["Section"]</th><th class="num">@L["AllowedAbsences"]</th><th class="num">@L["UsedAbsences"]</th><th class="num">@L["RemainingAbsences"]</th><th class="num">@L["RecordedExpected"]</th><th>@L["Status"]</th></tr></thead>
-    <tbody>
-    @foreach (var r in Model.Rows)
-    {
-        <tr class="@(r.LimitExceeded == 1 ? "table-danger" : "")">
-            <td>@r.CourseCode</td><td>@r.SectionCode</td>
-            <td class="num">@r.MaxAllowedAbsences</td><td class="num">@r.UsedAbsences</td><td class="num">@r.RemainingAbsences</td>
-            <td class="num">@r.RecordedSessions / @r.ExpectedSessions</td>
-            <td>
-                @if (r.LimitExceeded == 1) { <span class="badge bg-danger">@L["LimitExceeded"]</span> }
-                @if (r.IsIncomplete == 1) { <span class="badge bg-warning text-dark">@L["IncompleteAttendance"]</span> }
-                @if (r.LimitExceeded == 0 && r.IsIncomplete == 0) { <span class="badge bg-success">@L["OK"]</span> }
-            </td>
-        </tr>
-    }
-    @if (Model.Rows.Count == 0) { <tr><td colspan="7" class="text-secondary">@L["NoAttendancePolicy"]</td></tr> }
-    </tbody>
-</table>
+@model AttendanceVm
+@{ ViewData["Title"] = L["Attendance"]; ViewData["Crumb"] = L["Role_Student"]; }
+<div class="head"><div><div class="eyebrow">@L["Role_Student"]</div><h1>@L["Attendance"]</h1><p class="sub">@L["AttendanceSub"]</p></div>
+    <div class="legend-inline"><span><i style="background:var(--ok)"></i>@L["Att_Present"]</span><span><i style="background:var(--warn)"></i>@L["Att_Late"]</span><span><i style="background:var(--err)"></i>@L["Att_Absent"]</span><span><i style="background:var(--c5)"></i>@L["Att_Excused"]</span><span><i style="background:var(--line-2)"></i>@L["NotRecorded"]</span></div></div>
+@if (Model.Summary.Count == 0) { <div class="card"><div class="empty"><svg class="i"><use href="#i-check" /></svg><p>@L["NoAttendance"]</p></div></div> }
+<div class="grid g2 reveal">
+@foreach (var a in Model.Summary)
+{
+    var sessions = Model.Sessions.Where(s => s.EnrollmentId == a.EnrollmentId).OrderBy(s => s.SessionDate).ToList();
+    var pct = a.MaxAllowedAbsences == 0 ? 0 : (decimal)a.UsedAbsences / a.MaxAllowedAbsences * 100;
+    <div class="card">
+        <div class="card-h"><h2><span class="mono">@a.CourseCode</span></h2>
+            @if (a.LimitExceeded) { <span class="badge b-err">@L["LimitExceeded"]</span> } else if (a.RemainingAbsences <= 1) { <span class="badge b-warn">@L["NearLimit"]</span> } else { <span class="badge b-ok">@L["WithinLimit"]</span> }</div>
+        <p class="muted" style="margin-top:-8px;margin-bottom:12px">@a.CourseName</p>
+        <div class="meter-row"><small>@L["AbsencesUsed"]</small><span class="num"><b>@a.UsedAbsences</b> / @a.MaxAllowedAbsences</span>
+            <div class="bar @(a.LimitExceeded ? "err" : pct >= 60 ? "warn" : "ok")"><span style="width:@Fmt.Pct(pct, 100)%"></span></div></div>
+        <div class="dots" style="margin:12px 0 8px">@foreach (var s in sessions) { <i class="@s.AttendanceStatus" title="@Fmt.D(s.SessionDate) @s.StartTime · @(s.AttendanceStatus is null ? L["NotRecorded"] : L["Att_" + s.AttendanceStatus]) @s.SessionTopic"></i> }</div>
+        <small class="muted">@L["SessionsRecorded", a.RecordedSessions, a.ExpectedSessions] · @L["RemainingAbsences"]: <b>@a.RemainingAbsences</b></small>
+    </div>
+}
 </div>
-<p class="text-secondary small">@L["AttendanceNote"]</p>
