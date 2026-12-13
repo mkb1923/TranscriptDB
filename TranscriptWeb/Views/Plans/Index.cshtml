@@ -1,0 +1,107 @@
+@model IntakeVm
+@{
+    ViewData["Title"] = L["IntakePlans"];
+    ViewData["Crumb"] = L["Curriculum"];
+    var draft = Model.Admin && Model.PlanId.HasValue && !Model.PublishedAt.HasValue;
+}
+<div class="head">
+    <div><div class="eyebrow">@Model.ProgramCode · @Model.ProgramName</div>
+        <h1>@L["IntakePlans"] <em>@Model.IntakeYear</em></h1>
+        @if (Model.PlanId.HasValue) { <p class="sub">@L[draft ? "PlanDraft" : "PlanPublished"]</p> }
+    </div>
+    @if (Model.Admin)
+    {
+        <a class="btn" asp-controller="Admin" asp-action="Program" asp-route-id="@Model.ProgramId">@L["Curriculum"]</a>
+    }
+</div>
+@if (Model.Admin)
+{
+    <div class="card toolbar">
+        @foreach (var y in Model.Years)
+        {
+            <a class="btn @(Model.IntakeYear == y ? "primary" : "")" asp-action="Index" asp-route-program="@Model.ProgramId" asp-route-year="@y">@y</a>
+        }
+        <form class="toolbar" method="post" asp-action="Edit">
+            <input type="hidden" name="program" value="@Model.ProgramId" />
+            <div class="field"><label for="year">@L["IntakeYear"]</label><input type="number" id="year" name="year" min="1900" max="2200" required /></div>
+            <button class="btn" name="operation" value="create">@L["CreateDraft"]</button>
+        </form>
+    </div>
+}
+@if (!Model.PlanId.HasValue)
+{
+    <div class="card mt"><p class="sub">@L[Model.Admin ? "CreateDraft" : "NoIntake"]</p></div>
+    return;
+}
+@if (draft)
+{
+    <div class="card mt">
+        <form method="post" class="toolbar" asp-action="Edit">
+            <partial name="_Target" model="Model" />
+            <div class="field"><label for="poolName">@L["PoolName"]</label><input id="poolName" name="name" required maxlength="100" /></div>
+            <div class="field"><label for="min">@L["PoolMin"]</label><input type="number" id="min" name="minimum" min="0.1" max="9999.9" step="0.1" required /></div>
+            <button class="btn" name="operation" value="pool">@L["CreatePool"]</button>
+        </form>
+        <form method="post" class="toolbar mt" asp-action="Edit">
+            <partial name="_Target" model="Model" />
+            <div class="field" style="flex:1;min-width:180px"><label for="course">@L["Course"] · @L["LocalCredits"] / @L["ECTS"]</label>
+                <select id="course" name="course" required>@foreach (var c in Model.Courses) { <option value="@c.Id">@c.Text</option> }</select>
+            </div>
+            <div class="field"><label for="term">@L["PlanSemester"]</label><select id="term" name="term">@for (int i=1;i<=8;i++) { <option>@i</option> }</select></div>
+            <div class="field"><label for="pool">@L["Category"]</label><select id="pool" name="pool">
+                <option value="">@L["Cat_Required"]</option>
+                @foreach (var p in Model.Pools) { <option value="@p.PoolId">@p.PoolName</option> }
+            </select></div>
+            <button class="btn primary" name="operation" value="add">@L["Add"]</button>
+        </form>
+        <p class="sub">@L["VerifiedOnly"]</p>
+    </div>
+}
+@foreach (var pool in Model.Pools.Cast<PoolRow?>().Prepend(null))
+{
+    var rows = Model.Items.Where(i => i.PoolId == pool?.PoolId).ToList();
+    if (pool == null && rows.Count == 0) continue;
+    <section class="card mt">
+        <div class="card-h">
+            <h2>@(pool is null ? L["Cat_Required"].Value : L["Cat_Elective"].Value + " · " + pool.PoolName)</h2>
+            @if (pool != null)
+            {
+                var total = Model.Total(pool.PoolId);
+                <span class="badge @(total >= pool.MinimumEcts ? "b-ok" : "b-info")" data-pool="@pool.PoolId">@Fmt.N(total,1) / @Fmt.N(pool.MinimumEcts,1) @L["ECTS"]</span>
+                @if (draft && rows.Count == 0)
+                {
+                    <form method="post" asp-action="Edit"><partial name="_Target" model="Model" /><input type="hidden" name="pool" value="@pool.PoolId" /><button class="btn sm" name="operation" value="removePool">@L["Remove"]</button></form>
+                }
+            }
+        </div>
+        <div class="table-wrap"><table class="t"><thead><tr><th>@L["Course"]</th><th>@L["PlanSemester"]</th><th>@L["LocalCredits"]</th><th>@L["ECTS"]</th>@if (draft) { <th></th> }</tr></thead>
+        <tbody>
+        @foreach (var c in rows)
+        {
+            <tr><td><label>
+                @if (pool != null) { <input form="preview" type="checkbox" name="picks" value="@c.ItemId" checked="@Model.Selected.Contains(c.ItemId)" /> }
+                <b class="mono">@c.CourseCode</b> @c.CourseName</label></td>
+                <td>@c.RecommendedTerm</td><td>@Fmt.N(c.LocalCredits,1)</td><td>@Fmt.N(c.Ects,1)</td>
+                @if (draft)
+                {
+                    <td><form method="post" asp-action="Edit"><partial name="_Target" model="Model" /><input type="hidden" name="item" value="@c.ItemId" /><button class="btn sm ghost" name="operation" value="remove">@L["Remove"]</button></form></td>
+                }
+            </tr>
+        }
+        </tbody></table></div>
+    </section>
+}
+@if (Model.Pools.Count > 0)
+{
+    <form id="preview" class="card toolbar mt" method="get" asp-action="Index">
+        @if (Model.Admin) { <partial name="_Target" model="Model" /> }
+        <p class="sub">@L["PreviewOnly"]</p><button class="btn">@L["PreviewPool"]</button>
+    </form>
+}
+@if (draft)
+{
+    <form method="post" class="card toolbar mt" asp-action="Edit" data-confirm="@L["FreezePlan"]">
+        <partial name="_Target" model="Model" />
+        <p class="sub">@L["FreezePlan"]</p><button class="btn primary" name="operation" value="publish">@L["PublishPlan"]</button>
+    </form>
+}

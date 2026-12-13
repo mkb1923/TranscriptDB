@@ -19,6 +19,10 @@
 {
     <div class="demo-accounts">
         <b>@L["DemoAccounts"]</b> · @L["DemoAccountsHint"]<br />
+        @if (Config.GetValue("Demo:Academic", false))
+        {
+            <span><code>nova.13</code> (@L["Role_Student"]) · <code>mentor.1</code> (@L["Role_Instructor"]) · <code>nova.2</code> (@L["GraduationProgress"])</span><br />
+        }
         <code>admin</code> · <code>registrar</code> · <code>akara</code> (@L["Role_Instructor"]) · <code>ayse.yildiz</code> · <code>emre.dogan</code> · <code>nisan.ekinci</code> (@L["Role_Student"])
     </div>
 }

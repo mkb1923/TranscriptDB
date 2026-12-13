@@ -1,11 +1,34 @@
 @model List<GraduationAudit>
-@{ ViewData["Title"] = L["GraduationEvaluation"]; ViewData["Crumb"] = L["Role_Registrar"]; var sems = (List<Option>)ViewBag.Semesters; var eligible = Model.Count(x => x.MeetsRequirements); }
+@{
+    ViewData["Title"] = L["GraduationEvaluation"]; ViewData["Crumb"] = L["Role_Registrar"];
+    var sems = (List<Option>)ViewBag.Semesters;
+    var review = (RegistrarGraduation)ViewData["Review"]!;
+    bool Eligible(GraduationAudit g) => review.For(g.StudentId)?.Eligible ?? g.MeetsRequirements;
+    var eligible = Model.Count(Eligible);
+}
 <div class="head"><div><div class="eyebrow">@L["Role_Registrar"]</div><h1>@L["GraduationEvaluation"]</h1><p class="sub">@L["GraduationEvalSub", eligible, Model.Count]</p></div>
     <input type="search" placeholder="@L["Search"]" data-filter="#grad" style="max-width:240px" /></div>
 <div class="card pad0 reveal"><div class="table-wrap"><table class="t" id="grad"><thead><tr><th>@L["Student"]</th><th>@L["Program"]</th><th style="min-width:160px">@L["ECTS"]</th><th class="r">CGPA</th><th class="r">@L["MissingRequiredShort"]</th><th class="r">@L["InProgress"]</th><th>@L["Result"]</th><th></th></tr></thead><tbody>
-@foreach (var g in Model)
+@foreach (var g in Model.OrderByDescending(Eligible).ThenBy(g => g.StudentNumber))
 {
     <tr><td><a asp-action="Student" asp-route-id="@g.StudentId"><b>@g.FirstName @g.LastName</b></a><br /><small class="mono">@g.StudentNumber</small></td><td>@g.ProgramCode</td>
+    @if (review.For(g.StudentId) is { } current)
+    {
+        @if (current.Eligible)
+        {
+            <td class="num">@Fmt.N(current.Ects, 0)/240</td><td class="r num">@Fmt.N(current.Cgpa)</td>
+            <td class="r num">0</td><td class="r num">0</td>
+        }
+        else
+        {
+            <td colspan="4"><a asp-controller="Portal" asp-action="Index" asp-route-tab="record" asp-route-mid="@current.MemberId">@L["Transcript"] →</a></td>
+        }
+        <td><span class="badge @(current.Eligible ? "b-ok" : "b-warn")">@L[current.Eligible ? "Eligible" : "NotYetEligible"]</span></td>
+        <td class="r"><a class="btn sm" asp-controller="Portal" asp-action="Index" asp-route-tab="@(current.Eligible ? "registry" : "record")" asp-route-mid="@current.MemberId"
+            asp-fragment="@(current.Eligible ? $"candidate-{current.MemberId}" : null)">@L["PortalTitle"] →</a></td>
+    }
+    else
+    {
         <td><div class="meter-row" style="margin:0"><small class="num">@Fmt.N(g.CompletedCredits, 0)/@Fmt.N(g.RequiredCredits, 0)</small><span></span><div class="bar @(g.CompletedCredits >= g.RequiredCredits ? "ok" : "warn")"><span style="width:@Fmt.Pct(g.CompletedCredits, g.RequiredCredits)%"></span></div></div></td>
         <td class="r num" style="color:@((g.CumulativeGpa ?? 0) < g.MinGpa ? "var(--err)" : "inherit")">@Fmt.N(g.CumulativeGpa)</td><td class="r num">@g.MissingRequired</td><td class="r num">@g.InProgressEnrollments</td>
         <td>@if (g.MeetsRequirements) { <span class="badge b-ok">@L["Eligible"]</span> } else { <span class="badge b-warn">@L["NotYetEligible"]</span> }</td>
@@ -14,7 +37,9 @@
             <form method="post" asp-action="Graduate" asp-route-id="@g.StudentId" data-confirm="@L["ConfirmGraduate", g.FirstName + " " + g.LastName]" style="display:flex;gap:6px;justify-content:flex-end">
                 <select name="semesterId" aria-label="@L["GraduationTerm"]" style="min-height:32px;padding:4px 8px;width:auto">@foreach (var s in sems) { <option value="@s.Id">@Fmt.SemLabel(s.Text, L)</option> }</select>
                 <button class="btn sm primary"><svg class="i"><use href="#i-cap" /></svg>@L["Graduate"]</button></form>
-        }</td></tr>
+        }</td>
+    }
+    </tr>
 }
 </tbody></table></div></div>
 <p class="muted mt" style="font-size:12.5px">@L["GraduationRulesNote"]</p>

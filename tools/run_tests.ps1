@@ -1,45 +1,80 @@
-<#
-.SYNOPSIS
-  Runs the database test suites on a throw-away copy named TranscriptDB_Test (TranscriptDB itself is never touched).
-    1) original suite : 00..08 + 08b + 09_tests.sql (134 checks), then the v2 upgrade (10, 11) applied twice on top
-    2) v2 suite       : 00..07 + 08b + 10 + 11 + 12 + create_app_user + 13_v2_tests.sql
-  Then builds the web project. Usage:  Testler.cmd   or   tools\run_tests.ps1 -Server ".\SQLEXPRESS"
-#>
+# Run the unchanged SQL suites on unique disposable databases. No sqlcmd dependency.
 [CmdletBinding()]
-param([string]$Server = "localhost", [string]$SqlUser)
-$ErrorActionPreference = "Stop"
-$Root = Split-Path -Parent $PSScriptRoot
-Set-Location -LiteralPath $Root
-$Db = "TranscriptDB_Test"
-$auth = @("-E")
-if ($SqlUser) {
-    $sec = Read-Host "SQL parolasi ($SqlUser)" -AsSecureString
-    $env:SQLCMDPASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
-    $auth = @("-U", $SqlUser)
+param([string]$Server = '(localdb)\MSSQLLocalDB', [string]$SqlUser, [switch]$SqlOnly)
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $PSScriptRoot
+. (Join-Path $PSScriptRoot 'database.ps1')
+$oldPassword = $env:SQLCMDPASSWORD
+if ($SqlUser -and !$oldPassword) {
+    $cred = New-Object Management.Automation.PSCredential($SqlUser,(Read-Host 'SQL password' -AsSecureString))
+    $env:SQLCMDPASSWORD = $cred.GetNetworkCredential().Password
 }
-$tmp = Join-Path ([IO.Path]::GetTempPath()) ("tdbtest-" + [Guid]::NewGuid().ToString("N"))
-New-Item -ItemType Directory -Path $tmp | Out-Null
-function Drop { & sqlcmd -S $Server @auth -C -b -Q "IF DB_ID('$Db') IS NOT NULL BEGIN ALTER DATABASE [$Db] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [$Db]; END" | Out-Null }
-function Run([string[]]$files) {
-    foreach ($f in $files) {
-        $text = [IO.File]::ReadAllText((Join-Path $Root $f), [Text.Encoding]::UTF8) -replace '\bTranscriptDB\b', $Db
-        $copy = Join-Path $tmp ([IO.Path]::GetFileName($f))
-        [IO.File]::WriteAllText($copy, $text, (New-Object Text.UTF8Encoding($false)))
-        Write-Host ">>> $f"
-        $out = & sqlcmd -S $Server @auth -C -I -b -f 65001 -i $copy 2>&1
-        if ($LASTEXITCODE -ne 0) { $out | Select-Object -Last 40; Drop; throw "FAILED: $f" }
-        $out | Where-Object { "$_" -match 'checks passed|FAIL' } | ForEach-Object { Write-Host "    $_" }
+$master = New-TranscriptConnectionString $Server master $SqlUser
+$logDir = Join-Path $root 'logs'
+[void][IO.Directory]::CreateDirectory($logDir)
+$report = Join-Path $logDir ('sql-' + [Guid]::NewGuid().ToString('N') + '.json')
+$summary = [ordered]@{ timestamp = [DateTime]::UtcNow.ToString('o'); suites = @(); errors = @(); build = 'NOT RUN' }
+
+function Invoke-TranscriptSuite {
+    param([string]$Suite, [string[]]$Files, [string]$Prefix, [int]$Count, [int]$First)
+    $results = @{}
+    $id = $null
+    $upgrade = 'NOT RUN'
+    try {
+        $id = New-TranscriptFixture $master
+        $cs = New-TranscriptConnectionString $Server $id $SqlUser
+        foreach ($file in $Files) {
+            Write-Host "[$Suite] $file"
+            $target = Join-Path $root $file
+            if ($file -in @('09_tests.sql','13_v2_tests.sql')) {
+                Invoke-TranscriptFile $cs $target $id $results
+                foreach ($n in $First..($First+$Count-1)) {
+                    $key = $Prefix + $n.ToString('00')
+                    if (!$results.ContainsKey($key)) { throw "Missing test $key" }
+                }
+                if ($results.Count -ne $Count) { throw 'Unexpected case count' }
+            } else {
+                Invoke-TranscriptFile $cs $target $id
+                if ($file -eq 'tools/upgrade_checks.sql') { $upgrade = 'PASS' }
+            }
+        }
+    } catch {
+        $summary.errors += "$Suite failed: $($_.Exception.Message)"
+        Write-Warning $summary.errors[-1]
+    } finally {
+        $passed = @($results.Values | Where-Object { $_ -eq 'PASS' }).Count
+        $failed = @($results.Values | Where-Object { $_ -eq 'FAIL' }).Count
+        $skipped = @($results.Values | Where-Object { $_ -eq 'SKIP' }).Count
+        $missing = $Count - $results.Count
+        $summary.suites += [ordered]@{name=$Suite; pass=$passed; fail=$failed; skip=$skipped; notRun=$missing; cases=$results}
+        Write-Host "$Suite PASS=$passed FAIL=$failed SKIP=$skipped NOT_RUN=$missing"
+        if ($Suite -eq 'original') {
+            $summary.upgrade = $upgrade
+            Write-Host "Upgrade checks (5 as one group): $upgrade"
+        }
+        if ($skipped -or $failed -or $missing) { $summary.errors += "$Suite incomplete." }
+        if ($id) {
+            try { Remove-TranscriptFixture $master $id }
+            catch { $summary.errors += "Cleanup failed for $id. $($_.Exception.Message)" }
+        }
     }
 }
-$base = "00_create_database.sql", "01_schema.sql", "02_indexes.sql", "03_functions_views.sql", "04_procedures_core.sql", "04_procedures_grading.sql",
-        "04_procedures_reports.sql", "05_triggers.sql", "06_security.sql", "07_seed_config.sql"
-Write-Host "== Orijinal test paketi + v2 yukseltmesi" -ForegroundColor Cyan
-Drop; Run ($base + "08_demo_data.sql", "08b_audit_logging.sql", "09_tests.sql", "10_v2_schema.sql", "11_v2_procedures.sql", "10_v2_schema.sql", "11_v2_procedures.sql", "tools/upgrade_checks.sql")
-Write-Host "== v2 test paketi" -ForegroundColor Cyan
-Drop; Run ($base + "08b_audit_logging.sql", "10_v2_schema.sql", "11_v2_procedures.sql", "12_v2_demo_data.sql", "TranscriptWeb/Tools/create_app_user.sql", "13_v2_tests.sql")
-Drop
-Remove-Item -Recurse -Force $tmp
-Write-Host "== Web projesi derleniyor" -ForegroundColor Cyan
-& dotnet build (Join-Path $Root "TranscriptWeb/TranscriptWeb.csproj") -nologo -v q
-if ($LASTEXITCODE -ne 0) { throw "dotnet build failed" }
-Write-Host "TUM TESTLER GECTI" -ForegroundColor Green
+
+try {
+    $legacy = (Get-TranscriptBaseFiles) + @('08_demo_data.sql','08b_audit_logging.sql','09_tests.sql',
+        '10_v2_schema.sql','11_v2_procedures.sql','10_v2_schema.sql','11_v2_procedures.sql','tools/upgrade_checks.sql')
+    Invoke-TranscriptSuite 'original' $legacy 'T' 134 1
+    Invoke-TranscriptSuite 'v2' ((Get-TranscriptDemoFiles) + @('13_v2_tests.sql')) 'V' 124 0
+    if (!$SqlOnly) {
+        $summary.build = 'FAIL'
+        & dotnet build (Join-Path $root 'TranscriptWeb/TranscriptWeb.csproj') --nologo -v q
+        if ($LASTEXITCODE) { $summary.errors += 'Build failed' }
+        else { $summary.build = 'PASS' }
+    }
+} finally {
+    $env:SQLCMDPASSWORD = $oldPassword
+    $summary | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $report -Encoding utf8
+    Write-Host "Results: $report"
+}
+if ($summary.errors.Count) { throw ($summary.errors -join [Environment]::NewLine) }
+Write-Host 'All requested checks passed.'

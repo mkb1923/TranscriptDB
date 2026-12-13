@@ -13,7 +13,9 @@
 {
     var slots = Model.Slots.Where(s => s.OfferingId == o.OfferingId).OrderBy(s => s.DayOfWeek).ThenBy(s => s.StartTime).ToList();
     var targets = OfferingStatusRules.Targets(o.OfferingStatus, o.Students);
-    <tr><td><b class="mono">@o.CourseCode</b> @o.SectionCode<br /><small>@o.CourseName</small></td>
+    <tr><td><b class="mono">@o.CourseCode</b> @o.SectionCode<br /><small>@o.CourseName</small><br />
+        @if (o.LocalCredits is not null) { <small class="credit-pair">@L["LocalCredits"] @Fmt.N(o.LocalCredits, 1) · @L["ECTS"] @Fmt.N(o.Ects, 1)</small> }
+        else if (ViewBag.CreditPairs == true) { <small class="muted">@L["CreditPending"]</small> }</td>
         <td><small>@(o.Instructors ?? "—")</small></td>
         <td><small>@foreach (var s in slots) { <span style="white-space:nowrap">@L["DowShort_" + s.DayOfWeek] @s.StartTime–@s.EndTime · @s.Room
             <form method="post" asp-action="RemoveSlot"><input type="hidden" name="semesterId" value="@Model.SemesterId" /><input type="hidden" name="slotId" value="@s.SlotId" /><button class="btn sm ghost" style="padding:0 5px;min-height:20px" aria-label="@L["Remove"]">×</button></form></span><br /> }</small></td>
@@ -29,7 +31,14 @@
             }
             @if (o.OfferingStatus is "Planned" or "Open" or "Closed")
             {
+                @if(o.Managed)
+                {
+                    <a class="btn sm" asp-controller="Portal" asp-action="Index" asp-route-tab="teaching" asp-route-section="@o.OfferingId">@L["Schedule"]</a>
+                }
+                else
+                {
                 <button type="button" class="btn sm ghost" data-open-dialog="slot" data-set-offering-id="@o.OfferingId" data-set-what="@o.CourseCode @o.SectionCode" title="@L["AddSlot"]"><svg class="i"><use href="#i-clock" /></svg></button>
+                }
                 <button type="button" class="btn sm ghost" data-open-dialog="inst" data-set-offering-id="@o.OfferingId" data-set-what="@o.CourseCode @o.SectionCode" title="@L["AssignInstructor"]"><svg class="i"><use href="#i-users" /></svg></button>
             }
         </td></tr>
@@ -52,7 +61,8 @@
 
 <dialog id="newoff"><form method="post" asp-action="CreateOffering"><h3>@L["NewOffering"]</h3>
     <input type="hidden" name="semesterId" value="@Model.SemesterId" />
-    <div class="field mt"><label for="oc">@L["Course"]</label><select id="oc" name="courseId">@foreach (var c in Model.Courses) { <option value="@c.Id">@c.Text</option> }</select></div>
+    @if (ViewBag.CreditPairs == true) { <p class="muted">@L["VerifiedOnly"] <a asp-action="Structure" asp-route-tab="courses">@L["CourseCatalog"]</a></p> }
+    <div class="field mt"><label for="oc">@L["Course"]</label><select id="oc" name="courseId" required>@foreach (var c in Model.Courses) { <option value="@c.Id">@c.Text</option> }</select></div>
     <div class="form-row"><div class="field"><label for="os">@L["Section"]</label><input id="os" name="section" value="A" maxlength="5" /></div><div class="field"><label for="ocap">@L["Capacity"]</label><input id="ocap" type="number" name="capacity" value="40" min="1" /></div></div>
     <div class="form-row"><div class="field"><label for="osc">@L["Scheme"]</label><select id="osc" name="schemeId">@foreach (var s in Model.Schemes) { <option value="@s.Id">@s.Text</option> }</select></div><div class="field"><label for="oma">@L["MaxAbsences"]</label><input id="oma" type="number" name="maxAbsences" value="4" min="0" max="30" /></div></div>
     <div class="form-row"><div class="field"><label for="oo">@L["RegOpens"]</label><input id="oo" type="datetime-local" name="opens" required value="@now.ToString("yyyy-MM-ddTHH:mm")" /></div><div class="field"><label for="ocl">@L["RegCloses"]</label><input id="ocl" type="datetime-local" name="closes" required value="@now.AddDays(14).ToString("yyyy-MM-ddTHH:mm")" /></div></div>

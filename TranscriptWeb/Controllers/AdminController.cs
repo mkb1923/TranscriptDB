@@ -99,23 +99,34 @@ public class AdminController(Db db, IStringLocalizer<SharedResource> l, ServerSe
     }
 
     // ---------------------------------------------------------------- organisation and curricula
-    public async Task<IActionResult> Structure() => View(new StructureVm
+    private async Task<bool> HasCatalogAsync() =>
+        await Db.QuerySingleAsync<int>("SELECT CASE WHEN OBJECT_ID(N'dbo.Catalog_Credits', N'U') IS NOT NULL THEN 1 ELSE 0 END") == 1;
+
+    public async Task<IActionResult> Structure()
     {
-        Faculties = await Db.QueryAsync<FacultyRow>("SELECT f.faculty_id, f.faculty_code, f.faculty_name, (SELECT COUNT(*) FROM dbo.Departments d WHERE d.faculty_id = f.faculty_id) AS departments FROM dbo.Faculties f ORDER BY f.faculty_code"),
-        Departments = await Db.QueryAsync<DepartmentRow>("""
-            SELECT d.department_id, d.department_code, d.department_name, d.faculty_id, f.faculty_name,
-                   (SELECT COUNT(*) FROM dbo.Programs p WHERE p.department_id = d.department_id) AS programs,
-                   (SELECT COUNT(*) FROM dbo.Courses c WHERE c.department_id = d.department_id) AS courses,
-                   (SELECT COUNT(*) FROM dbo.Instructors i WHERE i.department_id = d.department_id) AS instructors
-            FROM dbo.Departments d LEFT JOIN dbo.Faculties f ON f.faculty_id = d.faculty_id ORDER BY d.department_code
-            """),
-        Programs = await Db.QueryAsync<ProgramRow>(ProgramSql + " ORDER BY p.program_code"),
-        Courses = await Db.QueryAsync<CourseRow>("""
-            SELECT c.course_id, c.course_code, c.course_name, c.credits, c.is_active, d.department_code,
-                   (SELECT STRING_AGG(pc.course_code, ', ') FROM dbo.Course_Prerequisites cp JOIN dbo.Courses pc ON pc.course_id = cp.prerequisite_course_id WHERE cp.course_id = c.course_id) AS prerequisites
-            FROM dbo.Courses c JOIN dbo.Departments d ON d.department_id = c.department_id ORDER BY c.course_code
-            """),
-    });
+        var verified = await HasCatalogAsync();
+        ViewBag.CreditPairs = verified;
+        return View(new StructureVm
+        {
+            Faculties = await Db.QueryAsync<FacultyRow>("SELECT f.faculty_id, f.faculty_code, f.faculty_name, (SELECT COUNT(*) FROM dbo.Departments d WHERE d.faculty_id = f.faculty_id) AS departments FROM dbo.Faculties f ORDER BY f.faculty_code"),
+            Departments = await Db.QueryAsync<DepartmentRow>("""
+                SELECT d.department_id, d.department_code, d.department_name, d.faculty_id, f.faculty_name,
+                       (SELECT COUNT(*) FROM dbo.Programs p WHERE p.department_id = d.department_id) AS programs,
+                       (SELECT COUNT(*) FROM dbo.Courses c WHERE c.department_id = d.department_id) AS courses,
+                       (SELECT COUNT(*) FROM dbo.Instructors i WHERE i.department_id = d.department_id) AS instructors
+                FROM dbo.Departments d LEFT JOIN dbo.Faculties f ON f.faculty_id = d.faculty_id ORDER BY d.department_code
+                """),
+            Programs = await Db.QueryAsync<ProgramRow>(ProgramSql + " ORDER BY p.program_code"),
+            Courses = await Db.QueryAsync<CourseRow>($"""
+                SELECT c.course_id, c.course_code, c.course_name, c.credits, c.is_active, d.department_code,
+                       {(verified ? "p.local_credits, p.ects," : "")}
+                       (SELECT STRING_AGG(pc.course_code, ', ') FROM dbo.Course_Prerequisites cp JOIN dbo.Courses pc ON pc.course_id = cp.prerequisite_course_id WHERE cp.course_id = c.course_id) AS prerequisites
+                FROM dbo.Courses c JOIN dbo.Departments d ON d.department_id = c.department_id
+                {(verified ? "LEFT JOIN dbo.Catalog_Credits p ON p.course_id=c.course_id" : "")}
+                ORDER BY c.course_code
+                """),
+        });
+    }
 
     private const string ProgramSql = """
         SELECT p.program_id, p.program_code, p.program_name, p.degree_level, p.required_credits, d.department_code,
@@ -139,6 +150,15 @@ public class AdminController(Db db, IStringLocalizer<SharedResource> l, ServerSe
         CreateDepartmentCore(code, name, facultyId);
     private async Task<IActionResult> CreateDepartmentCore(string? code, string? name, int? facultyId)
     {
+        if (facultyId is not > 0 || string.IsNullOrWhiteSpace(code) || code.Trim().Length > 10 ||
+            string.IsNullOrWhiteSpace(name) || name.Trim().Length > 150)
+        {
+            Fail(L["Err51010"]);
+            return RedirectToAction(nameof(Structure));
+        }
+        if (await HasCatalogAsync())
+            return await Exec("dbo.usp_CreateDepartment", new { actor_user_id = Actor, department_code = code.Trim().ToUpperInvariant(),
+                department_name = name.Trim(), faculty_id = facultyId }, "Saved", nameof(Structure), null, "department_id");
         await RunAsync(() => Db.InTransactionAsync(async (conn, tx) =>
         {
             var p = new DynamicParameters(new { actor_user_id = Actor, department_code = code?.Trim().ToUpperInvariant(), department_name = name?.Trim() });
@@ -155,10 +175,41 @@ public class AdminController(Db db, IStringLocalizer<SharedResource> l, ServerSe
         if (!TryDecimal(credits, out var c) || c is null) { Fail(L["InvalidNumber"]); return RedirectToAction(nameof(Structure)); }
         return await Exec("dbo.usp_CreateProgram", new { actor_user_id = Actor, department_id = departmentId, program_code = code?.Trim().ToUpperInvariant(), program_name = name?.Trim(), degree_level = level, required_credits = c }, "Saved", nameof(Structure), null, "program_id");
     }
-    [HttpPost] public async Task<IActionResult> CreateCourse(int departmentId, string? code, string? name, string? credits)
+    [HttpPost]
+    public async Task<IActionResult> CreateCourse(int departmentId, string? code, string? name, string? credits, string? localCredits)
     {
-        if (!TryDecimal(credits, out var c) || c is null) { Fail(L["InvalidNumber"]); return RedirectToAction(nameof(Structure)); }
-        return await Exec("dbo.usp_CreateCourse", new { actor_user_id = Actor, department_id = departmentId, course_code = code?.Trim().ToUpperInvariant(), course_name = name?.Trim(), credits = c }, "Saved", nameof(Structure), null, "course_id");
+        if (string.IsNullOrWhiteSpace(code) || code.Trim().Length > 12 || departmentId <= 0)
+            return InvalidCourse();
+        return await SaveCourse(null, departmentId, code.Trim().ToUpperInvariant(), name, credits, localCredits);
+    }
+
+    [HttpPost]
+    public Task<IActionResult> EditCourse(int id, string? name, string? credits, string? localCredits) =>
+        SaveCourse(id, null, null, name, credits, localCredits);
+
+    private IActionResult InvalidCourse()
+    {
+        Fail(L["Err51011"]);
+        return RedirectToAction(nameof(Structure), new { tab = "courses" });
+    }
+
+    private static bool Credit(string? raw, out decimal? value) =>
+        TryDecimal(raw, out value) && value is > 0 and <= 99.9m && value == decimal.Round(value.Value, 1);
+
+    private async Task<IActionResult> SaveCourse(int? id, int? departmentId, string? code, string? name, string? credits, string? localCredits)
+    {
+        if (!ModelState.IsValid || string.IsNullOrWhiteSpace(name) || name.Trim().Length > 150 ||
+            !Credit(credits, out var ects)) return InvalidCourse();
+        var back = new { tab = "courses" };
+        if (!await HasCatalogAsync())
+        {
+            if (id.HasValue) return BadRequest();
+            return await Exec("dbo.usp_CreateCourse", new { actor_user_id = Actor, department_id = departmentId,
+                course_code = code, course_name = name.Trim(), credits = ects }, "Saved", nameof(Structure), back, "course_id");
+        }
+        if (!Credit(localCredits, out var local)) return InvalidCourse();
+        return await Exec("dbo.usp_SaveCatalogCourse", new { actor_user_id = Actor, department_id = departmentId, course_id = id,
+            course_code = code, course_name = name.Trim(), local_credits = local, ects }, "Saved", nameof(Structure), back);
     }
     [HttpPost] public Task<IActionResult> CourseActive(int id, bool active) =>
         Exec("dbo.usp_SetCourseActive", new { actor_user_id = Actor, course_id = id, is_active = active }, "Saved", nameof(Structure));
@@ -169,6 +220,7 @@ public class AdminController(Db db, IStringLocalizer<SharedResource> l, ServerSe
     {
         var prog = await Db.QuerySingleAsync<ProgramRow>(ProgramSql + " WHERE p.program_id = @id", new { id });
         if (prog is null) return NotFound();
+        ViewBag.Intakes = await Db.QuerySingleAsync<int>("SELECT CASE WHEN OBJECT_ID('dbo.usp_ReadIntake','P') IS NULL THEN 0 ELSE 1 END") == 1;
         return View(new ProgramVm
         {
             Program = prog,
@@ -214,20 +266,28 @@ public class AdminController(Db db, IStringLocalizer<SharedResource> l, ServerSe
     {
         var sid = semesterId ?? int.Parse(await Academic.SettingAsync(Db, "registration_semester_id") ?? "0");
         if (sid == 0) sid = await Academic.CurrentSemesterAsync(Db);
+        var verified = await HasCatalogAsync();
+        var managed = await Db.QuerySingleAsync<int>("SELECT CASE WHEN OBJECT_ID('obs.Route','P') IS NULL THEN 0 ELSE 1 END") == 1;
+        ViewBag.CreditPairs = verified;
         return View(new OfferingsVm
         {
             SemesterId = sid,
             Semesters = await Db.QueryAsync<Option>("SELECT s.semester_id AS id, CONCAT(y.year_label, ' ', s.term_name) AS text FROM dbo.Semesters s JOIN dbo.Academic_Years y ON y.academic_year_id = s.academic_year_id ORDER BY s.start_date DESC"),
-            Offerings = await Db.QueryAsync<AdminOfferingRow>("""
-                SELECT o.offering_id, c.course_code, c.course_name, o.section_code, o.offering_status, o.capacity, o.registration_opens_at, o.registration_closes_at,
+            Offerings = await Db.QueryAsync<AdminOfferingRow>($"""
+                SELECT o.offering_id, c.course_code, c.course_name, o.section_code, o.offering_status, o.capacity,
+                       {(verified ? "p.local_credits, p.ects," : "")}
+                       {(managed ? "CASE WHEN EXISTS(SELECT 1 FROM dbo.Grading_Schemes g WHERE o.grading_scheme_id=g.grading_scheme_id AND g.scheme_name=N'OBS absolute') THEN 1 ELSE 0 END managed," : "")} o.registration_opens_at, o.registration_closes_at,
                        (SELECT COUNT(*) FROM dbo.Enrollments e WHERE e.offering_id = o.offering_id AND e.enrollment_status <> 'Dropped') AS students,
                        (SELECT STRING_AGG(CONCAT(i.academic_title, ' ', i.first_name, ' ', i.last_name), ', ') FROM dbo.Offering_Instructors oi JOIN dbo.Instructors i ON i.instructor_id = oi.instructor_id WHERE oi.offering_id = o.offering_id) AS instructors
-                FROM dbo.Course_Offerings o JOIN dbo.Courses c ON c.course_id = o.course_id WHERE o.semester_id = @sid ORDER BY c.course_code, o.section_code
+                FROM dbo.Course_Offerings o JOIN dbo.Courses c ON c.course_id = o.course_id {(verified ? "LEFT JOIN dbo.Offering_Credits p ON p.offering_id=o.offering_id" : "")}
+                WHERE o.semester_id = @sid ORDER BY c.course_code, o.section_code
                 """, new { sid }),
             Slots = await Db.QueryAsync<SlotAdminRow>("SELECT s.slot_id, s.offering_id, s.day_of_week, CONVERT(CHAR(5), s.start_time, 108) AS start_time, CONVERT(CHAR(5), s.end_time, 108) AS end_time, s.room FROM dbo.Offering_Schedule s JOIN dbo.Course_Offerings o ON o.offering_id = s.offering_id WHERE o.semester_id = @sid", new { sid }),
-            Courses = await Db.QueryAsync<Option>("SELECT course_id AS id, CONCAT(course_code, ' · ', course_name) AS text FROM dbo.Courses WHERE is_active = 1 ORDER BY course_code"),
+            Courses = await Db.QueryAsync<Option>(verified
+                ? "SELECT c.course_id AS id, CONCAT(c.course_code, ' · ', c.course_name) AS text FROM dbo.Courses c JOIN dbo.Catalog_Credits p ON p.course_id=c.course_id WHERE c.is_active=1 ORDER BY c.course_code"
+                : "SELECT course_id AS id, CONCAT(course_code, ' · ', course_name) AS text FROM dbo.Courses WHERE is_active = 1 ORDER BY course_code"),
             Instructors = await Db.QueryAsync<Option>("SELECT instructor_id AS id, CONCAT(academic_title, ' ', first_name, ' ', last_name) AS text FROM dbo.Instructors ORDER BY last_name"),
-            Schemes = await Db.QueryAsync<Option>("SELECT grading_scheme_id AS id, CONCAT(scheme_name, ' v', version_number) AS text FROM dbo.Grading_Schemes WHERE scheme_status = 'Published'"),
+            Schemes = await Db.QueryAsync<Option>("SELECT grading_scheme_id AS id, CONCAT(scheme_name, ' v', version_number) AS text FROM dbo.Grading_Schemes WHERE scheme_status = 'Published' AND (scheme_name=N'OBS absolute' OR NOT EXISTS(SELECT 1 FROM dbo.Grading_Schemes WHERE scheme_name=N'OBS absolute'))"),
         });
     }
 

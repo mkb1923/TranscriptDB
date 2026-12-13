@@ -1,0 +1,274 @@
+@removeTagHelper Microsoft.AspNetCore.Mvc.TagHelpers.InputTagHelper, Microsoft.AspNetCore.Mvc.TagHelpers
+@removeTagHelper Microsoft.AspNetCore.Mvc.TagHelpers.SelectTagHelper, Microsoft.AspNetCore.Mvc.TagHelpers
+@removeTagHelper Microsoft.AspNetCore.Mvc.TagHelpers.OptionTagHelper, Microsoft.AspNetCore.Mvc.TagHelpers
+@removeTagHelper Microsoft.AspNetCore.Mvc.TagHelpers.ButtonTagHelper, Microsoft.AspNetCore.Mvc.TagHelpers
+@removeTagHelper Microsoft.AspNetCore.Mvc.TagHelpers.LabelTagHelper, Microsoft.AspNetCore.Mvc.TagHelpers
+@removeTagHelper Microsoft.AspNetCore.Mvc.TagHelpers.FormActionTagHelper, Microsoft.AspNetCore.Mvc.TagHelpers
+@using System.Globalization
+@model PortalVm
+@{
+    ViewData["Title"]=L["PortalTitle"];
+    var tr=CultureInfo.CurrentUICulture.TwoLetterISOLanguageName=="tr";
+    string T(string a,string b)=>tr?a:b;
+    bool admin=User.IsInRole(Roles.Administrator), reg=User.IsInRole(Roles.Registrar), teacher=User.IsInRole(Roles.Instructor), mine=Model.Mine;
+    var mid=Model.Member; var sec=Model.Section; var tab=Model.Tab;
+    var scope=Model.First("scope"); var record=Model.First("record");
+    var member=Model["members"].FirstOrDefault(x=>x.Id==mid);
+    var section=Model["sections"].FirstOrDefault(x=>x.Id==sec);
+    var canGrade=Model["roster"].Length>0 || Model["classStats"].Length>0;
+    var config=Model.First("config");
+    var pools=Model["pools"];
+    var edit=section!=null && section["state"] is not ("Finished" or "Cancelled");
+    string State(string s) => tr ? s switch {
+        "Active"=>"Aktif","OnLeave"=>"İzinli","Suspended"=>"Askıda","Transferred"=>"Geçiş yaptı","Withdrawn"=>"Çekildi","Dismissed"=>"İlişik kesildi","Graduated"=>"Mezun",
+        "Registered"=>"Kayıtlı","Completed"=>"Tamamlandı","Dropped"=>"Bırakıldı","Pending"=>"Bekliyor","Approved"=>"Onaylandı","Rejected"=>"Reddedildi","Retracted"=>"Geri alındı",
+        "Expired"=>"Süresi doldu","Draft"=>"Taslak","Returned"=>"İade edildi","Theory"=>"Teori","Lab"=>"Laboratuvar","Practical"=>"Uygulama","Exam"=>"Sınav","Makeup"=>"Bütünleme",
+        "Midterm"=>"Vize","Final"=>"Final","Homework"=>"Ödev","Project"=>"Proje","Presentation"=>"Sunum","Quiz"=>"Kısa sınav","Change"=>"Ekle / bırak","Register"=>"Ders kaydı",
+        "Withdraw"=>"Çekilme","Issue"=>"Not kesinleştirme","Present"=>"Katıldı","Late"=>"Geç","Absent"=>"Yok","Excused"=>"Mazeretli","Incomplete"=>"Eksik","Warning"=>"Uyarı",
+        "OK"=>"Uygun","Prerequisite"=>"Ön koşul eksik","Advanced"=>"Üst dönem engeli","Date"=>"Tarih","Load"=>"AKTS","Advisor"=>"Danışman","Classroom"=>"Derslik",
+        "Hall"=>"Amfi","Online"=>"Çevrim içi","Planned"=>"Planlandı","Open"=>"Açık","Closed"=>"Kapalı","Finished"=>"Bitti","Cancelled"=>"İptal","skip"=>"Girmedi",_=>s
+    }:s;
+    void Grid(string key,string columns,Entry[]? subset=null)
+    {
+        var rows=subset??Model[key]; var cols=columns.Split(' ');
+        if(rows.Length==0){<p class="muted">@L["NoResults"]</p>return;}
+        <div class="table-wrap"><table class="t"><thead><tr>@foreach(var col in cols){<th>@L["Obs_"+col]</th>}</tr></thead>
+        <tbody>@foreach(var row in rows){<tr>@foreach(var col in cols){<td>@State(row.Display(col))</td>}</tr>}</tbody></table></div>
+    }
+    void Hidden(string name,object? value){if(value!=null){<input type="hidden" name="@name" value="@value" />}}
+    void ContextFields(){
+        Hidden("backMember",mid>0?mid:null); Hidden("backSection",sec>0?sec:null); Hidden("tab",tab);
+    }
+    void Pick(string name,string label,string key,bool optional=false,Entry[]? subset=null){
+        <label class="field">@label<select name="@name" required="@(!optional)"><option value="">—</option>
+            @foreach(var row in subset??Model[key]){<option value="@row.Id">@row["label"]</option>}
+        </select></label>
+    }
+    void Choose(string name,string label,string choices){
+        <label class="field">@label<select name="@name" required>@foreach(var v in choices.Split(' ')){<option value="@v">@State(v)</option>}</select></label>
+    }
+    void Input(string name,string label,string type="text",string? val=null,bool optional=false){
+        <label class="field">@label<input name="@name" type="@type" required="@(!optional)" value="@val" step="@(type=="number"?"0.01":null)" maxlength="150" /></label>
+    }
+    void Reason(bool optional=false){Input("reason",T("Gerekçe","Reason"),"text",null,optional);}
+    void Go(string op,string label){<button name="op" value="@op" class="btn primary">@label</button>}
+    void Tab(string name,string title){<a class="@(tab==name?"on":"")" href="@Url.Action("Index",new{tab=name,mid=mid>0?(int?)mid:null,section=sec>0?(int?)sec:null})">@title</a>}
+    void Stat(string label,string value){<div class="card kpi"><div class="label">@label</div><div class="value num">@value</div></div>}
+}
+<div class="obs">
+<div class="head"><div><div class="eyebrow">OBS · @T("Akademik işlemler","Academic services")</div><h1>@L["PortalTitle"]</h1>
+<p class="sub">@(member?["label"] ?? section?["label"] ?? User.Identity?.Name) · @T("Saatler İstanbul saatidir","Istanbul time")</p></div></div>
+<nav class="tabs">
+@{Tab("overview",L["Overview"]); if(mid>0){Tab("record",L["Transcript"]);Tab("basket",T("Dönem sepeti","Semester basket"));Tab("progress",T("Not ve devam","Scores & attendance"));}
+if(admin){Tab("calendar",T("Takvim ve derslik","Calendar & rooms"));}
+if(reg){Tab("registry",T("Öğrenci işlemleri","Student records"));}
+if(section!=null){Tab("teaching",T("Şube","Section"));if(canGrade){Tab("scores",T("Not defteri","Gradebook"));Tab("attendance",T("Yoklama","Attendance"));}}
+if(mine||reg)Tab("documents",L["OfficialDocuments"]);}
+</nav>
+@if(tab=="overview"){
+    @if(mid>0){
+    <div class="obs-stats">@{Stat(T("GANO","CGPA"),record.Display("cgpa"));Stat(L["ECTS"],record.Display("ects"));Stat(T("Kayıt sınırı","Load limit"),scope.Display("ceiling_ects"));}</div>
+    <div class="card"><h2>@T("Danışman","Advisor") · @(string.IsNullOrWhiteSpace(member?["advisor"])?T("Atanmadı","Unassigned"):member["advisor"])</h2>
+    @{ Grid("trend","period gpa cgpa"); }</div>
+    }
+    @if(reg||teacher||Model["members"].Length>1){
+    <section class="card"><h2>@T("Öğrenciler ve programlar","Students and memberships")</h2>
+    <input type="search" data-filter="#members" placeholder="@L["Search"]" />
+    <div class="table-wrap obs-scroll"><table class="t" id="members"><tbody>
+    @foreach(var row in Model["members"]){
+        <tr><td><a asp-action="Index" asp-route-mid="@row.Id" asp-route-tab="@(reg?"registry":"basket")">@row["label"]</a></td>
+        <td>@State(row["state"])</td><td>@row["advisor"]</td><td>@T("Sepet","Baskets") @row["baskets"]</td></tr>}
+    </tbody></table></div></section>}
+    @if(admin||teacher){
+    <section class="card"><h2>@T("Şubeler","Sections")</h2>
+    <input type="search" data-filter="#sections" placeholder="@L["Search"]" />
+    <div class="table-wrap obs-scroll"><table class="t" id="sections"><tbody>
+    @foreach(var row in Model["sections"]){
+        <tr><td><a asp-action="Index" asp-route-section="@row.Id" asp-route-tab="teaching">@row["label"]</a></td><td>@row["title"]</td><td>@State(row["state"])</td><td>@row["seats"] / @row["capacity"]</td></tr>}
+    </tbody></table></div></section>}
+    @if(admin){<div class="card"><h2>@L["AuditSecurity"]</h2>@{Grid("events","happened username event_name");}</div>}
+    @if(mid==0&&!teacher&&!admin&&!reg){<div class="card">@T("Program üyeliğiniz henüz tanımlanmadı. Önceki kayıtlarınıza yan menüden ulaşabilirsiniz.","Your program membership is not yet assigned. Earlier records remain available in the sidebar.")</div>}
+}
+@if(tab=="record"&&mid>0){
+    <div class="obs-stats">@{Stat("CGPA",record.Display("cgpa"));Stat(L["ECTS"],record.Display("ects")+" / 240");Stat(T("Eksik zorunlu","Missing core"),record["required_missing"]);}</div>
+    <section class="card"><h2>@record["program"] · @record["intake"] · @State(record["state"])</h2>
+    <p>@T("Mezuniyet","Graduation") · @(record.Flag("eligible")?T("Aday","Candidate"):State(record["state"])) · @T("Açık düzeltme","Pending corrections") @record["pending"] · @T("Devam eden","Ongoing") @record["ongoing"]</p>
+    @{ Grid("courses","period code title credits ects attempt score letter points gpa included");Grid("trend","period gpa cgpa"); }
+    <h3>@L["Curriculum"]</h3>@{Grid("requirements","recommended_term course_name local_credits ects pool_id passed");if(pools.Length>0) Grid("pools","pool_name minimum_ects earned");}
+    </section>
+    @if(mine){
+    <a asp-controller="Student" asp-action="Transcript" asp-route-legacy="1">@T("Önceki sistemdeki transkript","Legacy transcript")</a>
+    <div class="card"><h2>@L["GpaSimulator"] · @record["policy"]</h2><p>@T("Yeni ve tekrarlanan derslerin aynı notla tamamlanacağı varsayılır.","Uses the same projected grade for new courses and repeats.")</p>
+    <form method="get" asp-action="Index">
+        @{Hidden("mid",mid);Hidden("tab","record");}
+        @foreach(var r in Model["courses"].Where(x=>x.Flag("included"))){
+        <label><input type="checkbox" name="repeats" value="@r["enrollment"]" /> @r["code"] · @r["letter"] (@r.Display("credits"))</label> }
+        <div class="toolbar">@{Input("target",T("Hedef","Target"),"number","2.60");Input("incoming",T("Tekrar hariç yerel kredi","New local credits excluding repeats"),"number","0");}<button class="btn primary">@T("Hesapla","Calculate")</button></div>
+    </form>
+    @if(Model.Projection is {} forecast){<p class="badge b-info">@(forecast.Possible?T("Gerekli ortalama","Required mean")+" "+forecast.Required.ToString("0.0000")+" · "+forecast.Band:T("Hedefe ulaşılamıyor","Target unreachable"))</p>}</div>}
+}
+@if(tab=="basket"&&mid>0){
+    <div class="card"><h2>@T("Mevcut kayıtlar","Current enrollments") · @scope.Display("ceiling_ects") @L["ECTS"]</h2>
+    @{Grid("enrollments","label state ects change_start change_end withdraw_start withdraw_end");}
+    @if(mine){
+        <form method="post" asp-action="Apply" class="toolbar">@{ContextFields();Hidden("mid",mid);Pick("id",L["Course"],"enrollments",false,Model["enrollments"].Where(x=>x["state"]=="Registered").ToArray());Go("drop",T("Bırak","Drop"));Go("withdraw",T("Çekil (W)","Withdraw (W)"));}</form>
+    }</div>
+    @foreach(var b in Model["baskets"]){
+    <section class="card"><h2>#@b.Id · @State(b["state"]) · @b.Display("load_ects") @L["ECTS"]</h2>
+    <p>@b["reason"] @b["justification"] @if(b["state"]=="Pending"){<span>@T("Son karar","Decision deadline") @b.Display("expires")</span>}</p>
+    @if(b.Num("load_ects")<15){<p class="badge b-warn">@T("15 AKTS altında. Gönderilebilir.","Below 15 ECTS. Submission allowed.")</p>}
+    @if(b.Num("load_ects")>scope.Num("ceiling_ects")){<p class="badge b-err">@L["Err51214"]</p>}
+    @foreach(var warn in Model["warnings"].Where(x=>x.Int("basket")==b.Id)){<p class="badge b-warn">@(warn.Flag("exam")?L["Err51204"].Value:T("Ders çakışması kayda engel olmaz","Overlapping classes are allowed")) · @warn["section_id"] / @warn["other_section"]</p>}
+    @foreach(var item in Model["items"].Where(x=>x.Int("basket")==b.Id)){
+    <form class="toolbar" method="post" asp-action="Apply"><b>@item["code"] / @item["section"] · @item.Display("ects") @L["ECTS"]</b>
+    @if(mine&&b["state"] is "Draft" or "Returned"){ContextFields(); Hidden("mid",mid);Hidden("id",b.Id);Hidden("section",item["section_id"]);Go("remove",L["Remove"]);}</form>}
+    <form method="post" asp-action="Apply" class="toolbar">
+    @{ContextFields(); Hidden("mid",mid); Hidden("id",b.Id);}
+    @if(mine && b["state"] is "Draft" or "Returned"){Go("submit",T("Danışmana gönder","Submit to advisor"));}
+    @if(mine && b["state"]=="Pending"){Go("retract",T("Geri çek","Retract"));}
+    @if(teacher && b["state"]=="Pending" && scope.Int("advisor")==User.UserId()){Reason(true);Go("approve",T("Onayla","Approve"));Go("return",T("İade et","Return"));Go("reject",T("Reddet","Reject"));}
+    @if(reg && b["state"] is "Draft" or "Returned"){Choose("waive",T("İstisna","Exception"),"Date Load Advisor");Reason();Go("exception",T("İstisnayı uygula","Apply exception"));}
+    </form></section>}
+    @if(mine){
+    <div class="card"><h2>@L["CourseSelection"]</h2>
+    @foreach(var r in Model["options"]){
+        <article class="obs-row"><h3>@r["code"] / @r["section"] · @r["title"]</h3>
+        <p>@r["period"] · @r.Display("credits") @L["LocalCredits"] · @r.Display("ects") @L["ECTS"] · @L["Seats"] @r["seats"] · @State(r["eligibility"]) @r["prerequisites"] @(r.Flag("repeated")?T("Tekrar","Repeat"):"")</p>
+        <small>@r["meetings"] · @r.Display("opens") – @r.Display("closes") · @State("Change") @r.Display("change_start") – @r.Display("change_end")</small>
+        <form method="post" class="toolbar" asp-action="Apply">@{ContextFields();Hidden("mid",mid);Hidden("section",r["section_id"]);Pick("replaces",T("Şube değişimi için eski kayıt","Old enrollment for swap"),"enrollments",true,Model["enrollments"].Where(x=>x["state"]=="Registered" && x.Int("term")==r.Int("term") && x["label"].StartsWith(r["code"]+" /")).ToArray());Go("add",T("Sepete ekle","Add to basket"));}</form></article>}
+    @if(Model["options"].Length==0){<p>@L["NoResults"]</p>}</div>}
+}
+@if(tab=="progress"&&mid>0){
+    <div class="card"><h2>@L["WeeklySchedule"]</h2>@{Grid("schedule","code section kind dow exam_day starts ends instructor location");}</div>
+    <div class="card"><h2>@T("Yayımlanan notlar","Published scores")</h2>@{Grid("weights","code title original original_weight makeup makeup_weight maximum effective");}</div>
+    <div class="card"><h2>@T("Devam · dakika","Attendance · minutes")</h2>@{Grid("presence","enrollment kind attended recorded minutes late absent excused minimum state");}</div>
+}
+@if(tab=="registry"&&reg){
+    <section class="card"><h2>@T("Programa kabul","Program admission")</h2>
+    <form method="post" asp-action="Apply" class="toolbar">@{ContextFields();Pick("student",L["Student"],"students");Pick("plan",L["Curriculum"],"plans");Pick("term",L["Semester"],"terms");Reason();Go("admit",L["Save"]);}</form></section>
+    @if(member!=null){
+    <section class="card"><h2>@member["label"] · @State(member["state"])</h2>
+    <form method="post" asp-action="Apply" class="toolbar">@{ContextFields();Hidden("mid",mid);Pick("teacher",T("Danışman","Advisor"),"teachers");Reason();Go("advisor",L["Assign"]);}</form>
+    <form method="post" asp-action="Apply" class="toolbar">@{ContextFields();Hidden("mid",mid);Choose("state",L["Status"],"Active OnLeave Suspended Transferred Dismissed Withdrawn");Pick("term",T("Bitiş dönemi","End term"),"terms",true);Reason();Go("status",L["Save"]);}</form>
+    @{Grid("history","teacher since until username reason");Grid("changes","happened event_name username state reason");}
+    </section>}
+    <div class="card"><h2>@T("Mezuniyet adayları","Graduation candidates")</h2>
+    @foreach(var r in Model["candidates"]){
+        <form id="candidate-@r["member_id"]" class="toolbar" method="post" asp-action="Apply" data-confirm="@T("Mezuniyeti kesinleştir?","Finalize graduation?")">
+            <a asp-action="Index" asp-route-mid="@r["member_id"]" asp-route-tab="record">@r["student_number"] · @r["cgpa"] · @r["ects"] @L["ECTS"]</a>
+            @{ContextFields();Hidden("mid",r["member_id"]);Pick("term",L["Semester"],"terms");Reason();Go("graduate",T("Mezun et","Graduate"));}</form>}
+    @if(Model["candidates"].Length==0){<p>@L["NoResults"]</p>}</div>
+    <div class="card"><h2>@T("Not düzeltmeleri","Grade corrections")</h2>
+    @foreach(var x in Model["corrections"]){<p>#@x.Id · @x["title"] · @x["score"] → @x["proposed"] · @x["reason"]</p>
+        <form method="post" asp-action="Apply" class="toolbar">@{ContextFields();Hidden("id",x.Id);Reason();Go("acceptCorrection",T("Onayla","Approve"));Go("denyCorrection",T("Reddet","Reject"));}</form>}
+    @if(Model["corrections"].Length==0){<p>@L["NoResults"]</p>}</div>
+}
+@if(tab=="calendar"&&admin){
+    <div class="card"><h2>@L["AcademicTerms"]</h2>
+    <form class="toolbar" method="post" asp-action="Apply">
+        @{ContextFields();Pick("term",L["Semester"],"terms");Pick("section",T("Şube istisnası","Section override"),"sections",true);Choose("phase",T("İşlem","Phase"),"Register Change Withdraw Final Makeup Issue");Input("opens",T("Başlangıç","Start"),"datetime-local");Input("closes",T("Bitiş","End"),"datetime-local");Go("calendar",L["Save"]);}
+    </form>
+    @{Grid("windows","term section_id phase opens closes");}</div>
+    <div class="card"><h2>@T("Derslikler","Rooms")</h2>
+    <form class="toolbar" method="post" asp-action="Apply">@{ContextFields();Input("building",T("Bina","Building"));Input("room",T("Derslik","Room"));Choose("kind",T("Tür","Type"),"Classroom Lab Hall Online");Input("capacity",T("Kapasite","Capacity"),"number");Go("room",L["Create"]);}</form>
+    @{Grid("rooms","label kind");}</div>
+    <div class="card"><h2>@T("AKTS sınırları","ECTS limits")</h2>
+    <form class="toolbar" method="post" asp-action="Apply">@{
+        var p=Model.First("limits");ContextFields();Input("low","< 1.80","number",p["low_limit"]);Input("medium","1.80–2.49","number",p["mid_limit"]);
+        Input("high","2.50–2.99","number",p["high_limit"]);Input("top","≥ 3.00","number",p["top_limit"]);Input("hours",T("Rezervasyon (saat)","Reservation (hours)"),"number",p["hours_held"]);Go("limits",L["Save"]);
+    }</form></div>
+}
+@if(tab=="teaching"&&section!=null){
+    <div class="card"><h2>@(section["label"]) · @(section["title"])</h2>
+    @{Grid("sections","credits ects seats capacity opens closes change_start change_end issue_start issue_end",new[]{section});Grid("bookings","id kind dow exam_day starts ends instructor location");}
+    @if(admin&&edit){
+        <form class="toolbar" method="post" asp-action="Apply">@{
+            ContextFields();Hidden("section",sec);Pick("id",T("Düzenlenecek ders saati","Meeting to edit"),"bookings",true,Model["bookings"].Where(x=>x["exam_day"]=="").ToArray());
+            Pick("teacher",L["Instructor"],"staff");Pick("room",T("Derslik","Room"),"rooms");Choose("kind",T("Tür","Type"),"Theory Lab Practical");Choose("dow",T("Gün · Pazartesi 1","Day · Monday 1"),"1 2 3 4 5 6 7");
+            Input("starts",T("Başlangıç","Start"),"time");Input("ends",T("Bitiş","End"),"time");Go("meeting",L["Save"]);
+        }</form>}
+    </div>
+    @if(canGrade){
+        <div class="card"><h2>@T("Değerlendirme planı","Assessment plan") · @Model["components"].Sum(x=>x.Num("weight"))%</h2>
+        @{Grid("components","title kind weight maximum");}
+        @if(edit && config["published"]==""){
+            <form class="toolbar" asp-action="Apply" method="post">@{ContextFields();Hidden("section",sec);Input("title",L["Name"]);Choose("kind",L["Category"],"Midterm Final Quiz Homework Project Lab Presentation");Input("weight","%","number");Input("maximum",T("En yüksek not","Maximum"),"number","100");Go("component",L["Add"]);}</form>
+            <form class="toolbar" asp-action="Apply" method="post">@{ContextFields();Hidden("section",sec);Pick("id",L["Name"],"components");Go("deleteComponent",L["Remove"]);}</form>
+            <form class="toolbar" asp-action="Apply" method="post" data-confirm="@T("Plan yayımlanınca sabitlenir.","Publishing freezes the plan.")">
+                @{ContextFields();Hidden("section",sec);Input("threshold",T("Final barajı","Final threshold"),"number","35");Input("theory",State("Theory")+" %","number","70");Input("lab",State("Lab")+" %","number","80");Input("practical",State("Practical")+" %","number","80");}
+                <label><input type="checkbox" name="disable" value="1" /> @T("Barajı kapat","Disable threshold")</label>
+                <label><input type="checkbox" name="excused" value="1" checked /> @T("Mazeretli süreyi katıldı say","Count excused time as attended")</label>
+                @{Go("publish",T("Planı yayımla","Publish plan"));}
+            </form>
+        }else{Grid("config","published threshold theory lab practical");}
+        </div>
+        @if(edit){
+        <div class="card"><h2>@State("Exam")</h2>
+        @{Grid("sections","final_start final_end makeup_start makeup_end",new[]{section});}
+        <form method="post" class="toolbar" asp-action="Apply">@{ContextFields();Hidden("section",sec);Pick("component",T("Değerlendirme","Assessment"),"components");Pick("room",T("Derslik","Room"),"rooms");Input("day",T("Tarih","Date"),"date");Input("starts",T("Başlangıç","Start"),"time");Input("ends",T("Bitiş","End"),"time");}
+        <label><input type="checkbox" name="makeup" value="1" /> @State("Makeup")</label>@{Go("exam",L["Save"]);}</form></div>}
+    }
+}
+@if(tab=="scores"&&canGrade){
+    <div class="card"><h2>@T("Sınıf sonuçları","Class results")</h2>
+    @{Grid("classStats","mean_score students band_name");Grid("roster","id label state score final_percent threshold letter attendance needs_makeup");}
+    @if(edit&&config["published"]!=""){
+        <form class="toolbar" asp-action="Index" method="get">@{Hidden("section",sec);Hidden("tab","scores");Pick("component",T("Değerlendirme","Assessment"),"components");}
+            <label><input type="checkbox" name="makeup" value="true" /> @State("Makeup")</label><button class="btn">@T("Not girişi","Enter scores")</button></form>
+        var cmp=Model["components"].FirstOrDefault(x=>x.Id==Model.Component);
+        @if(cmp!=null){
+        <h3>@cmp["title"] · @cmp["maximum"] @(Model.Makeup?State("Makeup"):"")</h3>
+        <form asp-action="Apply" method="post">
+            @{ContextFields();Hidden("section",sec);Hidden("component",cmp.Id);Hidden("makeup",Model.Makeup?1:0);}
+            @foreach(var r in Model["roster"].Where(x=>x["state"]=="Registered"&&(!Model.Makeup||x.Flag("needs_makeup")))){
+                var mark=Model["marks"].FirstOrDefault(x=>x.Int("enrollment")==r.Id&&x.Int("component")==cmp.Id&&x.Flag("makeup")==Model.Makeup&&x["state"]!="H");
+                if(mark?["state"]=="P")continue;
+                <label class="field">@r["label"] · @mark?["score"]<input name="row-@r.Id" inputmode="decimal" placeholder="@(Model.Makeup?T("Not veya skip","Score or skip"):"0 – "+cmp["maximum"])" /></label>
+            }
+            <div class="toolbar">@{Reason(true);Go("scores",T("Taslağı kaydet","Save draft"));}</div>
+        </form>
+        <form method="post" asp-action="Apply" class="toolbar">@{ContextFields();Hidden("section",sec);Hidden("component",cmp.Id);Hidden("makeup",Model.Makeup?1:0);Go("release",T("Taslakları yayımla","Release drafts"));}</form>}
+        <form method="post" asp-action="Apply" class="toolbar" data-confirm="@T("Notlar kesinleşecek ve şube kapanacak.","Issue grades and close section?")">@{ContextFields();Hidden("section",sec);Go("issue",T("Notları kesinleştir","Finalize grades"));}</form>
+    }
+    </div>
+    <div class="card"><h2>@T("Not geçmişi","Score history")</h2>@{Grid("marks","id enrollment component makeup score skipped state actor entered reason");}
+    <form method="post" class="toolbar" asp-action="Apply">@{ContextFields();Hidden("section",sec);}
+        <label class="field">@T("Not kaydı","Published mark")<select name="id" required>@foreach(var r in Model["marks"].Where(x=>x["state"]=="P")){<option value="@r.Id">#@r.Id · @r["score"]</option>}</select></label>
+        @{Input("score",T("Yeni not","New score"),"number");Reason();Go("correct",T("Düzeltme iste","Request correction"));}</form></div>
+}
+@if(tab=="attendance"&&canGrade){
+    <div class="card"><h2>@T("Ders oturumları","Class meetings")</h2>
+    @if(edit){<form method="post" asp-action="Apply" class="toolbar">@{ContextFields();Hidden("section",sec);Pick("id",L["Schedule"],"bookings",false,Model["bookings"].Where(x=>x["exam_day"]=="").ToArray());Input("day",T("Tarih","Date"),"date");Go("session",L["Create"]);}</form>}
+    @foreach(var m in Model["sessions"]){
+        <a class="btn mt" asp-action="Index" asp-route-tab="attendance" asp-route-section="@sec" asp-route-session="@m.Id">@m["label"] @(m.Flag("cancelled")?State("Cancelled"):"")</a>
+    }
+    @if(Model.Session>0&&edit){
+        <form method="post" asp-action="Apply">@{ContextFields();Hidden("section",sec);Hidden("id",Model.Session);}
+        @foreach(var r in Model["attending"].Where(x=>x.Int("meeting")==Model.Session)){
+            var pupil=Model["roster"].FirstOrDefault(x=>x.Id==r.Int("enrollment"));
+            if(pupil==null)continue;
+            <label class="field">@pupil["label"]<select name="row-@pupil.Id"><option value="">—</option>
+            @foreach(var option in new[]{"Present","Late","Absent","Excused"}){<option selected="@(option==r["mark"])" value="@option">@State(option)</option>}</select></label>
+        }
+        <div class="toolbar">@{Go("attendance",L["Save"]);Go("cancel",T("Oturumu iptal et","Cancel meeting"));}</div></form>}
+    </div>
+}
+@if(tab=="documents"&&(reg||mine)){
+    @if(mine){
+    <div class="card">
+        <div class="actions">@foreach(var key in new[]{"record","schedule","exams","certificate"}){
+            if(key=="certificate"&&record["state"]!="Active")continue;
+            <a class="btn" asp-action="Download" asp-route-mid="@mid" asp-route-kind="@key">@L["Obs_"+key] · PDF</a>
+        }</div>
+        <form method="post" asp-action="Apply" class="toolbar">@{ContextFields();Hidden("mid",mid);Input("reason",T("Kullanım amacı","Purpose"));Go("request",T("Resmî transkript iste","Request official transcript"));}</form>
+    </div>}
+    <section class="card"><h2>@L["OfficialDocuments"]</h2>
+    @foreach(var d in Model["documents"]){
+        <div class="toolbar"><b>@d["student_number"] · @d["purpose"]</b> @d.Display("requested")
+        @if(d["issued"]!=""){<a class="btn" asp-action="Download" asp-route-kind="official" asp-route-doc="@d.Id">PDF · @d.Display("issued")</a>}
+        else if(d["rejected"]!=""){<span>@State("Rejected") · @d["refusal"]</span>}
+        else if(reg){<form method="post" asp-action="Apply" class="toolbar">@{ContextFields();Hidden("mid",d["member_id"]);Hidden("id",d.Id);Reason(true);Go("document",T("Belgeyi düzenle","Issue document"));Go("refuseDocument",T("Reddet","Reject"));}</form>}
+        else{<span>@State("Pending")</span>}</div>}
+    </section>
+}
+</div>

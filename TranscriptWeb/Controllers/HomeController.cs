@@ -25,6 +25,8 @@ public class HomeController(Db db, IStringLocalizer<SharedResource> l) : AppCont
         code = (code ?? "").Trim().ToUpperInvariant();
         if (code.Length == 16 && code.All(Uri.IsHexDigit))
             row = await Db.QuerySingleAsync<VerifyRow>("dbo.usp_VerifyTranscript", new { code }, CommandType.StoredProcedure);
+        if (code.Length == 32 && code.All(Uri.IsHexDigit) && await Db.QuerySingleAsync<int>("SELECT CASE WHEN OBJECT_ID('obs.Verify','P') IS NULL THEN 0 ELSE 1 END")==1)
+            ViewBag.VerifiedDate = await Db.QuerySingleAsync<DateTime?>("obs.Verify", new { code }, CommandType.StoredProcedure);
         ViewBag.Code = code;
         return View(row);
     }

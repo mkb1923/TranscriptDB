@@ -1,165 +1,112 @@
-# TranscriptDB v2 — Öğrenci Bilgi Sistemi
+# TranscriptDB v3 · Windows development build
 
-SQL Server veritabanı (**TranscriptDB**) ve ASP.NET Core 8 MVC web uygulaması (**TranscriptWeb**).
-v2; arayüzü baştan tasarlar (LexiPath'ten esinlenen sıcak kahve/krem/bakır palet, açık/koyu tema, TR/EN),
-her rol için ayrı panel ekler ve veritabanı kurallarını genişletir. Orijinal sürüm değiştirilmeden
-`TranscriptDB_original.zip` olarak saklanır; v1 belgeleri `docs/` klasöründedir.
+COME301 Group 9 · Student Information System
 
-## Hızlı başlangıç (Windows)
+The Turkish and English academic center extends the v2 application with course selection, advisor review, teaching, attendance, grading, graduation and verifiable documents. See [verification status](docs/verification.md) for the scope of tested results.
 
-| Dosya | Ne yapar |
+## Run the separate demo on Windows
+
+1. Extract the entire project to a new writable folder. Install SQL Server LocalDB and the .NET prerequisites below. Double-click **OBS.cmd**. On the first launch, choose a local demo password of at least eight characters. Use fictional data and a password you do not use elsewhere.
+2. The launcher publishes into `demo-app`, creates a separate `TranscriptDB_Demo_<id>` database using Windows authentication, and opens the login page. Existing TranscriptDB databases are left alone. Subsequent launches reuse that folder and database. Stop the app with Ctrl+C. Use a fresh extraction to try a new build independently.
+3. Sign in with one of the examples below and the password you chose. To use an existing local SQL Express instance for the first installation, run `powershell -NoProfile -ExecutionPolicy Bypass -File tools\setup.ps1 -PrivateDemo -Server ".\SQLEXPRESS"` from the project folder and then open **OBS.cmd**.
+
+| Login | Suggested walkthrough |
+| --- | --- |
+| nova.13 | In the basket, select sections A of N1101 and N1102. Review the time conflict warning and submit both courses. |
+| mentor.1 | Review NV100013 as advisor. Open N1101 as the assigned instructor. |
+| nova.8 and nova.9 | Compare assessment publication and attendance risk. A make-up result keeps the original final visible and transfers its weight. The default final threshold is 35 and can be changed or disabled. |
+| nova.2 and nova.1 | Compare a graduation candidate and a graduate. Review the academic record and document options. |
+| registrar | Review program memberships, advisory assignments, academic requests, exceptions and awards. |
+| admin | Review structure, curricula, calendar, teaching locations and access. |
+
+The fictional demo uses fixed academic dates. The example basket is intended for Fall 2026 while registration is open, including 13 December 2026. The application checks Istanbul time. Check the relevant windows if a command is unavailable. The student timetable warning allows overlapping classes. Room and instructor conflicts are handled separately.
+
+## Presentation and live role checks
+
+Use [the printable student shortlist and test sheet](docs/OBS-Sunum.pdf), [the searchable offline directory](docs/OBS-Sunum.html) or [the Turkish course registration walkthrough](docs/Ders-Kaydi.md). The directory shows the initial 500 fictional NOVA profiles. The Registrar dashboard and graduation list use the Academic center's candidate status for program members and the existing audit for legacy students. The final decision for a program member is handled in **Academic center → Student records → Graduation candidates**.
+
+With the university demo running, launch `Roller.cmd` and enter the shared demo password at the local masked prompt. The launcher records its port, process ID and start time in the ignored demo folder. The role test follows the last demo started from this installation and stops if that process has ended. For older installations with no launch record it defaults to 5080. Check the address printed before entering the password. To select a specific port explicitly, run `Roller.cmd -Port 5081`.
+
+The runner uses independent Edge browser contexts and checks the original demo scenarios. It submits only login and logout forms. Normal login audit records are created. Results are in `logs/roles-*.txt`. Use `Roller.cmd -PublicOnly` for anonymous checks. Edited data or individual password changes can change the expected results.
+
+For an additional experimental graduation and official transcript test on a disposable database, set `TDB_TEST_AWARD=1` for one `Prova.cmd` process. The normal role check never runs this scenario. The opt-in scenario requires its own verification.
+
+## Verify the build
+
+From this folder on Windows, run **Dogrula.cmd**. Double-clicking it also works. The default test server is Windows LocalDB. To use a different local SQL Server instance with Windows authentication, run `Dogrula.cmd -Server ".\SQLEXPRESS"`. The account must be able to create and drop its own test databases.
+
+| Command | What it verifies |
 |---|---|
-| **Kurulum.cmd** | Ön koşulları denetler, SQL Server'ı bulur, veritabanını kurar ya da güvenle günceller, uygulamayı `app\` klasörüne derler, demo hesaplarına parola atar. |
-| **Baslat.cmd** | Uygulamayı başlatır (boş ilk port, 5080'den itibaren) ve tarayıcıyı açar. |
-| **Testler.cmd** | Veritabanı testlerini ayrı bir `TranscriptDB_Test` kopyasında çalıştırır, sonra projeyi derler. Asıl veritabanına dokunmaz. |
+| `Dogrula.cmd -Offline` | SQL input routing, fixture naming, script syntax, Razor compilation and 49 application checks. No database required. |
+| `Testler.cmd -SqlOnly` | Original SQL suite, a twice-applied upgrade with five checks, and a fresh v2 SQL suite. |
+| `Dogrula.cmd` | Offline checks, isolated SQL tests, full web build and four browser sessions against a separate fresh fixture. |
+| `Prova.cmd` | Full baseline, repeated migrations, restore, no-demo setup, two university builds, query samples, grade rules, mobile browser flows and a last-seat race. |
+| `Testler.cmd` | Isolated SQL tests and a web build. No browser dependency. |
 
-Gerekenler: .NET 8 SDK, `sqlcmd` ve bir SQL Server örneği (Express, Developer veya LocalDB). Eksik olanlar için
-kurulum `winget` ile yüklemeyi önerir. NuGet paketleri için ilk derlemede internet gerekir.
+Each run records its summary in the local logs directory. SQL reports distinguish passed, failed, skipped and unexecuted checks. An incomplete stage returns a nonzero exit code. Set `TDB_NO_PAUSE=1` for unattended command execution.
 
-Seçenekler: `Kurulum.cmd -Server ".\SQLEXPRESS"` · `-SqlUser sa` (SQL kimlik doğrulaması) · `-NoDemo` (demo verisi yok)
-· `-Rebuild` (aşağıya bakın). Gözetimsiz kurulumda demo parolası `TDB_DEMO_PASSWORD` ortam değişkeninden okunabilir.
+### Prerequisites
 
-### Veri güvenliği
+- Windows PowerShell 5.1, the .NET 8 SDK or a compatible newer SDK, .NET 8 and ASP.NET Core 8 runtimes and targeting packs. The web target remains net8.0.
+- SQL Server 2019 or newer with a compatible database level. SQL Server 2022 is the original maintainer's reported baseline. On Windows these scripts use the SQL client in PowerShell. The separate shell scripts still use sqlcmd.
+- A configured NuGet source or local cache containing Dapper, Microsoft.Data.SqlClient, QuestPDF and their dependencies. The offline test project references the installed framework and selected application sources directly.
+- For browser tests use Node.js 20 or newer with npm and Microsoft Edge. The first complete verification installs the pinned playwright-core package in the tests project with lifecycle scripts disabled. Set `TDB_BROWSER=chrome` to use an installed Chrome browser. With Node available the offline run also checks JavaScript syntax.
+- Optional SQL syntax checks use the Visual Studio SQL tooling installation of ScriptDom with its SQL Server 2022 parser. If unavailable, the offline report explicitly marks the parser step as skipped.
 
-- `TranscriptDB` **yoksa**: 00–07, 08b, 10, 11, 12 (demo verisi) ve uygulama kullanıcısı kurulur.
-- `TranscriptDB` **varsa**: önce `COPY_ONLY` yedek alınır (SQL Server'ın varsayılan yedek klasörüne
-  `TranscriptDB_kurulum_<tarih>.bak`), sonra yalnızca yeniden çalıştırılabilir v2 betikleri (10, 11) uygulanır.
-  Tablo silinmez, satır silinmez.
-- `-Rebuild`: veritabanı yalnızca yedek alındıktan **ve** kullanıcı `SIL` yazdıktan sonra silinip yeniden kurulur.
-- Geliştirici betikleri `run_all.ps1` / `run_all.sh` eskiden doğrudan siliyordu; artık önce `SIL` onayı istiyor.
+### Isolation
 
-## Demo hesapları
+The Windows runner creates separate databases named TranscriptDB_Test_ followed by a random 32-character identifier. It never pre-clears a shared database. Each fixture uses its own connection target. The runner keeps session-local tables across batches of the same script. On exit it drops only the fixture it created. If the database is unexpectedly busy, the run reports cleanup failure instead of terminating other connections.
 
-Parola, kurulumda sizin seçtiğiniz demo parolasıdır (tüm demo hesapları için aynı). Giriş ekranında demo
-kullanıcı adları yalnızca demo verisi kurulduysa gösterilir.
+The browser stage publishes a private build, creates another disposable database, initializes the demo accounts with a random temporary password and serves the app on a loopback port. It verifies login and dashboard reload for Student, Instructor, Registrar and Administrator. No stored working credentials are needed. Browser checks run only when prerequisites pass.
 
-| Rol | Kullanıcı | Not |
-|---|---|---|
-| Yönetici | `admin` | Üniversite istatistikleri, kullanıcı/rol, yapı, dönem, açılış, ayar, denetim |
-| Kayıt ofisi | `registrar`, `registrar2` | Onay kuyrukları, öğrenci kayıtları, mezuniyet, resmi transkript |
-| Öğretim üyesi | `akara`, `esahin`, `zkoc` … (11 kişi) | Kendi şubeleri |
-| Öğrenci | `ayse.yildiz`, `emre.dogan`, `mehmet.ozturk`, `nisan.ekinci` … | Aktif öğrenciler |
-| Öğrenci (mezun) | `elif.yildirim`, `burak.sen`, `zeynep.ates` | Mezuniyet koşullarını sağlayarak mezun edildi |
-| Öğrenci (uzaklaştırılmış) | `ece.aksoy` | |
+## Rehearse an upgrade
 
-Demo verisi gerçek prosedürlerle üretilir: 3 fakülte, 5 bölüm, 2 program (240 AKTS, 8 yarıyıllık müfredat),
-2022 Güz–2027 Bahar dönemleri, notlar, tekrarlar, bu döneme kadar işlenmiş yoklama, sınav takvimi,
-bekleyen kayıt talepleri, not düzeltme talebi ve resmi transkript talepleri.
+Run **Prova.cmd** on Windows with LocalDB. It uses random demo credentials for the duration of the run. It does not need an existing installation. For local SQL Server Express the SQL service account must be able to write the rehearsal directory under logs. The rehearsal uses local file paths and is intended for a local instance.
 
-## Roller ve ekranlar
+1. Use setup and startup against a new populated v2 fixture. Capture hashes of the rendered transcript and 13 historical tables, including grade versions, decisions, graduation records, issued snapshots and audit rows.
+2. Create a copy-only backup with checksums and restore under another name and file paths. Apply the numbered SQL migrations twice. Check the table hashes and compare the migration ledger and exception inventory across reruns.
+3. Inspect `review.json` in the new rehearsal log directory. Each row identifies an entity, its ID and a missing mapping. The ledger records the original migration time. Neither the old credit field nor the v2 schema setting is reinterpreted.
+4. Exercise the upgraded copy. The suite checks exam rollback and retries, notification recipients and read state, a temporary Registrar role for an instructor, immediate session revocation and preservation of the instructor's original role.
+5. Create a faculty, two departments, two programs and one shared course on the upgraded copy. Open a 3-local-credit, 6-ECTS section, change the catalog to 4 and 7, and verify the earlier values remain visible. Reapply the catalog migration and check both snapshots.
+6. Build the university twice from isolated copies. Check grading and graduation, compare indexed queries, run mobile portal flows and compete for one seat.
+7. Verify the source still has its original historical hashes. Restore the backup to a third database and repeat the original logins and transcript check. Test setup without demo data. Remove the disposable databases and their temporary backup.
 
-Yetkilendirme iki katmanda uygulanır: her controller `[Authorize(Roles=…)]` ile korunur ve her prosedür
-`@actor_user_id` ile rolü yeniden denetler. Öğrenci kimliği URL'den değil oturumdan alınır.
+Each run leaves local evidence under logs. The final rehearsal stage must report PASS before treating these checks as verified. A failed backup or restore is a failed rehearsal. Never substitute a working database for a fixture.
 
-- **Öğrenci:** genel bakış (GNO, AKTS, bu dönem, devamsızlık, yaklaşan sınavlar, bildirimler), transkript + PDF,
-  performans grafikleri, etkileşimli hedef GNO simülatörü (sunucu doğrulamalı), ders seçimi (ön koşul, kontenjan,
-  saat çakışması ve AKTS sınırı denetimi; onaylı kayıt), haftalık program, sınav takvimi, devam durumu,
-  mezuniyet ilerlemesi (müfredat haritası), resmi transkript talebi, bildirimler.
-- **Öğretim üyesi:** şubelerim, not defteri ve toplu puan girişi, değerlendirme tanımlama ve sınav planlama,
-  oturum açma ve yoklama, sınıf analizi (dağılım, değerlendirme ortalamaları, harf notları, risk altındakiler),
-  not kesinleştirme, gerekçeli not düzeltme talebi.
-- **Kayıt ofisi:** onay kuyrukları özeti, öğrenci arama, yeni öğrenci kaydı (kayıt + hesap tek işlemde),
-  öğrenci dosyası (transkript, durum, derse kaydetme/çekilme), toplu kayıt onayı/reddi, not düzeltme onayı,
-  mezuniyet değerlendirmesi, doğrulama kodlu resmi transkript düzenleme.
-- **Yönetici:** üniversite istatistikleri, kullanıcılar ve roller (kilit açma, parola sıfırlama), fakülte/bölüm/
-  program/müfredat/ders kataloğu, akademik yıl ve dönemler, şube açma + öğretim üyesi atama + haftalık saatler
-  (derslik ve öğretim üyesi çakışması engellenir), sistem ayarları, denetim kaydı ve giriş olayları.
-  Yönetici öğrencinin kişisel araçlarını (GNO simülatörü vb.) ve tek tek öğrenci dosyalarını kullanamaz.
-- **Herkese açık:** `/Home/Verify` — resmi transkriptin doğrulama kodu ile kontrolü.
+## Optional installation into the named TranscriptDB database
 
-## Mimari
+1. Run `Kurulum.cmd -Server "(localdb)\MSSQLLocalDB"` or select your SQL instance explicitly. Use `-NoDemo` for a fresh database without demo data. Only choose a server where you intend to install or update TranscriptDB.
+2. On a fresh demo installation, choose the local demo password when prompted. For unattended installation it can be provided as `TDB_DEMO_PASSWORD`. Do not commit passwords, settings overrides or connection strings.
+3. Run `Baslat.cmd`. It checks the login response before opening the browser. Add `-NoBrowser` to suppress automatic browser launch. Stop with Ctrl+C.
 
-- Yığın korunmuştur: SQL Server + ASP.NET Core 8 MVC + Dapper. Değiştirmeyi gerektiren bir sorun yoktu; iş kuralları
-  veritabanında olduğu için yeni bir yığın riski artırırdı.
-- Uygulama, yalnızca `EXECUTE` ve seçili `SELECT` yetkisi olan `transcript_app` kullanıcısına geçerek çalışır
-  (`EXECUTE AS USER … WITH NO REVERT`). Parola özetleri, bildirim/talep/giriş tabloları doğrudan okunamaz.
-- Arayüz: harici CSS/JS çerçevesi yok. `wwwroot/css/app.css` (tasarım sistemi), `js/app.js` (tema, diyaloglar, filtre),
-  `js/charts.js` (SVG grafikler, veritabanı satırlarından), `js/simulator.js`. Yazı tipleri yerel (Fraunces, Atkinson
-  Hyperlegible; OFL lisansları `wwwroot/fonts/licenses`). CSP: satır içi betik yok.
-- PDF: QuestPDF (Community lisansı).
-
-### Veritabanı betikleri
-
-| Betik | İçerik |
+| Demo login | Workspace |
 |---|---|
-| 00–07, 08b | Orijinal şema, prosedürler, tetikleyiciler, güvenlik, yapılandırma, denetim kaydı (korundu) |
-| 08_demo_data.sql, 09_tests.sql | Orijinal demo verisi ve 134 testlik orijinal paket (testler için korunur) |
-| 10_v2_schema.sql | Fakülteler, müfredat, haftalık program, sınav takvimi, kayıt talepleri, bildirimler, resmi transkript talepleri, giriş olayları, hesap kilidi; silme yasağı ve denetim tetikleyicileri. Yeniden çalıştırılabilir. |
-| 11_v2_procedures.sql | v2 prosedürleri, fonksiyonlar, görünümler ve yetkiler. Yeniden çalıştırılabilir. |
-| 12_v2_demo_data.sql | v2 demo verisi (yalnızca boş veritabanında çalışır) |
-| 13_v2_tests.sql | 124 v2 testi: rol ayrımı, yetki, iş kuralları, tüm kayıt yollarında akademik sınırlar, en az yetki, demo veri tutarlılığı |
+| ayse.yildiz | Student |
+| akara | Instructor |
+| registrar | Registrar |
+| admin | Administrator |
 
-### v2'de düzeltilen tasarım ve iş kuralı sorunları
+New installations include the migrations. Existing v2 databases retain their academic representation and inbox. Setup does not opt them into the v3 migrations automatically. Rehearse changes on a separate copy first. Setup stages the build before modifying SQL data and verifies a copy-only backup before updating an existing installation. Avoid the destructive rebuild option for ordinary setup. Prefer Windows authentication. SQL authentication stores the connection in a local configuration override that must remain private.
 
-- **Rol ayrımı:** Yönetici öğrenci kayıtlarını ve öğrencinin kişisel araçlarını görebiliyordu; artık yalnızca öğrencinin
-  kendisi ve kayıt ofisi görebilir (`fn_CanViewStudent`). Hedef GNO aracı yalnızca öğrencinin kendisine aittir.
-- **Kayıt:** öğrenci doğrudan kayıt olabiliyordu; onay ayarı açıkken talep → kayıt ofisi onayı akışı zorunlu.
-  Saat çakışması, dönemlik AKTS sınırı (kayıtlı + bekleyen), yinelenen talep ve başka dönemde devam eden ders engellenir.
-- **Mezuniyet:** önceden yalnızca durum değişiyordu; artık program AKTS'si, asgari GNO (ayar), tüm zorunlu müfredat
-  dersleri ve devam eden ders olmaması veritabanında denetlenir.
-- **Program yapısı:** müfredat (yarıyıl, zorunlu/seçmeli), fakülte–bölüm ilişkisi, haftalık ders saatleri ve sınav
-  takvimi eklendi; derslik ve öğretim üyesi çakışmaları engellenir.
-- **Güvenlik:** hatalı girişlerde geçici kilit ve giriş kaydı; ayar değerleri doğrulanır; tarihi veriler silinemez,
-  karar verilmiş talepler değiştirilemez; resmi transkript doğrulama koduyla verilir.
-- **Resmi transkript:** içerik düzenlendiği anda dondurulur; PDF yalnızca bu kayıttan üretilir (aynı doğrulama kodu = aynı içerik).
-- **Oturum açma (v2.2):** her deneme parola denetlenmeden önce atomik olarak sayılır; paralel isteklerle `max_failed_logins` sınırı aşılamaz. Bir öğrencinin aynı anda tek bekleyen resmi transkript talebi olabilir (benzersiz indeks).
-- **Çakışmalar:** sınav planlamada öğrenci ve öğretim üyesi, ders programına saat eklemede kayıtlı öğrenciler, öğretim
-  üyesi atamada mevcut ders saatleri denetlenir. Tüm kayıt yolları aynı kayıt kurallarından geçer (öğrenci başına kilit).
+In Notifications, an Administrator can send a university announcement to all active accounts. An Instructor can choose an assigned offering with registered students. Each message is limited to 150 characters. The publisher's request ID makes a repeated submission safe. The same exam schedule submitted twice produces one event. Message text is displayed as written, with localized labels in Turkish and English.
 
-### Akademik politikalar
+## Catalog and credit pairs
 
-| Politika | Davranış |
-|---|---|
-| Tekrar politikası `LATEST` | Yalnızca **son** tamamlanan deneme sayılır. Ders, son deneme geçer notluysa geçilmiş sayılır; geçip sonra kalan öğrenci dersi, kredisini ve ön koşul hakkını kaybeder. |
-| Tekrar politikası `BEST` | **En iyi** deneme sayılır. Denemelerden biri geçer notluysa ders geçilmiştir. |
-| Tekrar politikası `ALL` | **Tüm** denemeler GNO'ya girer; denemelerden biri geçer notluysa ders geçilmiştir, kredi bir kez sayılır. |
-| Tutarlılık | GNO, ön koşul, kazanılan kredi, müfredat ilerlemesi ve mezuniyet aynı kuralı (`fn_PassedCoursesBy`) kullanır. |
-| Politika değişikliği | Yönetici önce etkilenecek öğrenci (ve mezun) sayısını görür; değişiklik ancak bu sayı onaylanınca kaydedilir (`usp_PreviewRepeatPolicyChange`, hata 50107). |
-| Mezuniyet kredisi | Yalnızca öğrencinin programının müfredatındaki (Program_Courses) zorunlu ve seçmeli dersler sayılır; müfredat dışı dersler transkriptte görünür ama mezuniyet kredisine girmez. |
-| Mezuniyet kaydı | Mezuniyet anındaki GNO, kredi, asgari GNO, tekrar politikası ve transkriptin tamamı `Graduation_Records` tablosunda saklanır; güncellenemez, silinemez. v2.2'den önce mezun olanlar için geriye dönük kayıt üretilmez. |
-| Devamsızlık yaptırımı | `attendance_fail_on_limit` açıksa, devamsızlık sınırını aşan öğrenci not kesinleştirilirken en düşük başarısız notu alır (puan bu notun üst sınırına çekilir, gerekçe kaydedilir). **Yeni kurulumda açık**; not verisi bulunan mevcut bir veritabanı yükseltilirken kapalı eklenir ve var olan ayar hiçbir zaman değiştirilmez. |
+In Academic structure, select a faculty before creating a department. The administrator can assign legacy departments from the unassigned list. Use one course code across programs. Each program selects that same course from the catalog, so name changes propagate to both.
 
-- Orijinal not ölçeği (AA 90 … DC 60–69.99 = 1.00, FF) **değiştirilmedi**; v1'de belirtildiği gibi örnek bir ölçektir.
+For a legacy course, use Edit course and confirm local credits and ECTS from an authoritative source before opening a new section. Both fields accept one decimal place. The v2 demo does not establish the missing pairs. You can create a new course to test the full flow. New offerings freeze local credits, ECTS and the published grading scheme when created. The administration and registration screens use the offering snapshot.
 
-## Testler ve doğrulama durumu
+The two extension tables preserve existing v2 rows. A missing pair stays explicitly unresolved. The v2 compatibility credit on newly verified catalog records equals ECTS for workload calculations. The migration does not change final grade history, convert the legacy transcript, or implement the later local-credit GPA rules.
 
-Aşağıdakiler bu sürümde **çalıştırıldı ve geçti** (SQL Server 2022, Linux/Docker; .NET 8):
+## Intake curricula
 
-- Orijinal 134 test (`09_tests.sql`) ve ardından v2 yükseltmesinin (10, 11) aynı veri üzerine **iki kez** uygulanması.
-- 124 yeni v2 testi (`13_v2_tests.sql`), temiz v2 kurulumu üzerinde.
-- 5 yükseltme denetimi (`tools/upgrade_checks.sql`): mevcut veritabanı yükseltilince ayarlar ve geçmiş kayıtlar korunur.
-- `dotnet build`: 0 hata, 0 uyarı. Yayımlanmış uygulama Production modunda çalıştırıldı.
-- HTTP üzerinden 4 rolün tüm sayfaları (200) ve rol dışı erişimlerin reddi (Denied sayfasına yönlendirme);
-  başka öğretim üyesinin şubesine erişim reddi; CSRF belirteci olmadan POST reddi (400).
-- Formlar uçtan uca: ders talebi/iptal, resmi transkript talebi, simülatör sunucu doğrulaması, toplu onay/ret
-  (notsuz ret engeli), transkript düzenleme + PDF + herkese açık doğrulama, not düzeltme onayı, yeni öğrenci,
-  mezuniyet engelleri, puan girişi (tam puan aşımı ve ikinci giriş engeli), kesinleştirme engeli, yoklama
-  (gelecek oturum engeli), sınav planlama, kullanıcı oluşturma, ayar doğrulama, derslik çakışması, şube durumu,
-  kendi hesabını kilitleme/rol kaldırma engeli, hatalı girişte kilitlenme ve kilit açma.
-- Tarayıcıda (Chrome, Playwright) ekran görüntüleriyle: 4 rolün ana ekranları, açık ve koyu tema, 390 px mobil görünüm;
-  EN modunda 6 örnek sayfada arayüzde Türkçe metin kalmadığı denetlendi (veri olan adlar hariç). Transkript PDF'i görsel olarak kontrol edildi.
-- `tools/setup.ps1`: PowerShell 7 ile Linux üzerinde, Docker'daki SQL Server'a karşı (sqlcmd için test aracı ile)
-  hem **güncelleme** yolu (yedek + 10, 11; veri korundu) hem **sıfırdan kurulum** yolu (demo parolası dahil) çalıştırıldı.
+Open a bachelor program under Academic structure and choose Intake curriculum. Create one draft per admission year. Add verified courses as required subjects or place them in a named elective pool with a minimum ECTS target. Publishing freezes the course names, credits and requirements. Published plans cannot be edited. A new intake starts with its own draft.
 
-**Test edilmedi** (gerçek bir Windows makinesi yoktu):
+Students see the published plan for their program and the start year of their admission academic year. The choice preview checks distinct electives and does not enroll the student. The preview is separate from the dated membership and graduation audit in the academic center. The rehearsal tests two cohorts, a six-option pool with a 12-ECTS target and a later catalog change.
 
-- `Kurulum.cmd` / `Baslat.cmd` / `Testler.cmd` Windows üzerinde; Windows PowerShell 5.1, Windows kimlik doğrulaması,
-  `.\SQLEXPRESS` ve LocalDB algılama, `winget` ile kurulum dalları, `start.ps1` (port seçimi `Get-NetTCPConnection` kullanır).
-  Betikler sözdizimi denetiminden geçti; ilk çalıştırmada çıktıyı ve `logs\` klasörünü kontrol edin.
-- Safari/Firefox ve ekran okuyucu ile erişilebilirlik testi.
+## Working tree
 
-Bilinen sınırlamalar: bildirimler yalnızca uygulama içidir (e-posta gönderilmez); kesinleştirme sırasında öğrenci bazlı
-hata ayrıntıları prosedürün İngilizce metniyle gösterilir; ayrı bir xUnit projesi yoktur (testler SQL ve HTTP düzeyindedir).
-
-## Geliştirme
-
-```bash
-# Linux/macOS: veritabanı testleri (ayrı TranscriptDB_Test kopyası)
-SQLCMD="sqlcmd -S localhost -U sa" tools/run_tests.sh
-# uygulamayı geliştirme modunda çalıştırma
-cd TranscriptWeb && dotnet run       # http://localhost:5080
-dotnet run -- set-password <kullanici>   # tek hesaba parola atama
-```
-
-Bağlantı dizesi `appsettings.json` → `ConnectionStrings:TranscriptDb`; kurulum `app\appsettings.Local.json` yazar,
-ortam değişkenleri (`ConnectionStrings__TranscriptDb`) her ikisini de geçersiz kılar.
+- The numbered SQL scripts and MVC application are retained in their original layout for the baseline. The original v2 test expectations are unchanged.
+- [Archived v2 notes](docs/README_v2_original.md) describe the original version. Current Windows commands and observed results are documented here and in the run record.
+- The approved ticket list is maintained separately in the project workspace. Future changes must preserve historical records and keep legacy regression fixtures separate from changed v3 expectations.
+- Exclude build products, dependencies, local credentials, logs and backups from source control. This project has not been published.

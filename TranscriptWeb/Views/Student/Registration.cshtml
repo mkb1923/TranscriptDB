@@ -23,7 +23,7 @@
     @if (Model.Catalog.Count == 0) { <div class="empty"><svg class="i"><use href="#i-calendar" /></svg><p>@L["NoOpenOfferings"]</p></div> }
     else
     {
-        <div class="table-wrap"><table class="t" id="catalog"><thead><tr><th>@L["Course"]</th><th>@L["PlanSemester"]</th><th>@L["Schedule"]</th><th>@L["Instructor"]</th><th class="r">@L["ECTS"]</th><th class="r">@L["Seats"]</th><th></th></tr></thead><tbody>
+        <div class="table-wrap"><table class="t" id="catalog"><thead><tr><th>@L["Course"]</th><th>@L["PlanSemester"]</th><th>@L["Schedule"]</th><th>@L["Instructor"]</th><th class="r">@L["LocalCredits"]</th><th class="r">@L["ECTS"]</th><th class="r">@L["Seats"]</th><th></th></tr></thead><tbody>
         @foreach (var c in Model.Catalog.OrderBy(c => c.AlreadyPassed).ThenBy(c => c.PlanSemester ?? 99).ThenBy(c => c.CourseCode))
         {
             var full = c.Capacity is not null && c.SeatsTaken >= c.Capacity;
@@ -35,7 +35,8 @@
                 <td>@if (c.PlanSemester is not null) { <span>@L["PlanSemN", c.PlanSemester]</span><br /><small>@L["Cat_" + c.CourseCategory]</small> } else { <small class="muted">@L["OutsideProgram"]</small> }</td>
                 <td><small>@foreach (var s in Fmt.Slots(c.Slots, L)) { @s<br /> }</small></td>
                 <td><small>@c.Instructors</small></td>
-                <td class="r num">@Fmt.N(c.CreditsAtOffering, 0)</td>
+                <td class="r num local">@Fmt.N(c.LocalCredits, 1)</td>
+                <td class="r num ects">@if (c.Ects.HasValue) { @Fmt.N(c.Ects, 1) } else { <span title="@L["CreditPending"]">@L["LegacyValue", Fmt.N(c.CreditsAtOffering, 1)]</span> }</td>
                 <td class="r num">@c.SeatsTaken@(c.Capacity is null ? "" : "/" + c.Capacity)</td>
                 <td class="r" style="white-space:nowrap">
                     @if (c.MyEnrollment == "Registered" && c.MyEnrollmentId is int eid)
