@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using TranscriptWeb.Data;
 using TranscriptWeb.Localization;
+using TranscriptWeb.Models;
 using TranscriptWeb.Security;
 
 namespace TranscriptWeb.Controllers;
@@ -13,6 +14,19 @@ public abstract class AppController(Db db, IStringLocalizer<SharedResource> l) :
     protected Db Db { get; } = db;
     protected IStringLocalizer<SharedResource> L { get; } = l;
     protected int Actor => User.UserId();
+
+    protected async Task<PortalVm> LoadPortal(int? mid=null, int? section=null, int? doc=null)
+    {
+        if (await Db.QuerySingleAsync<int>("SELECT CASE WHEN OBJECT_ID('obs.Portal','P') IS NULL THEN 0 ELSE 1 END")==0)
+            return new PortalVm([]);
+        return new PortalVm(await Db.ProcAsync<Feed>("obs.Portal",new {actor=Actor,mid,section,doc}));
+    }
+
+    protected async Task<int?> AcademicRoute(int? student=null,int? section=null)
+    {
+        if(await Db.QuerySingleAsync<int>("SELECT CASE WHEN OBJECT_ID('obs.Route','P') IS NULL THEN 0 ELSE 1 END")==0) return null;
+        return await Db.QuerySingleAsync<int?>("obs.Route",new {actor=Actor,student,section},System.Data.CommandType.StoredProcedure);
+    }
 
     protected void Success(string key, params object[] args) => TempData["Ok"] = L[key, args].Value;
     protected void Fail(string message) => TempData["Error"] = message;

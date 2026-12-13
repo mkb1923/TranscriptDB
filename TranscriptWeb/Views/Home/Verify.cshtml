@@ -4,12 +4,16 @@
 <h2>@L["VerifyTranscript"]</h2>
 <p class="muted">@L["VerifySub"]</p>
 <form method="get" asp-action="Verify" class="mt">
-    <div class="field"><label for="code">@L["VerificationCode"]</label><input id="code" name="code" value="@code" maxlength="16" class="mono" placeholder="7AC0CC36EF94949B" autocomplete="off" /></div>
+    <div class="field"><label for="code">@L["VerificationCode"]</label><input id="code" name="code" value="@code" maxlength="32" class="mono" placeholder="7AC0CC36EF94949B" autocomplete="off" /></div>
     <button class="btn primary block">@L["Verify"]</button>
 </form>
 @if (code.Length > 0)
 {
-    if (Model is null)
+    if (ViewBag.VerifiedDate is DateTime issued)
+    {
+        <div class="card mt"><h3>@L["VerifyValid"]</h3><p>@L["IssuedAt"] @Fmt.Dt(issued)</p><small>@L["DemoDocument"]</small></div>
+    }
+    else if (Model is null)
     {
         <div class="flash err mt"><svg class="i"><use href="#i-alert" /></svg><span>@L["VerifyNotFound"]</span></div>
     }

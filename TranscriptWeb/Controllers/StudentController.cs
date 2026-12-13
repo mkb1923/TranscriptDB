@@ -18,6 +18,26 @@ namespace TranscriptWeb.Controllers;
 [Authorize(Roles = Roles.Student)]
 public class StudentController(Db db, IStringLocalizer<SharedResource> l, TranscriptPdf pdf) : AppController(db, l)
 {
+    public override async Task OnActionExecutionAsync(Microsoft.AspNetCore.Mvc.Filters.ActionExecutingContext context,
+        Microsoft.AspNetCore.Mvc.Filters.ActionExecutionDelegate next)
+    {
+        var action=context.RouteData.Values["action"]?.ToString();
+        if(await AcademicRoute() is int mid)
+        {
+            if(HttpMethods.IsPost(Request.Method)) { context.Result=Forbid(); return; }
+            if(Request.Query["legacy"]!="1" && action!="Official")
+            {
+                if(action=="TranscriptPdf") context.Result=RedirectToAction("Download","Portal",new {mid,kind="record"});
+                else context.Result=RedirectToAction("Index","Portal",new {mid,tab=action switch {
+                    "Transcript" or "Performance" or "Simulator" or "Graduation"=>"record",
+                    "Registration"=>"basket","Schedule" or "Exams" or "Attendance"=>"progress",
+                    "Documents"=>"documents",_=>"overview"}});
+                return;
+            }
+        }
+        await next();
+    }
+
     private int Sid => User.StudentId() ?? throw new UnauthorizedAccessException();
 
     public async Task<IActionResult> Index()
@@ -129,6 +149,20 @@ public class StudentController(Db db, IStringLocalizer<SharedResource> l, Transc
             MaxCredits = decimal.TryParse(await Academic.SettingAsync(Db, "max_semester_credits"), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var m) ? m : 42,
             RequiresApproval = await Academic.SettingAsync(Db, "registration_requires_approval") == "1",
         };
+        if (vm.Catalog.Count > 0 && await Db.QuerySingleAsync<int>(
+            "SELECT CASE WHEN OBJECT_ID(N'dbo.Offering_Credits',N'U') IS NULL THEN 0 ELSE 1 END") == 1)
+        {
+            foreach (var batch in vm.Catalog.Chunk(1000))
+            {
+                var credits = await Db.QueryAsync<(int OfferingId, decimal Local, decimal Ects)>(
+                    "SELECT offering_id, local_credits, ects FROM dbo.Offering_Credits WHERE offering_id IN @ids",
+                    new { ids = batch.Select(c => c.OfferingId).ToArray() });
+                var pairs = credits.ToDictionary(c => c.OfferingId);
+                foreach (var item in batch)
+                    if (pairs.TryGetValue(item.OfferingId, out var pair))
+                        (item.LocalCredits, item.Ects) = (pair.Local, pair.Ects);
+            }
+        }
         return View(vm);
     }
 

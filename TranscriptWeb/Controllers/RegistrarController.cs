@@ -15,6 +15,12 @@ namespace TranscriptWeb.Controllers;
 [Authorize(Roles = Roles.Registrar)]
 public class RegistrarController(Db db, IStringLocalizer<SharedResource> l, TranscriptPdf pdf) : AppController(db, l)
 {
+    private async Task<RegistrarGraduation> GraduationReview()
+    {
+        var portal = await LoadPortal();
+        return new RegistrarGraduation(portal);
+    }
+
     public async Task<IActionResult> Index()
     {
         var vm = new RegistrarHomeVm();
@@ -25,6 +31,10 @@ public class RegistrarController(Db db, IStringLocalizer<SharedResource> l, Tran
             vm.Requests = (await g.ReadAsync<DayCount>()).AsList();
             return 0;
         });
+        var review = await GraduationReview();
+        if (review.HasMemberships)
+            vm.Overview.GraduationCandidates = review.CountEligible(await Db.QueryAsync<int>(
+                "SELECT student_id FROM dbo.vw_GraduationAudit WHERE academic_status='Active' AND meets_requirements=1"));
         vm.Queue = (await Db.ProcAsync<RegQueueRow>("dbo.usp_GetRegistrationQueue", new { actor_user_id = Actor })).Take(6).ToList();
         vm.Corrections = await Db.ProcAsync<CorrectionRow>("dbo.usp_GetCorrectionRequests", new { actor_user_id = Actor, pending_only = true });
         return View(vm);
@@ -32,6 +42,7 @@ public class RegistrarController(Db db, IStringLocalizer<SharedResource> l, Tran
 
     public async Task<IActionResult> Students(string? q, string? status, string? program)
     {
+        ViewData["Review"] = await GraduationReview();
         ViewBag.Q = q; ViewBag.Status = status; ViewBag.Program = program;
         ViewBag.Programs = await Db.QueryAsync<string>("SELECT program_code FROM dbo.Programs ORDER BY program_code");
         return View(await Db.QueryAsync<StudentListRow>("""
@@ -70,6 +81,8 @@ public class RegistrarController(Db db, IStringLocalizer<SharedResource> l, Tran
 
     public async Task<IActionResult> Student(int id)
     {
+        if (Request.Query["legacy"]!="1" && await AcademicRoute(student:id) is int mid)
+            return RedirectToAction("Index","Portal",new {mid,tab="registry"});
         var head = await Academic.HeaderAsync(Db, id);
         if (head is null) return NotFound();
         var acc = (await Db.ProcAsync<StudentHeader>("dbo.usp_GetStudentAccount", new { actor_user_id = Actor, student_id = id })).FirstOrDefault();
@@ -155,6 +168,7 @@ public class RegistrarController(Db db, IStringLocalizer<SharedResource> l, Tran
 
     public async Task<IActionResult> Graduation()
     {
+        ViewData["Review"] = await GraduationReview();
         ViewBag.Semesters = await Db.QueryAsync<Option>("SELECT s.semester_id AS id, CONCAT(y.year_label, ' ', s.term_name) AS text FROM dbo.Semesters s JOIN dbo.Academic_Years y ON y.academic_year_id = s.academic_year_id WHERE s.start_date <= SYSUTCDATETIME() ORDER BY s.start_date DESC");
         return View(await Db.QueryAsync<GraduationAudit>("SELECT * FROM dbo.vw_GraduationAudit WHERE academic_status = 'Active' ORDER BY meets_requirements DESC, completed_credits DESC, student_number"));
     }
@@ -162,6 +176,9 @@ public class RegistrarController(Db db, IStringLocalizer<SharedResource> l, Tran
     [HttpPost]
     public async Task<IActionResult> Graduate(int id, int semesterId)
     {
+        // A bookmarked legacy form must never issue a v2 award for a v3 membership.
+        if (await AcademicRoute(student:id) is int mid)
+            return RedirectToAction("Index", "Portal", new { mid, tab="registry" }, $"candidate-{mid}");
         await RunAsync(() => Db.ExecAsync("dbo.usp_GraduateStudent", new { actor_user_id = Actor, student_id = id, graduation_semester_id = semesterId }), "StudentGraduated");
         return RedirectToAction(nameof(Graduation));
     }

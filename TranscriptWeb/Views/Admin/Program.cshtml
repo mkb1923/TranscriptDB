@@ -2,7 +2,11 @@
 @{ var p = Model.Program; ViewData["Title"] = p.ProgramCode; ViewData["Crumb"] = L["Role_Administrator"]; }
 <div class="head"><div><div class="eyebrow"><a asp-action="Structure" asp-route-tab="programs">@L["Programs"]</a></div><h1>@p.ProgramCode <em>@p.ProgramName</em></h1>
     <p class="sub">@p.DegreeLevel · @p.DepartmentCode · @L["RequiredEcts"]: @Fmt.N(p.RequiredCredits, 0) · @L["Curriculum"]: @p.CurriculumCourses / @Fmt.N(p.CurriculumCredits, 0) @L["ECTS"]</p></div></div>
-<div class="grid g-main reveal">
+@if (Model.Program.DegreeLevel == "Bachelor" && ViewBag.Intakes == true)
+{
+    <a class="btn primary" asp-controller="Plans" asp-action="Index" asp-route-program="@p.ProgramId">@L["IntakePlans"]</a>
+}
+<div class="grid g-main reveal mt">
     <div class="plan">
     @for (var s = 1; s <= 8; s++)
     {

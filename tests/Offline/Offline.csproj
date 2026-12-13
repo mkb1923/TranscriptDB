@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <NuGetAudit>false</NuGetAudit>
+    <RestoreSources>$(MSBuildThisFileDirectory)</RestoreSources>
+    <RootNamespace>TranscriptWeb</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../TranscriptWeb/Models/*.cs;../../TranscriptWeb/Helpers/*.cs;../../TranscriptWeb/Localization/*.cs;../../TranscriptWeb/Data/OfferingStatusRules.cs" />
+    <Compile Include="../../TranscriptWeb/Security/*.cs" Exclude="../../TranscriptWeb/Security/CookieRevalidation.cs" />
+    <Content Include="../../TranscriptWeb/Views/**/*.cshtml" Link="Views/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Content Include="../../TranscriptWeb/Resources/i18n.json" Link="i18n.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

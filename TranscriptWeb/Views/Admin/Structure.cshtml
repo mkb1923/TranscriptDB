@@ -28,7 +28,7 @@
         <div class="card"><div class="card-h"><h2>@L["NewFaculty"]</h2></div>
             <form method="post" asp-action="CreateFaculty"><div class="form-row"><div class="field"><label for="fc">@L["Code"]</label><input id="fc" name="code" required maxlength="10" /></div><div class="field"><label for="fnm">@L["Name"]</label><input id="fnm" name="name" required maxlength="120" /></div></div><button class="btn primary block">@L["Create"]</button></form></div>
         <div class="card"><div class="card-h"><h2>@L["NewDepartment"]</h2></div>
-            <form method="post" asp-action="CreateDepartment"><div class="form-row"><div class="field"><label for="dc">@L["Code"]</label><input id="dc" name="code" required maxlength="10" /></div><div class="field"><label for="df">@L["Faculty"]</label><select id="df" name="facultyId">@foreach (var f in Model.Faculties) { <option value="@f.FacultyId">@f.FacultyCode</option> }</select></div></div>
+            <form method="post" asp-action="CreateDepartment"><div class="form-row"><div class="field"><label for="dc">@L["Code"]</label><input id="dc" name="code" required maxlength="10" /></div><div class="field"><label for="df">@L["Faculty"]</label><select id="df" name="facultyId" required><option value="">@L["ChooseFaculty"]</option>@foreach (var f in Model.Faculties) { <option value="@f.FacultyId">@f.FacultyCode</option> }</select></div></div>
                 <div class="field"><label for="dn">@L["Name"]</label><input id="dn" name="name" required maxlength="120" /></div><button class="btn primary block">@L["Create"]</button></form></div>
     </div>
 </div>
@@ -46,7 +46,7 @@ else if (tab == "programs")
     </tbody></table></div></div>
     <div class="card"><div class="card-h"><h2>@L["NewProgram"]</h2></div>
         <form method="post" asp-action="CreateProgram">
-            <div class="form-row"><div class="field"><label for="pc">@L["Code"]</label><input id="pc" name="code" required maxlength="20" /></div><div class="field"><label for="pd">@L["Department"]</label><select id="pd" name="departmentId">@foreach (var d in Model.Departments) { <option value="@d.DepartmentId">@d.DepartmentCode</option> }</select></div></div>
+            <div class="form-row"><div class="field"><label for="pc">@L["Code"]</label><input id="pc" name="code" required maxlength="10" /></div><div class="field"><label for="pd">@L["Department"]</label><select id="pd" name="departmentId">@foreach (var d in Model.Departments) { <option value="@d.DepartmentId">@d.DepartmentCode</option> }</select></div></div>
             <div class="field"><label for="pn">@L["Name"]</label><input id="pn" name="name" required maxlength="150" /></div>
             <div class="form-row"><div class="field"><label for="pl">@L["DegreeLevel"]</label><select id="pl" name="level"><option>Bachelor</option><option>Master</option><option>Doctorate</option><option>Associate</option></select></div><div class="field"><label for="pcr">@L["RequiredEcts"]</label><input id="pcr" type="number" name="credits" value="240" min="1" step="1" required /></div></div>
             <button class="btn primary block">@L["Create"]</button></form></div>
@@ -56,20 +56,46 @@ else
 {
 <div class="grid g-main reveal">
     <div class="card pad0"><div class="card-h" style="padding:16px 20px 0"><h2>@L["CourseCatalog"]</h2><input type="search" data-filter="#courses" placeholder="@L["Search"]" style="max-width:220px" /></div>
-        <div class="table-wrap"><table class="t" id="courses"><thead><tr><th>@L["Course"]</th><th>@L["Department"]</th><th class="r">@L["ECTS"]</th><th>@L["Prereq"]</th><th>@L["Status"]</th><th></th></tr></thead><tbody>
+        <div class="table-wrap"><table class="t" id="courses"><thead><tr><th>@L["Course"]</th><th>@L["Department"]</th><th class="r">@L["LocalCredits"]</th><th class="r">@L["ECTS"]</th><th>@L["Prereq"]</th><th>@L["Status"]</th><th></th></tr></thead><tbody>
         @foreach (var c in Model.Courses)
         {
-            <tr><td><b class="mono">@c.CourseCode</b> @c.CourseName</td><td>@c.DepartmentCode</td><td class="r num">@Fmt.N(c.Credits, 0)</td><td><small>@c.Prerequisites</small></td>
+            <tr><td><b class="mono">@c.CourseCode</b> @c.CourseName</td><td>@c.DepartmentCode</td><td class="r num">@Fmt.N(c.LocalCredits, 1)</td>
+                <td class="r num">@if (c.Ects is not null) { @Fmt.N(c.Ects, 1) } else { <span class="badge b-warn" title="@L["CreditPending"]">@L["LegacyValue", Fmt.N(c.Credits, 1)]</span> }</td><td><small>@c.Prerequisites</small></td>
                 <td><span class="badge @(c.IsActive ? "b-ok" : "b-err")">@(c.IsActive ? L["Active"] : L["Passive"])</span></td>
-                <td class="r"><form method="post" asp-action="CourseActive"><input type="hidden" name="id" value="@c.CourseId" /><input type="hidden" name="active" value="@(!c.IsActive)" /><button class="btn sm ghost">@(c.IsActive ? L["Deactivate"] : L["Activate"])</button></form></td></tr>
+                <td class="r">
+                    @if (ViewBag.CreditPairs == true)
+                    {
+                        <button type="button" class="btn sm" data-open-dialog="editcourse" data-set-id="@c.CourseId"
+                            data-set-name="@c.CourseName" data-set-code="@c.CourseCode"
+                            data-set-credits="@c.Ects?.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                            data-set-local-credits="@c.LocalCredits?.ToString(System.Globalization.CultureInfo.InvariantCulture)">@L["EditCourse"]</button>
+                    }
+                    <form method="post" asp-action="CourseActive"><input type="hidden" name="id" value="@c.CourseId" /><input type="hidden" name="active" value="@(!c.IsActive)" /><button class="btn sm ghost">@(c.IsActive ? L["Deactivate"] : L["Activate"])</button></form></td></tr>
         }
         </tbody></table></div></div>
     <div class="stack">
+        <dialog id="editcourse">
+            <form method="post" asp-action="EditCourse">
+                <h3>@L["EditCourse"] · <span data-field="code"></span></h3>
+                <input type="hidden" name="id" />
+                <div class="field mt"><label for="ename">@L["Name"]</label><input id="ename" name="name" required maxlength="150" /></div>
+                <div class="form-row">
+                    <div class="field"><label for="elocal">@L["LocalCredits"]</label><input id="elocal" name="localCredits" type="number" min="0.1" max="99.9" step="0.1" required /></div>
+                    <div class="field"><label for="eects">@L["ECTS"]</label><input id="eects" name="credits" type="number" min="0.1" max="99.9" step="0.1" required /></div>
+                </div>
+                <p class="muted">@L["FutureOfferings"]</p>
+                <div class="actions mt"><button type="button" class="btn" data-close-dialog>@L["Cancel"]</button><button class="btn primary">@L["Save"]</button></div>
+            </form>
+        </dialog>
         <div class="card"><div class="card-h"><h2>@L["NewCourse"]</h2></div>
             <form method="post" asp-action="CreateCourse">
-                <div class="form-row"><div class="field"><label for="cc">@L["Code"]</label><input id="cc" name="code" required maxlength="20" /></div><div class="field"><label for="cd">@L["Department"]</label><select id="cd" name="departmentId">@foreach (var d in Model.Departments) { <option value="@d.DepartmentId">@d.DepartmentCode</option> }</select></div></div>
+                <div class="form-row"><div class="field"><label for="cc">@L["Code"]</label><input id="cc" name="code" required maxlength="12" /></div><div class="field"><label for="cd">@L["Department"]</label><select id="cd" name="departmentId">@foreach (var d in Model.Departments) { <option value="@d.DepartmentId">@d.DepartmentCode</option> }</select></div></div>
                 <div class="field"><label for="cn">@L["Name"]</label><input id="cn" name="name" required maxlength="150" /></div>
-                <div class="field"><label for="ccr">@L["ECTS"]</label><input id="ccr" type="number" name="credits" value="6" min="0.5" step="0.5" required /></div>
+                @if (ViewBag.CreditPairs == true)
+                {
+                    <div class="field"><label for="clc">@L["LocalCredits"]</label><input id="clc" type="number" name="localCredits" min="0.1" max="99.9" step="0.1" required /></div>
+                }
+                <div class="field"><label for="ccr">@L["ECTS"]</label><input id="ccr" type="number" name="credits" min="0.1" max="99.9" step="0.1" required /></div>
                 <button class="btn primary block">@L["Create"]</button></form></div>
         <div class="card"><div class="card-h"><h2>@L["Prerequisites"]</h2></div>
             <form method="post" asp-action="Prerequisite">

@@ -40,6 +40,7 @@ _backup_*/
 
 # Published application (setup.ps1 -> .\app; may hold appsettings.Local.json) and release archives
 /app/
+/demo-app/
 *.zip
 
 # Logs (run_all.ps1 output contains the server name and full data dumps)
@@ -72,3 +73,12 @@ app/
 logs/
 *.bak
 appsettings.Local.json
+
+# Local browser tooling and offline build products
+node_modules/
+playwright-report/
+test-results/
+*.dmp
+.nuget/
+.dotnet/
+*.nupkg

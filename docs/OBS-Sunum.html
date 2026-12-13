@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OBS • Sunum ve rol testleri | Grup 9</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#ebeeed;color:#16303a;font:15px/1.38 "Segoe UI",Arial,sans-serif}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button,select,input{border:1px solid #bbcac8;background:white;border-radius:5px;padding:7px 12px}button:hover,button:focus-visible{background:#e3f3ed}button.cta{background:#136153;color:white;border-color:#136153}header,footer,.flex,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding-bottom:12px;border-bottom:2px solid #173a44;color:#155f56;font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:1.4px}header strong{color:#18313b;letter-spacing:.6px}main{width:min(100%,960px);margin:auto;padding:18px 0}section{background:white;padding:34px 42px;margin:0 0 18px;box-shadow:0 4px 16px #10202009}h1{font-family:Georgia,serif;letter-spacing:-1.1px;margin:19px 0 6px;font-size:34px;font-weight:500;line-height:1.15}h2{margin:0 0 6px;font-weight:650;font-size:18px}p{margin:4px 0 12px;color:#435865}small{font-size:.9em}code,.id{font:600 .95em Consolas,monospace;color:#116256;white-space:nowrap}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}th{background:#163b44;color:white;text-align:left;font-weight:600}th,td{padding:9px 10px;vertical-align:middle}td{border-bottom:1px solid #d9e2e1}tr:nth-child(even){background:#f4f7f6}tr:last-child td{border-color:#adbfbd}.names{white-space:nowrap}.case{font-weight:650;color:#18383f}.note{padding:13px 16px;border-left:4px solid #268472;background:#eaf5f1;margin:14px 0}.note p{margin:3px 0 0}.warn{background:#fbf4e6;border-color:#be8431}.roles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.roles>div{border-top:1px solid #adc2bf;padding:8px 0}.roles p{margin:4px 0 0}.tools{flex-wrap:wrap;padding:0 0 16px}.tools span{flex:1}.tools a{color:#14574f;font-weight:600;text-decoration:none}footer{border-top:1px solid #adbfbd;margin-top:14px;padding-top:10px;font-size:12px;color:#4a6369}.step{display:grid;grid-template-columns:30px 1fr 110px;gap:10px;border-top:1px solid #d0dcdb;padding:12px 0;align-items:start}.step strong{font-size:16px}.step p{margin:4px 0 0}.step i{font-style:normal;color:#19695d;font-weight:700;font-size:17px}.step select{font-size:13px;padding:6px 4px}.step[data-result=ok] select{background:#e2f5eb;color:#155e4b}.step[data-result=fail] select{background:#f9e6df;color:#98290e}.printbox{display:none}.scroll{overflow:auto}#query{width:min(100%,330px)}.muted{color:#577078;font-size:13px}.label{color:#0a5649;font-weight:700}#stats{font-weight:650}#directory{scroll-margin:12px}.nowrap{white-space:nowrap}
+@media(max-width:760px){section{padding:24px 15px}.tools{padding:0 12px 12px}.step{grid-template-columns:27px 1fr}.step select{grid-column:2;width:125px}.roles{grid-template-columns:1fr}h1{font-size:30px}th,td{padding:9px 7px}table{min-width:660px}header{font-size:10px}main{padding-top:10px}}
+@page{size:A4;margin:0}
+@media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body{background:white;font:13.5px/1.34 "Segoe UI",Arial,sans-serif}main{padding:0;margin:0;width:210mm}.tools,.screen,#directory,select{display:none!important}section{width:210mm;height:296mm;box-shadow:none;padding:12mm 13mm 10mm;margin:0;display:flex;flex-direction:column;break-inside:avoid}section:first-of-type{break-after:page}header{font-size:11px}footer{margin-top:auto}.scroll{overflow:visible}h1{font-size:32px}h2{font-size:16px}table{font-size:13px;min-width:0}th,td{padding:7px 8px}.names{white-space:nowrap}.step{padding:11px 0;grid-template-columns:27px 1fr 62px}.step strong{font-size:15px}.step p{margin:3px 0 0}.step .printbox{display:block;font-size:11px;align-self:center;color:#3f5d60;text-align:right}.roles{grid-template-columns:1fr 1fr;gap:8px}.note{margin:10px 0;padding:11px 14px}.roles>div{padding:6px 0}}
+</style>
+</head><body><main>
+<nav class="tools"><span><strong>OBS</strong> &nbsp; <a href="#flow">Rol testleri</a> &nbsp; <a href="#directory">500 öğrenci</a></span><button onclick="print()" class="cta">İlk iki sayfayı yazdır</button></nav>
+<section><header><strong>COME301 &nbsp; / &nbsp; Grup 9</strong><span>OBS &nbsp; · &nbsp; 2026 Güz</span></header>
+<h1>Sunum için öğrenci listesi</h1>
+<p>Önce <code>nova.13</code> ile ders kaydını, ardından <code>mentor.1</code> ile danışman ekranını açın. Süre kısıtlıysa <code>nova.9</code> üzerinden devam hesabını ve <code>nova.2</code> üzerinden mezuniyet koşullarını gösterin.</p>
+<div class="scroll"><table><thead><tr><th>Giriş</th><th>Öğrenci no.</th><th>Ad soyad</th><th>Başlangıç verisinde beklenen sonuç</th></tr></thead><tbody id="cases"></tbody></table></div>
+<div class="roles">
+<div><b>Öğretim üyesi · <code>mentor.1</code></b><p>Güneş Atlas 1, N1101/A dersini verir. NV100013’ün danışmanıdır. NV100009’un devamını inceleyebilir.</p></div>
+<div><b>İkinci öğretim üyesi · <code>mentor.2</code></b><p>Deniz Atlas 2, N1102/A dersini verir. NV100014 kendi danışanıdır. NV100013 danışan listesinde yer almaz.</p></div>
+<div><b>Öğrenci işleri · <code>registrar</code></b><p>Akademik merkezde öğrenci arar, danışman atamasını ve mezuniyet adaylarını inceler, belge taleplerini işler.</p></div>
+<div><b>Yönetici · <code>admin</code></b><p>Akademik takvimi, derslikleri ve ders yükü sınırlarını yönetir. Öğrenci işleri kararları ayrı yetki gerektirir.</p></div>
+</div>
+<div class="note"><b>Sunum hazırlığı</b><p><code>OBS.cmd</code> ile sistemi açın. Her rol için ayrı tarayıcı profili kullanın veya önceki hesaptan çıkın. Kullanıcı adıyla giriş yapın, öğrenci numarasını arama ekranında kullanın. Ortak demo parolasını ekranda göstermeyin.</p></div>
+<div style="padding-top:7px"><h2>Canlı rol testi · 13 Aralık 2026, 21.02</h2><p>5 öğrenci hesabı, 2 öğretim üyesi, öğrenci işleri ve yöneticiyle yapılan kontrollerde hata çıkmadı. Oturum açma, yetki ayrımı ve çıkış sınandı. Test akademik kayıtları değiştirmedi.</p></div>
+<footer><span>Örnek hesaplar · NOVA1 / Interaction Design</span><b>01 &nbsp; / &nbsp; 02</b></footer>
+</section>
+<section id="flow"><header><strong>COME301 &nbsp; / &nbsp; Grup 9</strong><span>OBS &nbsp; · &nbsp; Kontrol formu</span></header>
+<h1>Rol ve işlem kontrolleri</h1>
+<p>Her adımda ekrandaki sonucu beklenenle karşılaştırın. İlk altı kontrolü kayıt değiştirmeden yapabilirsiniz. Son iki adım için ayrı bir prova kopyası kullanın.</p>
+<div class="tools"><span id="stats" aria-live="polite"></span><button id="reset">İşaretleri temizle</button></div>
+<div id="checks"></div>
+<div class="note warn"><b>Not hesabı için ayrı prova örneği</b><p><code>nova.8</code> için vize 70 (%40) ve final 25 (%60) girildiğinde puan <b>43 · FF</b> olur. Varsayılan final barajı 35’tir. Bütünleme 80 girildiğinde final 25 görünür, ağırlığı %0 olur. Bütünleme %60 ile hesaba katılır ve sonuç <b>76 · CB</b> olur. Bu puanlar kurulumda hazır gelmez.</p></div>
+<footer><span>Gözlemci &nbsp; ____________________ &nbsp; &nbsp; Tarih &nbsp; ______________</span><b>02 &nbsp; / &nbsp; 02</b></footer>
+</section>
+<section id="directory"><header><strong>OBS &nbsp; / &nbsp; Kurgusal öğrenci dizini</strong><a href="#top">Başa dön</a></header>
+<h1>500 öğrenci arasından bul</h1>
+<p>Bu çevrimdışı dizin <code>demo/University.sql</code> ile eklenen NOVA öğrencilerinin ilk hâlini gösterir. Önceki sürümden gelen 31 öğrenci kapsam dışıdır. Uygulamada sonradan yaptığınız işlemler burada görünmez.</p>
+<div class="tools"><input type="search" id="query" placeholder="Ad, numara, hesap veya danışman" aria-label="Öğrenci ara"><select id="program" aria-label="Program"><option value="">Tüm programlar</option></select><button id="csv">Seçimi CSV indir</button></div>
+<p id="count" aria-live="polite"></p><div class="scroll"><table><thead><tr><th>Giriş</th><th>Öğrenci no.</th><th>Ad soyad</th><th>Program</th><th>Giriş yılı</th><th>Durum</th><th>Aktif danışman</th></tr></thead><tbody id="all"></tbody></table></div>
+</section></main>
+<script>
+const el=id=>document.getElementById(id);
+const programs=['Interaction Design','Sustainable Cities','Creative Coding','Visual Communication'];
+const names=['Ada','Barış','Cem','Duru','Emre','Eylül','Lale','Bora'], surnames=['Kuzey','Yel','Gök','Ay','Su','Tuna','Bulut'];
+const pupils=Array.from({length:500},(_,i)=>{const n=i+1;return ['nova.'+n,'NV'+(100000+n),names[i%8]+' '+surnames[i%7]+' '+n,programs[Math.floor(i/125)],n<=6?'2022':'2026',n===1?'Mezun':n===7?'İzinli':'Aktif',n===1?'Sona erdi':n===12?'Atanmadı':'mentor.'+Math.ceil(n/13)]});
+const cases=[
+[13,'Ders kaydı','N1101/A ve N1102/A aynı saatte. Çakışma uyarısı kaydı engellemez.'],
+[14,'Yetki sınırı','Danışmanı mentor.2. İlk danışmanın listesinde yer almaz.'],
+[12,'Danışman eksik','Danışman alanında “Atanmadı” yazar.'],
+[8,'Tam katılım','N1101/A dersinde dört oturumun dördüne katılmıştır.'],
+[9,'Devamsızlık','240 / 480 dakika. %50 devam, %70 eşiğinin altında. Sonuç DZ.'],
+[7,'İzinli öğrenci','Program kaydı izinlidir. Yeni ders kaydı yapılamaz.'],
+[4,'Başarısız ders','Geçmiş N1101 notu 40 ve harf notu FF.'],
+[5,'Ders tekrarı','Geçmiş N1101 sonucu FF. Yeni dönemde aynı dersin A şubesine kayıtlı.'],
+[3,'Yüksek başarı','İlk beş dersin her birinde 95 puan ve AA görülür.'],
+[2,'Mezuniyet adayı','240 / 240 AKTS ve 4,00 GANO. Mezuniyet kararı bekler.'],
+[1,'Mezun','Transkript açılır. Aktif öğrenci belgesi seçeneği sunulmaz.'],
+[16,'Son kontenjan','nova.17 ile birlikte izole yarış testinde kullanılır. Yalnızca biri yer alabilir.']];
+el('cases').innerHTML=cases.map(([n,label,note])=>{const a=pupils[n-1];return '<tr><td><code>'+a[0]+'</code></td><td class="id">'+a[1]+'</td><td class="names">'+a[2]+'</td><td><span class="case">'+label+'</span> · '+note+'</td></tr>'}).join('');
+const checks=[
+['Öğrenci belgeleri','nova.13','Akademik merkezde resmî belgeleri açın. Transkript, ders programı, sınav programı ve öğrenci belgesi PDF olarak açılmalı. nova.1 hesabında öğrenci belgesi seçeneği görünmemeli.'],
+['Devam hesabı','mentor.1','NV100009’u seçin ve Not ve devam ekranını açın. Teoride 480 dakikanın 240’ına katılmış olmalı. DZ sonucunu NV100008’in 480 dakikalık tam katılımıyla karşılaştırın.'],
+['Danışman sınırı','mentor.2','Danışan listesinde NV100014 görünmeli, NV100013 görünmemeli. mentor.1 hesabında açılan NV100013 bağlantısı ikinci danışmanın oturumunda reddedilmeli.'],
+['Öğrenci işlemleri','registrar','Akademik merkezde NV100012’yi arayın. Danışman atama alanını inceleyin. Öğrenci işlemleri → Mezuniyet adayları bölümünde NV100002 için 4,00 ve 240 AKTS görünmeli. Kararı onaylamayın.'],
+['Yönetici yetkisi','admin','Akademik merkez → Takvim ve derslik bölümünde oda, tarih aralığı ve ders yükü ayarlarını bulun. Değişiklik kaydetmeyin. Öğrenci işlerine ait mezuniyet kararı ekranına erişim reddedilmeli.'],
+['Oturum güvenliği','Tüm roller','Korumalı bir ekranın adresini kopyalayın. Çıkış yaptıktan sonra adresi yeniden açın. Sistem giriş ekranına dönmeli ve öğrenci verisi göstermemeli.'],
+['Ders kaydı ve onay','nova.13 → mentor.1','Kayıt dönemi açıkken Dönem sepetine N1101/A ve N1102/A ekleyin. Pazartesi 09.00–11.00 çakışma uyarısına rağmen sepeti gönderin. Danışman onayından sonra iki ders de öğrencinin programında görünmeli.'],
+['Belge talebi','nova.2 → registrar','Öğrenci resmî transkript istesin. Öğrenci işleri talebi inceleyip belgeyi düzenlesin. Talep sahibi PDF’yi açabilmeli. Aynı adres nova.1 ile açıldığında erişim reddedilmeli.']];
+el('checks').innerHTML=checks.map(([label,who,text],i)=>'<div class="step"><i>0'+(i+1)+'</i><div><strong>'+label+'</strong> &nbsp; <code>'+who+'</code><p>'+text+'</p></div><select aria-label="'+label+' test sonucu"><option value="">Bekliyor</option><option value="ok">Geçti</option><option value="fail">Kaldı</option></select><span class="printbox">□ Geçti<br>□ Kaldı</span></div>').join('');
+const selects=[...document.querySelectorAll('.step select')];
+function update(){let ok=0,bad=0;for(const s of selects){s.parentNode.dataset.result=s.value;if(s.value==='ok')ok++;if(s.value==='fail')bad++;s.nextElementSibling.innerHTML=s.value?s.selectedOptions[0].innerText:'□ Geçti<br>□ Kaldı'}el('stats').innerText=ok+' geçti · '+bad+' kaldı · '+(selects.length-ok-bad)+' bekliyor'}
+selects.forEach(s=>s.onchange=update);el('reset').onclick=()=>{selects.forEach(s=>s.value='');update()};update();
+programs.forEach(p=>el('program').add(new Option(p,p)));
+const normalize=s=>s.toLocaleLowerCase('tr-TR').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+let rows=[];
+function filter(){const q=normalize(el('query').value.trim()),p=el('program').value;rows=pupils.filter(a=>(!p||a[3]===p)&&normalize(a.join(' ')).includes(q));el('count').innerText=rows.length+' / 500 öğrenci';el('all').innerHTML=rows.map(a=>'<tr>'+a.map((t,i)=>'<td class="'+(i<2?'id':i===2?'names':'')+'">'+t+'</td>').join('')+'</tr>').join('')}
+el('query').oninput=filter;el('program').onchange=filter;filter();
+el('csv').onclick=()=>{const data=[['Giriş','Öğrenci no.','Ad soyad','Program','Giriş yılı','Durum','Aktif danışman'],...rows].map(a=>a.join(';')).join('\r\n');const blob=new Blob(['\ufeff'+data],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='OBS-Ogrenciler.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+</script></body></html>

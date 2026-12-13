@@ -1,5 +1,7 @@
 @echo off
 cd /d "%~dp0"
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\setup.ps1" %*
-if errorlevel 1 (echo. & echo Kurulum tamamlanamadi. Ayrintilar icin logs klasorune bakin.) else (echo. & echo Kurulum tamamlandi. Baslat.cmd ile acabilirsiniz.)
-pause
+set "rc=%ERRORLEVEL%"
+if not "%rc%"=="0" echo Hata kodu: %rc%
+if not defined TDB_NO_PAUSE pause
+exit /b %rc%

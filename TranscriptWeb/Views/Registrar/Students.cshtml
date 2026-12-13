@@ -12,7 +12,16 @@
 @foreach (var s in Model)
 {
     <tr><td class="mono"><a asp-action="Student" asp-route-id="@s.StudentId">@s.StudentNumber</a></td><td><a asp-action="Student" asp-route-id="@s.StudentId"><b>@s.FirstName @s.LastName</b></a></td><td>@s.ProgramCode</td><td><small>@Fmt.SemLabel(s.AdmissionTerm, L)</small></td>
-        <td class="r num">@Fmt.N(s.CompletedCredits, 0)</td><td class="r num"><b>@Fmt.N(s.CumulativeGpa)</b></td><td><span class="badge @Fmt.Badge(s.AcademicStatus)">@L["St_" + s.AcademicStatus]</span></td></tr>
+    @{ var current = ((RegistrarGraduation)ViewData["Review"]!).For(s.StudentId); }
+    @if (current is { Eligible: false })
+    {
+        <td colspan="2" class="r"><a asp-controller="Portal" asp-action="Index" asp-route-tab="record" asp-route-mid="@current.MemberId">@L["Transcript"] →</a></td>
+    }
+    else
+    {
+        <td class="r num">@Fmt.N(current?.Ects ?? s.CompletedCredits, 0)</td><td class="r num"><b>@Fmt.N(current?.Cgpa ?? s.CumulativeGpa)</b></td>
+    }
+    <td><span class="badge @Fmt.Badge(s.AcademicStatus)">@L["St_" + s.AcademicStatus]</span></td></tr>
 }
 @if (Model.Count == 0) { <tr><td colspan="7" class="muted">@L["NoResults"]</td></tr> }
 </tbody></table></div></div>

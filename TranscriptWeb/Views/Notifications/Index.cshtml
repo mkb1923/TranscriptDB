@@ -7,7 +7,28 @@
         <form method="post" asp-action="Read"><button class="btn">@L["MarkAllRead"]</button></form>
     }
 </div>
-<div class="card">
+@if (ViewBag.Audiences is List<Option> audiences && audiences.Count > 0)
+{
+    <details class="card">
+        <summary class="btn"><svg class="i"><use href="#i-bell" /></svg>@L["ComposeNotice"]</summary>
+        <form method="post" asp-action="Publish" class="mt">
+            <input type="hidden" name="requestKey" value="@Guid.NewGuid()" />
+            <div class="field">
+                <label for="audience">@L["NoticeAudience"]</label>
+                <select id="audience" name="audience" required>
+                    <option value="">@L["ChooseAudience"]</option>
+                    @foreach (var a in audiences) { <option value="@a.Id">@a.Text</option> }
+                </select>
+            </div>
+            <div class="field mt">
+                <label for="body">@L["NoticeBody"]</label>
+                <textarea id="body" name="body" rows="3" maxlength="150" required></textarea>
+            </div>
+            <button class="btn primary mt" type="submit">@L["SendNotice"]</button>
+        </form>
+    </details>
+}
+<div class="card mt">
     @if (Model.Count == 0) { <div class="empty"><svg class="i"><use href="#i-inbox" /></svg><p>@L["NoNotifications"]</p></div> }
     else
     {

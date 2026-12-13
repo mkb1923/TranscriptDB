@@ -1,33 +1,55 @@
-<#
-.SYNOPSIS
-  TranscriptDB v2 - starts the web application (called by Baslat.cmd) and opens the browser.
-#>
-$ErrorActionPreference = "Stop"
-$Root = Split-Path -Parent $PSScriptRoot
-$app = Join-Path $Root "app\TranscriptWeb.dll"
-if (-not (Test-Path $app)) {
-    Write-Host "Uygulama henuz kurulmamis. Once Kurulum.cmd dosyasini calistirin." -ForegroundColor Yellow
-    Read-Host "Kapatmak icin Enter"; exit 1
+[CmdletBinding()]
+param([switch]$NoBrowser, [switch]$PrivateDemo, [Guid]$FixtureId = [Guid]::Empty, [scriptblock]$Probe)
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $PSScriptRoot
+$app = Join-Path $root 'app\TranscriptWeb.dll'
+if ($PrivateDemo) {
+    $app = Join-Path $root 'demo-app\TranscriptWeb.dll'
+    $env:ConnectionStrings__TranscriptDb=$null
+    if (!(Test-Path (Join-Path $root 'demo-app\appsettings.Local.json'))) { throw 'Missing demo configuration.' }
 }
-# first free port from 5080
-$port = 5080
-while ($port -lt 5100) {
-    $busy = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue
-    if (-not $busy) { break }
-    $port++
-}
+if ($FixtureId -ne [Guid]::Empty) {
+    $app = Join-Path $root ('logs\TranscriptDB_Test_' + $FixtureId.ToString('N') + '\app\TranscriptWeb.dll')
+    if (!$Probe) { throw 'Missing test probe.' }
+} elseif ($Probe) { throw 'Probes require a disposable installation.' }
+if (!(Test-Path -LiteralPath $app)) { throw 'Uygulama henuz kurulmamis. Once Kurulum.cmd calistirin.' }
+$ports = [Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners().Port
+$port = 5080..5099 | Where-Object { $_ -notin $ports } | Select-Object -First 1
+if (!$port) { throw '5080-5099 arasinda bos port yok.' }
 $url = "http://localhost:$port"
-$env:ASPNETCORE_ENVIRONMENT = "Production"
+if ($Probe) { $url = "http://127.0.0.1:$port" }
+$env:ASPNETCORE_ENVIRONMENT = 'Production'
 $env:ASPNETCORE_URLS = $url
-Write-Host ""
-Write-Host "  TranscriptDB v2 calisiyor: $url" -ForegroundColor Green
-Write-Host "  Durdurmak icin bu pencereyi kapatin veya Ctrl+C." -ForegroundColor DarkGray
-Write-Host ""
-$proc = Start-Process -FilePath "dotnet" -ArgumentList "`"$app`"" -WorkingDirectory (Split-Path $app) -NoNewWindow -PassThru
-for ($i = 0; $i -lt 60; $i++) {
-    Start-Sleep -Milliseconds 500
-    try { Invoke-WebRequest -Uri "$url/Account/Login" -UseBasicParsing -TimeoutSec 2 | Out-Null; break } catch { }
-    if ($proc.HasExited) { Write-Host "Uygulama baslatilamadi (veritabani baglantisini kontrol edin: Kurulum.cmd)." -ForegroundColor Red; Read-Host "Enter"; exit 1 }
+$process = Start-Process -FilePath 'dotnet' -ArgumentList ('"' + $app + '"') -WorkingDirectory (Split-Path $app) -WindowStyle Hidden -PassThru
+try {
+    $ready = $false
+    for ($attempt = 0; $attempt -lt 60; $attempt++) {
+        if ($process.HasExited) { throw "Uygulama baslatilamadi. Cikis kodu: $($process.ExitCode)" }
+        try {
+            $r = Invoke-WebRequest "$url/Account/Login" -UseBasicParsing -TimeoutSec 2
+            if ($r.StatusCode -eq 200 -and $r.Content -match 'name="Username"' -and !$process.HasExited) {
+                $ready = $true
+                break
+            }
+        } catch { }
+        Start-Sleep -Milliseconds 500
+    }
+    if (!$ready) { throw 'Giris sayfasi hazir degil. SQL Server ve uygulama ayarlarini kontrol edin.' }
+    if ($PrivateDemo -and !$Probe) {
+        # Point role checks at this installation, even if an older demo still owns 5080.
+        $instance = [ordered]@{
+            port = $port
+            processId = $process.Id
+            started = $process.StartTime.ToUniversalTime().Ticks.ToString()
+        }
+        $instance | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $root 'demo-app\active-instance.json') -Encoding ASCII
+    }
+    Write-Host "TranscriptDB hazir: $url (Ctrl+C ile durdurun)" -ForegroundColor Green
+    if ($Probe) { & $Probe $url; return }
+    if (!$NoBrowser) { Start-Process $url }
+    while (!$process.HasExited) { Start-Sleep -Milliseconds 500 }
+    if ($process.ExitCode) { throw "Web process exited with code $($process.ExitCode)." }
+} finally {
+    if (!$process.HasExited) { $process.Kill(); $process.WaitForExit() }
+    $process.Dispose()
 }
-Start-Process $url
-Wait-Process -Id $proc.Id

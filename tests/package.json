@@ -1,0 +1,7 @@
+{
+  "name": "transcriptdb-browser-checks",
+  "private": true,
+  "dependencies": {
+    "playwright-core": "1.55.1"
+  }
+}

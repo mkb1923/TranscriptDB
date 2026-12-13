@@ -34,6 +34,7 @@
                 <a class="@On("Student","Transcript")" asp-controller="Student" asp-action="Transcript"><svg class="i"><use href="#i-doc" /></svg>@L["Transcript"]</a>
                 <a class="@On("Student","Performance")" asp-controller="Student" asp-action="Performance"><svg class="i"><use href="#i-chart" /></svg>@L["Performance"]</a>
                 <a class="@On("Student","Simulator")" asp-controller="Student" asp-action="Simulator"><svg class="i"><use href="#i-target" /></svg>@L["GpaSimulator"]</a>
+                <a class="@On("Plans","Index")" asp-controller="Plans" asp-action="Index"><svg class="i"><use href="#i-book" /></svg>@L["IntakePlans"]</a>
                 <a class="@On("Student","Registration")" asp-controller="Student" asp-action="Registration"><svg class="i"><use href="#i-plus" /></svg>@L["CourseSelection"]</a>
                 <a class="@On("Student","Schedule")" asp-controller="Student" asp-action="Schedule"><svg class="i"><use href="#i-calendar" /></svg>@L["WeeklySchedule"]</a>
                 <a class="@On("Student","Exams")" asp-controller="Student" asp-action="Exams"><svg class="i"><use href="#i-pen" /></svg>@L["ExamCalendar"]</a>
@@ -67,6 +68,8 @@
                 <a class="@On("Admin","Settings")" asp-controller="Admin" asp-action="Settings"><svg class="i"><use href="#i-gear" /></svg>@L["SystemSettings"]</a>
                 <a class="@On("Admin","Security")" asp-controller="Admin" asp-action="Security"><svg class="i"><use href="#i-shield" /></svg>@L["AuditSecurity"]</a>
             }
+            <div class="nav-group">OBS</div>
+            <a class="@On("Portal","Index")" asp-controller="Portal" asp-action="Index"><svg class="i"><use href="#i-book" /></svg>@L["PortalTitle"]</a>
             <div class="nav-group">@L["Account"]</div>
             <a class="@On("Notifications","Index")" asp-controller="Notifications" asp-action="Index"><svg class="i"><use href="#i-bell" /></svg>@L["Notifications"]</a>
             <a class="@On("Account","Password")" asp-controller="Account" asp-action="Password"><svg class="i"><use href="#i-key" /></svg>@L["ChangePassword"]</a>

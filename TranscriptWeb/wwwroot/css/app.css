@@ -329,3 +329,21 @@ td form{display:inline}
 @media (max-width:560px){.plan{grid-template-columns:1fr}.cal{grid-template-columns:repeat(7,minmax(38px,1fr))}.cal .ev{display:none}.cal .dc.has::after{content:"•";color:var(--copper)}}
 .week .hours span:first-child{transform:none} .week .hours span:last-child{transform:translateY(-100%)}
 .feature .big{font-family:var(--font-display);font-size:52px;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin-top:6px}
+
+/* Academic center uses the existing typography and color themes. */
+.obs{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.obs .card,.obs .field,.obs form,.obs section{min-width:0}
+.obs h2,.obs h3{overflow-wrap:anywhere;margin-bottom:.55rem}
+.obs .toolbar{margin:12px 0;flex-wrap:wrap;gap:12px;align-items:end}
+.obs .toolbar .field{flex:1 1 160px;margin:0;max-width:100%}
+.obs .field select,.obs .field input{width:100%;max-width:100%;text-overflow:ellipsis}
+.obs .tabs{display:flex;flex-wrap:wrap;gap:6px}
+.obs .tabs a{white-space:normal}
+.obs-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px}
+.obs .table-wrap{max-width:100%;overflow:auto;margin:10px 0}
+.obs .obs-scroll{max-height:55vh}
+.obs-row{border-top:1px solid var(--line);padding:16px 0 4px}
+.obs-row small{line-height:1.7}
+.obs .t td,.obs .t th{white-space:nowrap}
+.obs .actions{flex-wrap:wrap}
+@media(max-width:520px){.obs .toolbar .field,.obs .toolbar .btn{flex-basis:100%}.obs .card{padding:14px}.obs .tabs a{padding:8px;font-size:14px}}

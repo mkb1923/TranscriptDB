@@ -23,6 +23,7 @@ public class InstructorController(Db db, IStringLocalizer<SharedResource> l) : A
 
     public async Task<IActionResult> Course(int id, string? tab, int? session)
     {
+        if (await AcademicRoute(section:id) != null) return RedirectToAction("Index","Portal", new {section=id,tab="teaching"});
         var vm = new CourseVm { Tab = tab ?? "gradebook", SessionId = session };
         try
         {
