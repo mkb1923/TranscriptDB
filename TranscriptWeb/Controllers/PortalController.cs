@@ -50,7 +50,9 @@ public class PortalController(Db db, IStringLocalizer<SharedResource> l) : AppCo
             else args[key]=value;
         }
         args["values"]=values;
-        if(!valid) Fail(L["InvalidInput"]);
+        // Return and reject always need a real reason; whitespace-only text was trimmed away above.
+        if(valid && op is ("return" or "reject") && !args.ContainsKey("reason")) Fail(L["Err51210"]);
+        else if(!valid) Fail(L["InvalidInput"]);
         else
         {
             try

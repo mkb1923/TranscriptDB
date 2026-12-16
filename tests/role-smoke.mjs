@@ -6,6 +6,8 @@ import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 import { exerciseChanges } from './access-notices.mjs';
 import { exercisePortal } from './portal.mjs';
+import { exerciseDecisions } from './decisions.mjs';
+import { exerciseQuota } from './quota.mjs';
 import { exerciseCatalog } from './catalog.mjs';
 
 const base = process.env.TDB_SMOKE_URL;
@@ -55,6 +57,8 @@ try {
   if (process.env.TDB_STAGE === 'upgraded') await exerciseChanges(browser, base, password);
   if (process.env.TDB_STAGE === 'university') {
     await exercisePortal(browser, base, password);
+    await exerciseDecisions(browser, base, password);
+    await exerciseQuota(browser, base, password);
     if (process.env.TDB_TEST_AWARD === '1') {
       const {exerciseStaff} = await import('./staff-check.mjs');
       await exerciseStaff(browser, base, password);

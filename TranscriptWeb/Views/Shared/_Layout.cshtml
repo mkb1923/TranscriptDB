@@ -12,10 +12,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>@ViewData["Title"] · TranscriptDB</title>
+    <title>@ViewData["Title"] · SmartScript</title>
     <script src="~/js/theme-init.js" asp-append-version="true"></script>
     <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
-    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="icon" type="image/png" href="~/img/smartscript-logo.png" />
 </head>
 <body>
 <partial name="_Icons" />
@@ -23,8 +23,8 @@
 <div class="shell">
     <aside class="side" aria-label="@L["MainNavigation"]">
         <a class="brand" asp-controller="Home" asp-action="Index">
-            <span class="brand-mark">T</span>
-            <span><b>TranscriptDB</b><small>@L["BrandTagline"]</small></span>
+            <img class="brand-logo" src="~/img/smartscript-logo.png" alt="" width="36" height="36" />
+            <span><b>SmartScript</b><small>@L["BrandTagline"]</small></span>
         </a>
         <nav class="nav">
             @if (User.IsInRole(Roles.Student))
@@ -103,7 +103,7 @@
             @if (TempData["Error"] is string err) { <div class="flash err" role="alert"><svg class="i"><use href="#i-alert" /></svg><span>@err</span></div> }
             @RenderBody()
         </main>
-        <footer class="foot"><span>TranscriptDB v2 · SQL Server + ASP.NET Core 8</span><span>@L["FooterNote"]</span></footer>
+        <footer class="foot"><span>SmartScript OBS v3 · SQL Server + ASP.NET Core 8</span><span>@L["FooterNote"]</span></footer>
     </div>
 </div>
 <dialog id="confirm-dialog">

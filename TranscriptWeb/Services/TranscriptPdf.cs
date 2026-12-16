@@ -33,7 +33,7 @@ public sealed class TranscriptPdf(IStringLocalizer<SharedResource> l)
                 {
                     r.RelativeItem().Column(h =>
                     {
-                        h.Item().Text("TranscriptDB University").FontSize(16).Bold().FontColor(Ink);
+                        h.Item().Text("SmartScript University").FontSize(16).Bold().FontColor(Ink);
                         h.Item().Text(vm.Official ? l["OfficialTranscript"].Value : l["UnofficialTranscript"].Value).FontSize(11).FontColor(Copper).SemiBold();
                     });
                     r.ConstantItem(170).AlignRight().Column(h =>

@@ -26,7 +26,7 @@ function Invoke-TranscriptSuite {
         foreach ($file in $Files) {
             Write-Host "[$Suite] $file"
             $target = Join-Path $root $file
-            if ($file -in @('09_tests.sql','13_v2_tests.sql')) {
+            if ($file -in @('09_tests.sql','13_v2_tests.sql','tests/decisions.sql','tests/quota.sql')) {
                 Invoke-TranscriptFile $cs $target $id $results
                 foreach ($n in $First..($First+$Count-1)) {
                     $key = $Prefix + $n.ToString('00')
@@ -65,6 +65,11 @@ try {
         '10_v2_schema.sql','11_v2_procedures.sql','10_v2_schema.sql','11_v2_procedures.sql','tools/upgrade_checks.sql')
     Invoke-TranscriptSuite 'original' $legacy 'T' 134 1
     Invoke-TranscriptSuite 'v2' ((Get-TranscriptDemoFiles) + @('13_v2_tests.sql')) 'V' 124 0
+    # OBS v3 regression on its own university fixture: approve / return / reject decisions.
+    $v3 = @(Get-ChildItem (Join-Path $root 'migrations') -Filter '*.sql' | Sort-Object Name | ForEach-Object { 'migrations/' + $_.Name })
+    Invoke-TranscriptSuite 'v3-decisions' ((Get-TranscriptDemoFiles) + $v3 + @('demo/University.sql','tests/decisions.sql')) 'D' 34 1
+    # Quota demo (available / full / last seat) on its own university fixture.
+    Invoke-TranscriptSuite 'v3-quota' ((Get-TranscriptDemoFiles) + $v3 + @('demo/University.sql','demo/University_Quota.sql','tests/quota.sql')) 'Q' 12 1
     if (!$SqlOnly) {
         $summary.build = 'FAIL'
         & dotnet build (Join-Path $root 'TranscriptWeb/TranscriptWeb.csproj') --nologo -v q

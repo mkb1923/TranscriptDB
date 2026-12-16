@@ -59,7 +59,7 @@
 <div class="head"><div><div class="eyebrow">OBS · @T("Akademik işlemler","Academic services")</div><h1>@L["PortalTitle"]</h1>
 <p class="sub">@(member?["label"] ?? section?["label"] ?? User.Identity?.Name) · @T("Saatler İstanbul saatidir","Istanbul time")</p></div></div>
 <nav class="tabs">
-@{Tab("overview",L["Overview"]); if(mid>0){Tab("record",L["Transcript"]);Tab("basket",T("Dönem sepeti","Semester basket"));Tab("progress",T("Not ve devam","Scores & attendance"));}
+@{Tab("overview",L["Overview"]); if(mid>0){Tab("record",L["Transcript"]);Tab("basket",T("Dönem ders seçimi","Semester course selection"));Tab("progress",T("Not ve devam","Scores & attendance"));}
 if(admin){Tab("calendar",T("Takvim ve derslik","Calendar & rooms"));}
 if(reg){Tab("registry",T("Öğrenci işlemleri","Student records"));}
 if(section!=null){Tab("teaching",T("Şube","Section"));if(canGrade){Tab("scores",T("Not defteri","Gradebook"));Tab("attendance",T("Yoklama","Attendance"));}}
@@ -77,7 +77,7 @@ if(mine||reg)Tab("documents",L["OfficialDocuments"]);}
     <div class="table-wrap obs-scroll"><table class="t" id="members"><tbody>
     @foreach(var row in Model["members"]){
         <tr><td><a asp-action="Index" asp-route-mid="@row.Id" asp-route-tab="@(reg?"registry":"basket")">@row["label"]</a></td>
-        <td>@State(row["state"])</td><td>@row["advisor"]</td><td>@T("Sepet","Baskets") @row["baskets"]</td></tr>}
+        <td>@State(row["state"])</td><td>@row["advisor"]</td><td>@T("Ders kayıt talebi","Registration requests") @row["baskets"]</td></tr>}
     </tbody></table></div></section>}
     @if(admin||teacher){
     <section class="card"><h2>@T("Şubeler","Sections")</h2>
@@ -114,28 +114,29 @@ if(mine||reg)Tab("documents",L["OfficialDocuments"]);}
         <form method="post" asp-action="Apply" class="toolbar">@{ContextFields();Hidden("mid",mid);Pick("id",L["Course"],"enrollments",false,Model["enrollments"].Where(x=>x["state"]=="Registered").ToArray());Go("drop",T("Bırak","Drop"));Go("withdraw",T("Çekil (W)","Withdraw (W)"));}</form>
     }</div>
     @foreach(var b in Model["baskets"]){
-    <section class="card"><h2>#@b.Id · @State(b["state"]) · @b.Display("load_ects") @L["ECTS"]</h2>
+    <section class="card"><h2>@T("Ders kayıt talebi","Registration request") #@b.Id · @State(b["state"]) · @b.Display("load_ects") @L["ECTS"]</h2>
     <p>@b["reason"] @b["justification"] @if(b["state"]=="Pending"){<span>@T("Son karar","Decision deadline") @b.Display("expires")</span>}</p>
     @if(b.Num("load_ects")<15){<p class="badge b-warn">@T("15 AKTS altında. Gönderilebilir.","Below 15 ECTS. Submission allowed.")</p>}
     @if(b.Num("load_ects")>scope.Num("ceiling_ects")){<p class="badge b-err">@L["Err51214"]</p>}
     @foreach(var warn in Model["warnings"].Where(x=>x.Int("basket")==b.Id)){<p class="badge b-warn">@(warn.Flag("exam")?L["Err51204"].Value:T("Ders çakışması kayda engel olmaz","Overlapping classes are allowed")) · @warn["section_id"] / @warn["other_section"]</p>}
     @foreach(var item in Model["items"].Where(x=>x.Int("basket")==b.Id)){
     <form class="toolbar" method="post" asp-action="Apply"><b>@item["code"] / @item["section"] · @item.Display("ects") @L["ECTS"]</b>
-    @if(mine&&b["state"] is "Draft" or "Returned"){ContextFields(); Hidden("mid",mid);Hidden("id",b.Id);Hidden("section",item["section_id"]);Go("remove",L["Remove"]);}</form>}
+    @if(mine&&b["state"] is "Draft" or "Returned"){ContextFields(); Hidden("mid",mid);Hidden("id",b.Id);Hidden("section",item["section_id"]);Go("remove",T("Seçimi kaldır","Remove selection"));}</form>}
     <form method="post" asp-action="Apply" class="toolbar">
     @{ContextFields(); Hidden("mid",mid); Hidden("id",b.Id);}
-    @if(mine && b["state"] is "Draft" or "Returned"){Go("submit",T("Danışmana gönder","Submit to advisor"));}
+    @if(mine && b["state"] is "Draft" or "Returned"){Go("submit",T("Ders seçimini danışman onayına gönder","Submit for advisor approval"));}
     @if(mine && b["state"]=="Pending"){Go("retract",T("Geri çek","Retract"));}
-    @if(teacher && b["state"]=="Pending" && scope.Int("advisor")==User.UserId()){Reason(true);Go("approve",T("Onayla","Approve"));Go("return",T("İade et","Return"));Go("reject",T("Reddet","Reject"));}
+    @if(teacher && b["state"]=="Pending" && scope.Int("advisor")==User.UserId()){<label class="field">@T("Gerekçe (İade et / Reddet için zorunlu)","Reason (required for Return / Reject)")<input name="reason" type="text" required pattern=".*\S.*" maxlength="150" /></label><button name="op" value="approve" class="btn primary" formnovalidate>@T("Onayla","Approve")</button>Go("return",T("İade et","Return"));Go("reject",T("Reddet","Reject"));<p class="muted">@T("İade et: talep düzeltme için öğrenciye geri döner; öğrenci dersleri düzenleyip yeniden gönderebilir. Reddet: talep kalıcı olarak kapanır; öğrenci bu talebi düzenleyemez, yalnızca yeni bir ders seçimi oluşturabilir. İki durumda da kayıt yapılmaz ve gerekçe öğrenciye gösterilir.","Return: the request goes back to the student for revision; the student can edit and resubmit it. Reject: the request is closed for good; the student cannot edit it and can only start a new course selection. In both cases no enrollment is made and the reason is shown to the student.")</p>}
     @if(reg && b["state"] is "Draft" or "Returned"){Choose("waive",T("İstisna","Exception"),"Date Load Advisor");Reason();Go("exception",T("İstisnayı uygula","Apply exception"));}
     </form></section>}
     @if(mine){
     <div class="card"><h2>@L["CourseSelection"]</h2>
     @foreach(var r in Model["options"]){
         <article class="obs-row"><h3>@r["code"] / @r["section"] · @r["title"]</h3>
-        <p>@r["period"] · @r.Display("credits") @L["LocalCredits"] · @r.Display("ects") @L["ECTS"] · @L["Seats"] @r["seats"] · @State(r["eligibility"]) @r["prerequisites"] @(r.Flag("repeated")?T("Tekrar","Repeat"):"")</p>
+        <p>@r["period"] · @r.Display("credits") @L["LocalCredits"] · @r.Display("ects") @L["ECTS"] · @L["Seats"] @(r.Num("seats")<1?T("0 · dolu","0 · full"):r["seats"]) · @State(r["eligibility"]) @r["prerequisites"] @(r.Flag("repeated")?T("Tekrar","Repeat"):"")</p>
         <small>@r["meetings"] · @r.Display("opens") – @r.Display("closes") · @State("Change") @r.Display("change_start") – @r.Display("change_end")</small>
-        <form method="post" class="toolbar" asp-action="Apply">@{ContextFields();Hidden("mid",mid);Hidden("section",r["section_id"]);Pick("replaces",T("Şube değişimi için eski kayıt","Old enrollment for swap"),"enrollments",true,Model["enrollments"].Where(x=>x["state"]=="Registered" && x.Int("term")==r.Int("term") && x["label"].StartsWith(r["code"]+" /")).ToArray());Go("add",T("Sepete ekle","Add to basket"));}</form></article>}
+        @if(r.Num("seats")<1){<p class="badge b-err quota-full">@T("Kontenjan dolu: bu şube şu anda seçilemez.","Section is full: it cannot be selected right now.")</p><button type="button" class="btn primary" disabled data-section="@r["section_id"]">@T("Dersi seç","Select course")</button>}
+        else {<form method="post" class="toolbar" asp-action="Apply">@{ContextFields();Hidden("mid",mid);Hidden("section",r["section_id"]);Pick("replaces",T("Şube değişimi için eski kayıt","Old enrollment for swap"),"enrollments",true,Model["enrollments"].Where(x=>x["state"]=="Registered" && x.Int("term")==r.Int("term") && x["label"].StartsWith(r["code"]+" /")).ToArray());Go("add",T("Dersi seç","Select course"));}</form>}</article>}
     @if(Model["options"].Length==0){<p>@L["NoResults"]</p>}</div>}
 }
 @if(tab=="progress"&&mid>0){

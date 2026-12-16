@@ -1,5 +1,31 @@
 # OBS v3 verification
 
+## SmartScript final revision on 15 December 2026
+
+This revision renamed the visible brand to SmartScript, replaced the "basket" wording with course selection wording, fixed advisor Return and Reject handling (migration 014) and added a separate regression suite. Every suite was re-run on 15 December 2026 between 09:13 and 10:05 UTC (12:13–13:05 Istanbul time) on isolated `TranscriptDB_Test_<id>` databases. The environment was Linux with SQL Server 2022 16.0.4335.5 in a container, .NET SDK 8.0.134, PowerShell 7.4.6, Node.js 22.23 and Chrome 158. Windows LocalDB, Windows PowerShell 5.1 and Edge were not available, so the `.cmd` launchers were not run directly. Their PowerShell scripts were run where they work on Linux, and the remaining stages were reproduced with Linux scripts that use the same test files (see the delivery package, `Test_Kayitlari/linux-harness`).
+
+| Scope | Command or stand-in | Result |
+| --- | --- | --- |
+| Original SQL suite | `tools/run_tests.ps1 -SqlOnly` (as run by `Testler.cmd -SqlOnly`) | 134 / 134 passed, 0 failed, skipped or unexecuted. Upgrade checks passed. |
+| v2 SQL suite | same run | 124 / 124 passed. |
+| OBS v3 decision regression | same run, `tests/decisions.sql` on its own university fixture | 34 / 34 passed. |
+| Offline checks | `tests/validate-baseline.ps1` (offline stage of `Dogrula.cmd`) | 49 / 49 passed. The ScriptDom parser step was skipped because ScriptDom is not installed; every script was executed by SQL Server instead. |
+| Web build | `dotnet build -c Release` | 0 warnings, 0 errors. |
+| Razor and PDF rendering | `dotnet run --project tests/Render -c Release` | 34 bilingual render and PDF checks and the independent QR matrix comparison passed. |
+| Browser, four roles and portal | `tests/role-smoke.mjs` university stage with Chrome | Four role dashboards, mobile TR/EN portal, class warning, atomic approval, advisor scope, PDFs, graduate restriction and the new Return/Reject browser flow (`tests/decisions.mjs`) passed. |
+| Scenario 1.3 | `tests/scenarios.mjs` on its own fixture | Passed. NV100002 became Graduated, the candidate list and Registrar counter went from 1 to 0, an `obs.Award` record was written, the student's transcript PDF stayed available and the student certificate was removed and refused. |
+| Scenario 6.4 | `tests/scenarios.mjs` on a separate fixture | Passed. The owner and the Registrar received the same valid PDF, nova.1 was denied, the QR code decoded to the verification URL, the public page confirmed the document, a forged code was not confirmed and a later approved enrollment did not change the issued document. |
+| Rehearsal | Linux stand-in for `Prova.cmd` | Passed: backup and checksum verification, restore, migrations 001–014 applied twice with all 13 historical hashes unchanged, notices, upgraded and catalog browser stages, catalog SQL twice, two university builds, academic checks, award opt-in browser test, simultaneous advisor decisions, recovery restore, untouched source and empty install. The last-seat race ran in the rehearsal with the right outcome, but its summary query had a column error, so it was re-run on a fresh fixture with a corrected query: one of two simultaneous requests held the last seat and the other was refused (51203) with no partial hold. |
+| Live role check | Linux stand-in for `Roller.cmd` (`tests/roles-live.mjs`) | Incomplete. Public checks passed with 0 failures, and 7 of 9 accounts (nova.13, nova.1, nova.2, nova.9, nova.12, mentor.1, mentor.2) passed. The Registrar login exceeded the script's fixed 8-second navigation limit, so registrar and admin were not reached in this run. The unmodified original build failed at the same step on the same machine, so the slower Linux container is the likely cause. Registrar and Admin dashboards passed in the browser stage and the Registrar graduation and document flow passed in the rehearsal. Run `Roller.cmd` on the Windows demo machine to confirm. |
+
+The v3 graduation decision writes `obs.Award`. The legacy `dbo.Graduation_Records` table is only written by the v2 graduation path, so it has no new row after scenario 1.3. The v3 portal PDFs use the fictional institution name stored in the demo data ("Demo University"). The legacy v2 transcript PDF footer now reads "SmartScript University".
+
+### Quota demo update (15 December 2026)
+
+Same environment as above. `demo/University_Quota.sql` sets N1103/B to 32/40, N1104/B to 30/30 and N1105/B to 39/40 with real enrollments. Results: 134 / 134, 124 / 124, 34 / 34 and the new `tests/quota.sql` 12 / 12 SQL checks; offline 49 / 49, 0 build errors, render 34 / 34; browser `tests/quota.mjs` passed (available, full and last-seat states in Turkish and English, bypassed add refused at submit with no partial reservation); concurrent last seat passed for N1105/B and for N1101/A. A database comparison before and after the quota script showed identical capacity, credits, status, instructors, meetings, enrollments, attempts, results and final grades for all 307 other offerings, and unchanged course, student, offering, grade and result totals.
+
+## Earlier results
+
 ## Live role checks on 13 December 2026
 
 `Roller.cmd` exercised the running university demo from 21:02:02 to 21:02:42 Istanbul time. Nine accounts passed login, page reload and logout checks, with zero reported failures. The login page loaded and six protected URLs redirected anonymous users to sign in. The run made no changes to grades, enrollment or graduation.
