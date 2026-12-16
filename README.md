@@ -1,6 +1,8 @@
-# TranscriptDB v3 · Windows development build
+# SmartScript OBS v3 · Windows development build
 
 COME301 Group 9 · Student Information System
+
+SmartScript is the user-visible name of the system. The login screen, header, browser tab title, favicon and official PDF footer use the SmartScript name and the original SmartScript logo (`TranscriptWeb/wwwroot/img/smartscript-logo.png`, unchanged 128×128 PNG). Technical names are unchanged: the `TranscriptDB` database, `TranscriptWeb` project and namespaces, SQL objects, routes and connection settings keep their original names.
 
 The Turkish and English academic center extends the v2 application with course selection, advisor review, teaching, attendance, grading, graduation and verifiable documents. See [verification status](docs/verification.md) for the scope of tested results.
 
@@ -12,18 +14,42 @@ The Turkish and English academic center extends the v2 application with course s
 
 | Login | Suggested walkthrough |
 | --- | --- |
-| nova.13 | In the basket, select sections A of N1101 and N1102. Review the time conflict warning and submit both courses. |
-| mentor.1 | Review NV100013 as advisor. Open N1101 as the assigned instructor. |
+| nova.13 | In **Semester course selection**, use **Select course** for sections A of N1101 and N1102. Review the time conflict warning and use **Submit for advisor approval**. |
+| mentor.1 | Review NV100013's registration request as advisor and approve, return or reject it. Open N1101 as the assigned instructor. |
 | nova.8 and nova.9 | Compare assessment publication and attendance risk. A make-up result keeps the original final visible and transfers its weight. The default final threshold is 35 and can be changed or disabled. |
 | nova.2 and nova.1 | Compare a graduation candidate and a graduate. Review the academic record and document options. |
 | registrar | Review program memberships, advisory assignments, academic requests, exceptions and awards. |
 | admin | Review structure, curricula, calendar, teaching locations and access. |
 
-The fictional demo uses fixed academic dates. The example basket is intended for Fall 2026 while registration is open, including 13 December 2026. The application checks Istanbul time. Check the relevant windows if a command is unavailable. The student timetable warning allows overlapping classes. Room and instructor conflicts are handled separately.
+The fictional demo uses fixed academic dates. The example course selection is intended for Fall 2026 while registration is open, including 15 December 2026 (the window closes on 23 December 2026). The application checks Istanbul time. Check the relevant windows if a command is unavailable. The student timetable warning allows overlapping classes. Room and instructor conflicts are handled separately.
+
+## Course selection and advisor decisions
+
+The student selects sections in **Akademik merkez → Dönem ders seçimi** (*Semester course selection*) with **Dersi seç** (*Select course*), removes one with **Seçimi kaldır** (*Remove selection*) and sends the **Ders kayıt talebi** (*Registration request*) with **Ders seçimini danışman onayına gönder** (*Submit for advisor approval*). Quota, prerequisite, ECTS and date checks are unchanged. A timetable overlap is still a warning. A submitted request holds its seats but creates no enrollment until the assigned advisor approves it. Internally the request is still stored in `obs.Basket` and `obs.BasketItem`, and the operations keep their names (`add`, `remove`, `submit`, `approve`, `return`, `reject`).
+
+| Advisor decision | Effect | Student |
+| --- | --- | --- |
+| **Onayla / Approve** | All rules are rechecked. Enrollments and timetable entries are created in one transaction. | Sees the courses in the timetable. |
+| **İade et / Return** | The request goes back to the student (`Returned`). No enrollment. Held seats are released. | Can edit and resubmit the same request. All rules are checked again on resubmission. |
+| **Reddet / Reject** | The request is closed for good (`Rejected`). No enrollment. Held seats are released. | Cannot edit or resubmit it, but can start a new course selection. |
+
+Return and Reject need a reason. An empty or whitespace-only reason is refused by the browser form, by the web controller and by `obs.ChangeBasket` inside the database transaction (error 51210). The reason is shown on the student's request card and in a separate Return or Reject notification. Only the assigned advisor with the Instructor role can decide. A second decision on the same request is refused (51209). Every decision is kept in the read-only `obs.BasketDecision` history, including a return that is later resubmitted. Migration `014_decisions.sql` adds this. It is backward compatible, safe to run again and backfills earlier decisions that have a reason. The advisor screen explains the difference between Return and Reject in Turkish and English.
+
+## Quota demo (three seat situations)
+
+The university demo installs `demo/University_Quota.sql` after `demo/University.sql`. It uses three existing Fall 2026 sections and gives each a real seat situation. The seats are registered enrollments of existing fictional students (never nova.1 to nova.17). No course, student or other section is created, changed or deleted. The script can be run again safely and only tops sections up to the target.
+
+| Course (section) | Capacity | Taken | Left | What the student sees |
+| --- | --- | --- | --- | --- |
+| **N1103 / B** Design Research 1 | 40 | 32 | 8 | Available. **Dersi seç / Select course** works. |
+| **N1104 / B** Design Materials 1 | 30 | 30 | 0 | Full. The course is listed, the button is disabled and the card says *Kontenjan dolu: bu şube şu anda seçilemez.* / *Section is full: it cannot be selected right now.* |
+| **N1105 / B** Design Ethics 1 | 40 | 39 | 1 | Last seat. It can be selected. After one request submits it, it becomes full for everyone else. |
+
+**Presentation account:** sign in as **nova.14** (advisor mentor.2) in Turkish, open **Akademik merkez → Dönem ders seçimi → Ders seçimi** and show the three sections above. Sign in as **nova.15** in English to show the English message and to compete for the last seat of N1105/B: the first request that is submitted holds it, the second is refused. The screen shows the seats left ("Kontenjan 8"); a full section shows "0 · dolu". The interface check is only a convenience. The server and SQL Server refuse to submit a request for a full section (error 51203), and a refused request creates no reservation and no partial enrollment. A request only holds seats once it is submitted and enrollments exist only after advisor approval. The demo is consumed as you use it; rebuild the demo database to reset the numbers.
 
 ## Presentation and live role checks
 
-Use [the printable student shortlist and test sheet](docs/OBS-Sunum.pdf), [the searchable offline directory](docs/OBS-Sunum.html) or [the Turkish course registration walkthrough](docs/Ders-Kaydi.md). The directory shows the initial 500 fictional NOVA profiles. The Registrar dashboard and graduation list use the Academic center's candidate status for program members and the existing audit for legacy students. The final decision for a program member is handled in **Academic center → Student records → Graduation candidates**.
+Use [the searchable offline directory](docs/OBS-Sunum.html) or [the Turkish course registration walkthrough](docs/Ders-Kaydi.md). The directory shows the initial 500 fictional NOVA profiles. The Registrar dashboard and graduation list use the Academic center's candidate status for program members and the existing audit for legacy students. The final decision for a program member is handled in **Academic center → Student records → Graduation candidates**.
 
 With the university demo running, launch `Roller.cmd` and enter the shared demo password at the local masked prompt. The launcher records its port, process ID and start time in the ignored demo folder. The role test follows the last demo started from this installation and stops if that process has ended. For older installations with no launch record it defaults to 5080. Check the address printed before entering the password. To select a specific port explicitly, run `Roller.cmd -Port 5081`.
 
@@ -38,7 +64,7 @@ From this folder on Windows, run **Dogrula.cmd**. Double-clicking it also works.
 | Command | What it verifies |
 |---|---|
 | `Dogrula.cmd -Offline` | SQL input routing, fixture naming, script syntax, Razor compilation and 49 application checks. No database required. |
-| `Testler.cmd -SqlOnly` | Original SQL suite, a twice-applied upgrade with five checks, and a fresh v2 SQL suite. |
+| `Testler.cmd -SqlOnly` | Original SQL suite, a twice-applied upgrade with five checks, a fresh v2 SQL suite, the OBS v3 decision regression (`tests/decisions.sql`, 34 checks) and the quota demo regression (`tests/quota.sql`, 12 checks) on their own university fixtures. |
 | `Dogrula.cmd` | Offline checks, isolated SQL tests, full web build and four browser sessions against a separate fresh fixture. |
 | `Prova.cmd` | Full baseline, repeated migrations, restore, no-demo setup, two university builds, query samples, grade rules, mobile browser flows and a last-seat race. |
 | `Testler.cmd` | Isolated SQL tests and a web build. No browser dependency. |
@@ -103,6 +129,36 @@ The two extension tables preserve existing v2 rows. A missing pair stays explici
 Open a bachelor program under Academic structure and choose Intake curriculum. Create one draft per admission year. Add verified courses as required subjects or place them in a named elective pool with a minimum ECTS target. Publishing freezes the course names, credits and requirements. Published plans cannot be edited. A new intake starts with its own draft.
 
 Students see the published plan for their program and the start year of their admission academic year. The choice preview checks distinct electives and does not enroll the student. The preview is separate from the dated membership and graduation audit in the academic center. The rehearsal tests two cohorts, a six-option pool with a 12-ECTS target and a later catalog change.
+
+## Final revision results (15 December 2026)
+
+All suites were re-run on isolated databases. Details, environment and stand-ins are in [verification status](docs/verification.md).
+
+| Check | Result |
+| --- | --- |
+| `09_tests.sql` (original) | 134 / 134 |
+| `13_v2_tests.sql` (v2) | 124 / 124 |
+| `tests/decisions.sql` (OBS v3 Approve / Return / Reject) | 34 / 34 |
+| `tests/quota.sql` (quota demo: available, full, last seat) | 12 / 12 |
+| Offline application checks | 49 / 49 |
+| Release build | 0 warnings, 0 errors |
+| Razor and PDF rendering, QR matrix | 34 / 34, QR passed |
+| Browser: four roles, portal, Return/Reject flow | passed |
+| User scenarios | 31 / 31 original (1.3 and 6.4 now verified) and 8 new OBS v3 scenarios |
+| Rehearsal: backup, restore, migrations twice, history hashes | passed |
+| Live role check (`Roller.cmd` stand-in) | incomplete: public checks and 7 of 9 accounts passed; the Registrar login exceeded the script's 8-second limit on the Linux test machine, as it also did for the unmodified original build |
+
+### Known limitations
+
+- The `.cmd` launchers, LocalDB and Edge need Windows. The final revision was verified on Linux with SQL Server 2022 and Chrome by running the same PowerShell scripts and test files. Run `Prova.cmd` once on the Windows presentation machine before the demo.
+- The optional ScriptDom SQL parser check is skipped when the Visual Studio SQL tooling is not installed. SQL Server still executes every script.
+- The v3 portal PDFs print the fictional institution name stored in the demo data. The v3 graduation decision writes `obs.Award`, not the legacy `dbo.Graduation_Records` table.
+
+- The Fall 2026 demo registration window closes on 23 December 2026. Later demonstrations need new dates in **Academic center → Calendar and rooms**.
+
+### Package contents
+
+`SmartScript_FINAL_DELIVERY.zip` contains this project folder (source, numbered SQL scripts, migrations 001–014, demo data, SQL and browser tests, launchers and configuration templates), the unchanged Phase 1 report, the updated test document and presentation, the original SmartScript logo and the 15 December 2026 test logs. Build output, dependencies, local settings, passwords and database backups are excluded.
 
 ## Working tree
 

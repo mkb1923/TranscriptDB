@@ -4,12 +4,16 @@
  "Obs_final_percent": {"tr":"Etkin final (%)","en":"Effective final (%)"},
  "PortalTitle": {"tr": "Akademik merkez", "en": "Academic center"},
  "DemoDocument": {"tr": "Eğitim amaçlı örnek belge", "en": "Educational demo document"},
- "N_PlanBack": {"tr": "Sepet #{0} · {1}", "en": "Basket #{0} · {1}"},
+ "N_PlanBack": {"tr": "Ders kayıt talebi #{0} · {1}", "en": "Registration request #{0} · {1}"},
  "N_PlanBack_T": {"tr": "Akademik bildirim", "en": "Academic notice"},
- "N_PlanWait": {"tr": "Sepet #{0} kararınızı bekliyor.", "en": "Basket #{0} awaits your decision."},
+ "N_PlanWait": {"tr": "Ders kayıt talebi #{0} danışman onayınızı bekliyor.", "en": "Registration request #{0} awaits your advisor approval."},
  "N_PlanWait_T": {"tr": "Akademik bildirim", "en": "Academic notice"},
- "N_PlanOK": {"tr": "Sepet #{0} onaylandı.", "en": "Basket #{0} was approved."},
+ "N_PlanOK": {"tr": "Ders kayıt talebi #{0} onaylandı.", "en": "Registration request #{0} was approved."},
  "N_PlanOK_T": {"tr": "Akademik bildirim", "en": "Academic notice"},
+ "N_PlanReturned": {"tr": "Ders kayıt talebi #{0} düzeltme için iade edildi. Gerekçe: {1}", "en": "Registration request #{0} was returned for revision. Reason: {1}"},
+ "N_PlanReturned_T": {"tr": "Akademik bildirim", "en": "Academic notice"},
+ "N_PlanRejected": {"tr": "Ders kayıt talebi #{0} reddedildi. Gerekçe: {1}", "en": "Registration request #{0} was rejected. Reason: {1}"},
+ "N_PlanRejected_T": {"tr": "Akademik bildirim", "en": "Academic notice"},
  "N_Presence": {"tr": "{0} dersinin devam durumunu kontrol edin.", "en": "Check attendance in {0}."},
  "N_Presence_T": {"tr": "Akademik bildirim", "en": "Academic notice"},
  "N_NewMark": {"tr": "{0} · {1} sonucu yayımlandı.", "en": "{0} · {1} result released."},
@@ -25,13 +29,13 @@
  "Err51200": {"tr": "Bu işlem için yetkiniz yok.", "en": "You cannot perform this operation."},
  "Err51201": {"tr": "Program, giriş yılı, aktif üyelik ve tarihleri kontrol edin.", "en": "Check program, intake, current membership and dates."},
  "Err51202": {"tr": "Danışmanlık tarihleri çakışıyor.", "en": "Advisor dates overlap."},
- "Err51203": {"tr": "Kapasite, öğretim üyesi veya tamamlanmamış kayıtları kontrol edin.", "en": "Check capacity, assigned instructor and unfinished enrollments."},
+ "Err51203": {"tr": "Şubenin kontenjanı dolu olabilir. Kontenjanı, atanmış öğretim üyesini ve tamamlanmamış kayıtları kontrol edin.", "en": "The section may be full. Check capacity, assigned instructor and unfinished enrollments."},
  "Err51204": {"tr": "Sınav, öğretim üyesi veya derslik çakışması var.", "en": "Exam, instructor or room conflict."},
- "Err51205": {"tr": "Dönem sepetini kullanın.", "en": "Use the semester basket."},
+ "Err51205": {"tr": "Dönem ders seçimini kullanın.", "en": "Use the semester course selection."},
  "Err51206": {"tr": "Belge kesinleşmiş.", "en": "The document is frozen."},
  "Err51207": {"tr": "Yayımlama için ağırlık toplamı %100 olmalı. Yayımlanmış plan değiştirilemez.", "en": "Weights must total 100%. Published plans are locked."},
  "Err51208": {"tr": "İşlem takvimi veya ders saatlerini kontrol edin.", "en": "Check the calendar and meeting times."},
- "Err51209": {"tr": "Sepet karara bağlanmış, kilitli veya süresi dolmuş.", "en": "Basket closed, locked or expired."},
+ "Err51209": {"tr": "Ders kayıt talebi karara bağlanmış, kilitli veya süresi dolmuş.", "en": "Registration request closed, locked or expired."},
  "Err51210": {"tr": "Geçerli bir gerekçe ve işlem seçin.", "en": "Select a valid action and provide a reason."},
  "Err51211": {"tr": "Aktif bir danışman atanmalı.", "en": "An active advisor is required."},
  "Err51212": {"tr": "Derslerin ön koşullarını, dönemini ve uygunluğunu kontrol edin.", "en": "Check the prerequisites, semester and eligibility."},
@@ -1929,8 +1933,8 @@
   "en": "Your student number: {0}"
  },
  "N_Welcome_T": {
-  "tr": "TranscriptDB'ye hoş geldiniz",
-  "en": "Welcome to TranscriptDB"
+  "tr": "SmartScript'e hoş geldiniz",
+  "en": "Welcome to SmartScript"
  },
  "Name": {
   "tr": "Ad",
@@ -2205,8 +2209,8 @@
   "en": "Official documents"
  },
  "OfficialFooter": {
-  "tr": "Bu belge TranscriptDB kayıt ofisi tarafından düzenlenmiştir; doğrulama kodu ile kontrol edilebilir.",
-  "en": "Issued by the TranscriptDB Registrar's Office; verifiable with the code above."
+  "tr": "Bu belge SmartScript kayıt ofisi tarafından düzenlenmiştir; doğrulama kodu ile kontrol edilebilir.",
+  "en": "Issued by the SmartScript Registrar's Office; verifiable with the code above."
  },
  "OfficialTranscript": {
   "tr": "Resmi transkript",

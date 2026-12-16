@@ -193,7 +193,7 @@ if (!$isolated -and (!$exists -or (Sql "SELECT CASE WHEN OBJECT_ID(N'dbo.Schema_
     foreach ($migration in Get-ChildItem "$Root\migrations\*.sql" | Sort-Object Name) {
         Run-Script ("migrations/" + $migration.Name)
     }
-    if (!$exists -and $demo) { Run-Script "demo/University.sql" }
+    if (!$exists -and $demo) { Run-Script "demo/University.sql"; Run-Script "demo/University_Quota.sql" }
 }
 
 # ------------------------------------------------------------------ 4. web application

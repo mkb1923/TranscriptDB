@@ -163,6 +163,7 @@ ORDER BY e.offering_id,e.student_id,i.instructor_id FOR JSON PATH, WITHOUT_ARRAY
             Invoke-TranscriptFile $demoCs $file.FullName $university
         }
         Invoke-TranscriptFile $demoCs "$root\demo\University.sql" $university
+        Invoke-TranscriptFile $demoCs "$root\demo\University_Quota.sql" $university
         if ($build -eq 2) {
             $beforeIndexes = Measure-AcademicQueries $demoCs 'before' $run
             Invoke-TranscriptFile $demoCs "$root\migrations\013_access_paths.sql" $university
