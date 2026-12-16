@@ -1,0 +1,9 @@
+OBS http://localhost:5085 2026-12-15T10:00:24.138Z
+PASS university login page
+PASS anonymous blocked /Student
+PASS anonymous blocked /Instructor
+PASS anonymous blocked /Registrar
+PASS anonymous blocked /Admin
+PASS anonymous blocked /Portal
+PASS anonymous blocked /Portal/Download?kind=record
+PASS public checks | 0 signed-in accounts | 0 failures

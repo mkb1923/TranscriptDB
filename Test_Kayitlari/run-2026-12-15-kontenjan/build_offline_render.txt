@@ -1,0 +1,6 @@
+    0 Error(s)
+
+Time Elapsed 00:00:01.74
+49 offline checks passed. No SQL, web host or browser was started.
+PASS independent QR matrix comparison
+PASS 34 bilingual render and PDF checks

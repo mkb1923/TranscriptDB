@@ -1,0 +1,58 @@
+2026-12-15T09:13:42+00:00
+[33;1mWARNING: ScriptDom not found. SQL parser checks skipped.[0m
+PASS: 38 SQL inputs, 386 batches, test catalog substitution.
+PASS: 134 T identifiers present (inventory only).
+PASS: 124 V identifiers present (inventory only).
+PASS: cleanup rejects working, shared and malformed database names.
+PASS: PowerShell parsing.
+PASS: JavaScript parsing.
+PASS 1: Razor view compilation (46)
+PASS 2: TR and EN translations (962)
+PASS 3: Turkish GPA display
+PASS 4: English GPA display
+PASS 5: Missing GPA is not zero
+PASS 6: Unmarked standing is unavailable
+PASS 7: Score normalized by graded weights
+PASS 8: Weighted standing 70 x 40% and 25 x 60%
+PASS 9: No score leakage between enrollments
+PASS 10: Recorded zero contributes its weight
+PASS 11: Closed to open is available
+PASS 12: Finished cannot be reopened
+PASS 13: Active section cannot return to planning
+PASS 14: Student routing
+PASS 15: Student student-record scope
+PASS 16: Student session retained
+PASS 17: Student change detected
+PASS 18: Student session revoked
+PASS 19: Instructor routing
+PASS 20: Instructor student-record scope
+PASS 21: Instructor session retained
+PASS 22: Instructor change detected
+PASS 23: Instructor session revoked
+PASS 24: Registrar routing
+PASS 25: Registrar student-record scope
+PASS 26: Registrar session retained
+PASS 27: Registrar change detected
+PASS 28: Registrar session revoked
+PASS 29: Administrator routing
+PASS 30: Administrator student-record scope
+PASS 31: Administrator session retained
+PASS 32: Administrator change detected
+PASS 33: Administrator session revoked
+PASS 34: Two of six alternatives satisfy 12 ECTS
+PASS 35: Repeated selection counts once
+PASS 36: Overlapping pool choice cannot count twice
+PASS 37: Required and foreign items cannot count
+PASS 38: Valid allocation across two groups
+PASS 39: 250 points and 100 credits, 3-credit replacement
+PASS 40: ALL retains previous FF
+PASS 41: BEST protects higher grades
+PASS 42: Zero credits rejected
+PASS 43: Foreign enrollment rejected
+PASS 44: First term
+PASS 45: Use latest membership and academic totals
+PASS 46: Do not carry legacy totals onto an academic noncandidate
+PASS 47: Preserve legacy-only students
+PASS 48: Count mixed candidates only once
+PASS 49: Unmigrated registrar count
+49 offline checks passed. No SQL, web host or browser was started.

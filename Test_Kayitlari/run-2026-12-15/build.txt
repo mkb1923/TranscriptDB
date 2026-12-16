@@ -1,0 +1,10 @@
+2026-12-15T09:14:00+00:00
+  Determining projects to restore...
+  Restored /tmp/ss/work/TranscriptWeb/TranscriptWeb.csproj (in 1.35 sec).
+  TranscriptWeb -> /tmp/ss/work/TranscriptWeb/bin/Release/net8.0/TranscriptWeb.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:12.22

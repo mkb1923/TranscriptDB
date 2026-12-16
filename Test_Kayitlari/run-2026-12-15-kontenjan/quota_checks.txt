@@ -1,0 +1,12 @@
+== quota checks 2026-12-15T11:10:26+00:00 on TranscriptDB_Test_ae947ae0c74763c3b590a2bdc2cdb953
+before (hash, other offerings): C6C422CD5DD22DF952E014A0A6804540A44DDDFD15FAD6E5BCE829A8B7DBC93B 307
+before totals courses/students/offerings/grades/results: 245 531 310 607 1452
+quota script applied
+after  (hash, other offerings): C6C422CD5DD22DF952E014A0A6804540A44DDDFD15FAD6E5BCE829A8B7DBC93B 307
+after  totals: 245 531 310 607 1452
+PASS all other offerings unchanged (capacity, credits, status, instructors, meetings, enrollments, attempts, results, final grades)
+expected deltas: enrollments +101 only in the 3 demo sections: 101
+nova.14 submitted
+nova.15 refused 51203
+PASS concurrent last seat N1105/B: exactly one of two requests holds it (40/40), the other stays Draft with no reservation
+fixture dropped

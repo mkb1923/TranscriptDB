@@ -1,0 +1,9 @@
+2026-12-15T11:06:33+00:00
+Demo password set for 585 accounts.
+PASS Student login and dashboard reload
+PASS Instructor login and dashboard reload
+PASS Registrar login and dashboard reload
+PASS Admin login and dashboard reload
+PASS mobile TR/EN, class warning, atomic approval, advisor scope, PDFs and graduate
+PASS course selection wording TR/EN, advisor explanation, blank reason refused in browser and server, return/edit/resubmit, reject closed, no enrollment
+PASS quota demo: available 8, full 0 visible but not selectable TR/EN, last seat taken then full, bypassed add refused at submit with no partial reservation
