@@ -1,0 +1,9 @@
+== Last-seat race on TranscriptDB_Test_7df6c9a3b3e337bf3b626a64f34b7a6a 2026-12-15T10:00:53+00:00
+fixture TranscriptDB_Test_7df6c9a3b3e337bf3b626a64f34b7a6a ready
+NV100016 submitted
+NV100017 refused 51203
+PASS last seat: exactly one of two simultaneous requests holds it, no partial hold
+NV100016 Pending 2
+NV100017 Draft 2
+fixture TranscriptDB_Test_7df6c9a3b3e337bf3b626a64f34b7a6a dropped
+rc=0

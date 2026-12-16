@@ -1,0 +1,60 @@
+== Rehearsal (Linux SQL stand-in) 2026-12-15T09:48:35+00:00
+source v2 database installed: TranscriptDB_Test_61cc238bfbdfa8725f1d4fadf6aa0efe
+Demo password set for 45 accounts.
+PASS Student login and dashboard reload
+PASS before transcript (35 rows)
+PASS Instructor login and dashboard reload
+PASS Registrar login and dashboard reload
+PASS Admin login and dashboard reload
+PASS source has historical evidence
+The backup set on file 1 is valid.
+PASS restored-before - all 13 historical hashes agree
+PASS upgrade-1 (migrations 001-014) - all 13 historical hashes agree
+PASS upgrade-2 (migrations 001-014) - all 13 historical hashes agree
+PASS migration manifest and legacy review identical on retry
+migrations recorded: 1,2,3,4,5,6,7,8,9,10,11,12,13,14
+legacy review entries: 1430
+PASS notices.sql: exam commit, rollback, retry and instructor scope
+PASS Student login and dashboard reload
+PASS upgraded transcript (35 rows)
+PASS Instructor login and dashboard reload
+PASS Registrar login and dashboard reload
+PASS Admin login and dashboard reload
+PASS TR/EN announcement audience, replay and per-account read state
+PASS role revocation, remaining role, academic boundaries and administrative audit
+PASS Student login and dashboard reload
+PASS catalog transcript (35 rows)
+PASS Instructor login and dashboard reload
+PASS Registrar login and dashboard reload
+PASS Admin login and dashboard reload
+PASS required faculty, departments and single cross-program course
+PASS shared edit, frozen section credits and Turkish student catalog
+PASS published 2023/2026 intake separation, two of six electives, frozen catalog
+PASS academic history retained after role changes (non-audit hashes agree)
+PASS catalog.sql twice; catalog constraints and credit snapshots after repeated migration
+build 1: 531 students, 245 courses
+PASS build 2: 014 before 013, then 013 (index-only) applied
+build 2: 531 students, 245 courses
+PASS two independent demo builds, population, candidate and grading boundaries (academic.sql)
+Demo password set for 540 accounts.
+PASS Student login and dashboard reload
+PASS Instructor login and dashboard reload
+PASS Registrar login and dashboard reload
+PASS Admin login and dashboard reload
+PASS mobile TR/EN, class warning, atomic approval, advisor scope, PDFs and graduate
+PASS course selection wording TR/EN, advisor explanation, blank reason refused in browser and server, return/edit/resubmit, reject closed, no enrollment
+PASS Registrar graduation, certificate removal, official transcript issuance, PDF access and unrelated graduate denial
+NV100016 submitted
+NV100017 refused 51203
+Msg 207, Level 16, State 1, Server fe9b52cd7098, Line 1
+Invalid column name 'seats'.
+approve refused 51209
+reject refused 51209
+return succeeded
+PASS simultaneous approve/reject/return: exactly one decision recorded, enrollment matches it
+PASS recovery: separate restore of the backup, all 13 historical hashes agree
+PASS source-after: untouched source unchanged
+PASS empty (no demo) install with all migrations: users=0, migrations=14
+== Rehearsal finished 2026-12-15T09:54:31+00:00
+cleanup: 7 fixtures dropped
+rc=0

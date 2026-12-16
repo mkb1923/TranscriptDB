@@ -1,0 +1,19 @@
+OBS http://localhost:5085 2026-12-15T10:04:20.278Z
+PASS university login page
+PASS anonymous blocked /Student
+PASS anonymous blocked /Instructor
+PASS anonymous blocked /Registrar
+PASS anonymous blocked /Admin
+PASS anonymous blocked /Portal
+PASS anonymous blocked /Portal/Download?kind=record
+PASS session nova.13 /Portal
+PASS session nova.1 /Portal
+PASS session nova.2 /Portal
+PASS session nova.9 /Portal
+PASS session nova.12 /Portal
+PASS student
+PASS session mentor.1 /Instructor
+PASS session mentor.2 /Instructor
+PASS teacher
+FAIL staff page.waitForNavigation: Timeout 8000ms exceeded. =========================== logs =========================== waiting for navigation until "load" ============================================================     at async checkStaff (/tmp/ss/harness/tests-5085/staff-check.mjs:13:15)
+FAIL role checks and logout | 7 signed-in accounts | 1 failures

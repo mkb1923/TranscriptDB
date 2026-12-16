@@ -1,0 +1,9 @@
+#!/bin/bash
+# sqlcmd wrapper for the docker container: copies -i files into the container (unique name per call)
+args=(); tmp=""
+while [ $# -gt 0 ]; do
+  if [ "$1" = "-i" ]; then tmp=/tmp/in-$$-$RANDOM.sql; docker cp "$2" sql:$tmp >/dev/null; args+=(-i $tmp); shift 2; else args+=("$1"); shift; fi
+done
+docker exec sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$SQLCMDPASSWORD" "${args[@]}"; rc=$?
+[ -n "$tmp" ] && docker exec -u 0 sql rm -f $tmp
+exit $rc

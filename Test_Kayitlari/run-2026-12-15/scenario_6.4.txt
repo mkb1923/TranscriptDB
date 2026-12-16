@@ -1,0 +1,20 @@
+== Scenario 6.4 on isolated fixture TranscriptDB_Test_a588f7a17a28bc514e3db1a49436ee22  2026-12-15T09:39:48+00:00
+fixture TranscriptDB_Test_a588f7a17a28bc514e3db1a49436ee22 ready
+Demo password set for 585 accounts.
+PASS 6.4 nova.2 requested, registrar issued; owner and registrar downloaded a valid PDF
+PASS 6.4 nova.1 is denied the other student's official transcript
+PASS 6.4 after a later approved enrollment (N1105) the issued transcript downloads again for comparison
+PASS 6.4 6.4-official-owner.pdf parses as PDF (2 page(s), sha256 35e834535634fa34...)
+PASS 6.4 6.4-official-registrar.pdf parses as PDF (2 page(s), sha256 206a4b255a7944d3...)
+PASS 6.4 6.4-official-after-change.pdf parses as PDF (2 page(s), sha256 1c062946fe75a7f2...)
+PASS 6.4 owner and registrar copies have identical content
+PASS 6.4 issued transcript text identical after the later N1105 (2026-2027 Fall) enrollment
+PASS 6.4 issued transcript bytes identical apart from the PDF creation timestamp
+PASS 6.4 control: the live (informational) record does show the new 2026-2027 Fall N1105 attempt
+PASS 6.4 official transcript names NV100002
+PASS 6.4 QR code decoded from the rendered PDF: ['http://127.0.0.1:5095/Home/Verify?code=044D17EDC69DEE0B9896EAF126E90EDE']
+PASS 6.4 QR verification code matches the code printed on the transcript
+PASS 6.4 public Verify page opened from the QR URL (anonymous) confirms a valid official transcript and its issue date, without personal data
+PASS 6.4 a forged 32-digit verification code is not confirmed
+fixture TranscriptDB_Test_a588f7a17a28bc514e3db1a49436ee22 dropped
+rc=0
